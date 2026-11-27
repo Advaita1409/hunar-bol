@@ -1,0 +1,9 @@
+services:
+  web:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - BACKEND_URL=http://api:8000
+    # The api service is added in the next step. Until then /api calls return an error,
+    # but the app itself starts and the voice screen works.

@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+@theme {
+  --color-saffron: #ff7a1a;
+  --color-saffron-deep: #e25a00;
+  --color-leaf: #14b87a;
+  --color-ink: #14121a;
+  --color-mist: #f6f3ee;
+  --font-sans: "Inter", "Noto Sans Devanagari", system-ui, sans-serif;
+}
+
+body {
+  background:
+    radial-gradient(900px 500px at 10% -10%, #ffd9b8 0%, transparent 60%),
+    radial-gradient(800px 500px at 100% 0%, #c9f5e2 0%, transparent 55%),
+    var(--color-mist);
+  color: var(--color-ink);
+  min-height: 100dvh;
+}
+
+@keyframes ring {
+  0% { transform: scale(0.9); opacity: 0.55; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+@keyframes bar {
+  0%, 100% { transform: scaleY(0.25); }
+  50% { transform: scaleY(1); }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-ring { animation: ring 1.6s ease-out infinite; }
+.animate-rise { animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.wave-bar { animation: bar 0.9s ease-in-out infinite; transform-origin: center; }
