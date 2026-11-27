@@ -5,7 +5,6 @@ import { MicButton } from "@/components/MicButton";
 import { Waveform } from "@/components/Waveform";
 import { ConfirmCard, draftToFields, type Fields } from "@/components/ConfirmCard";
 import { EntryList } from "@/components/EntryList";
-import { LanguagePicker } from "@/components/LanguagePicker";
 import { createRecognizer, speak, type Recognizer } from "@/lib/speech";
 import { parse, readAmount } from "@/lib/parse";
 import { useI18n, type Key } from "@/lib/i18n";
@@ -166,18 +165,7 @@ export default function Home() {
 
   return (
     <>
-      <header className="flex items-center justify-between gap-3">
-        <div>
-          <p className="text-sm font-medium text-ink/55">{t("greeting")}</p>
-          <h1 className="text-2xl font-bold tracking-tight">{t("appName")}</h1>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="rounded-full bg-white/80 px-3 py-1 text-xs font-semibold text-ink/60 ring-1 ring-black/5">{t("badge")}</span>
-          <LanguagePicker />
-        </div>
-      </header>
-
-      <section className="mt-6 overflow-hidden rounded-[28px] bg-ink p-6 text-white shadow-[0_30px_70px_-30px_rgba(20,18,26,0.6)]">
+      <section className="overflow-hidden rounded-[28px] bg-ink p-6 text-white shadow-[0_30px_70px_-30px_rgba(20,18,26,0.6)]">
         <p className="text-sm text-white/60">{t("totalDue")}</p>
         <p className="mt-1 text-4xl font-bold tracking-tight">{money(totalOwed)}</p>
         <p className="mt-2 text-sm text-white/60">{owed.length ? t("fromEmployers", { n: owed.length }) : t("noneDue")}</p>

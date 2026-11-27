@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { I18nProvider } from "@/lib/i18n";
+import { AppShell } from "@/components/AppShell";
 
 export const metadata: Metadata = {
   title: "Hunar Bol: apna kaam bolo, hisaab rakho",
@@ -18,7 +19,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="hi">
       <body className="antialiased">
         <I18nProvider>
-          <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pb-10 pt-8">{children}</main>
+          <AppShell>{children}</AppShell>
         </I18nProvider>
       </body>
     </html>
