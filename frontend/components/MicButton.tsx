@@ -1,8 +1,14 @@
 "use client";
 
-type Props = { listening: boolean; onPress: () => void; disabled?: boolean };
+type Props = {
+  listening: boolean;
+  onPress: () => void;
+  disabled?: boolean;
+  startLabel: string;
+  stopLabel: string;
+};
 
-export function MicButton({ listening, onPress, disabled }: Props) {
+export function MicButton({ listening, onPress, disabled, startLabel, stopLabel }: Props) {
   return (
     <div className="relative flex items-center justify-center">
       {listening && (
@@ -15,7 +21,7 @@ export function MicButton({ listening, onPress, disabled }: Props) {
         type="button"
         onClick={onPress}
         disabled={disabled}
-        aria-label={listening ? "Sun raha hoon, rokne ke liye dabayein" : "Bolne ke liye dabayein"}
+        aria-label={listening ? stopLabel : startLabel}
         className="relative grid h-36 w-36 place-items-center rounded-full bg-gradient-to-br from-saffron to-saffron-deep text-white shadow-[0_20px_50px_-12px_rgba(255,122,26,0.6)] transition active:scale-95 disabled:opacity-50"
       >
         <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>

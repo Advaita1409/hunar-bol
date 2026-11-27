@@ -5,28 +5,52 @@ import { MicButton } from "@/components/MicButton";
 import { Waveform } from "@/components/Waveform";
 import { ConfirmCard, draftToFields, type Fields } from "@/components/ConfirmCard";
 import { EntryList } from "@/components/EntryList";
+import { LanguagePicker } from "@/components/LanguagePicker";
 import { createRecognizer, speak, type Recognizer } from "@/lib/speech";
 import { parse, readAmount } from "@/lib/parse";
+import { useI18n, type Key } from "@/lib/i18n";
 import { applyPayment, loadEntries, owedByEmployer, saveEntries, type Entry } from "@/lib/store";
 
 type Mode = "idle" | "listening" | "confirm";
+type Vars = Record<string, string | number>;
+type Msg = { key: Key; vars?: Vars };
 
 const EMPTY_FIELDS: Fields = { employer: "", site: "", hours: "", amount: "" };
 
 export default function Home() {
+  const { t, money, lang } = useI18n();
   const [entries, setEntries] = useState<Entry[]>([]);
   const [mode, setMode] = useState<Mode>("idle");
   const [transcript, setTranscript] = useState("");
   const [typed, setTyped] = useState("");
   const [fields, setFields] = useState<Fields>(EMPTY_FIELDS);
   const [unsure, setUnsure] = useState<(keyof Fields)[]>([]);
-  const [message, setMessage] = useState("Bolne ke liye mic dabayein, ya neeche likhein.");
+  const [msg, setMsg] = useState<Msg>({ key: "micPrompt" });
   const [supported, setSupported] = useState(true);
   const recRef = useRef<Recognizer | null>(null);
   const transcriptRef = useRef("");
 
+  // Handlers created once (speech callbacks) read the latest translator and language through this ref.
+  const tRef = useRef(t);
+  const langRef = useRef(lang);
+  tRef.current = t;
+  langRef.current = lang;
+
+  const say = (key: Key, vars?: Vars) => {
+    setMsg({ key, vars });
+    speakKey(key, vars);
+  };
+
+  function speakKey(key: Key, vars?: Vars) {
+    // Speech output only for short confirmations, so the spoken line matches the screen.
+    const text = tRef.current(key, vars);
+    const locale = tRef.current(langRef.current === "hi" ? "speechLangHi" : "speechLangEn");
+    speak(text, locale);
+  }
+
   useEffect(() => {
     setEntries(loadEntries());
+    // Recognition stays hi-IN because the parser expects Hinglish speech, whatever the screen language is.
     const rec = createRecognizer("hi-IN");
     if (!rec) {
       setSupported(false);
@@ -41,7 +65,7 @@ export default function Home() {
       const said = transcriptRef.current.trim();
       transcriptRef.current = "";
       if (said) handleText(said);
-      else setMessage("Awaaz saaf nahi aayi, dobara bolein ya neeche likhein.");
+      else setMsg({ key: "heardNoSpeech" });
     };
     recRef.current = rec;
     // handleText is stable enough for this prototype; it reads state through setters only.
@@ -61,20 +85,20 @@ export default function Home() {
       const owed = owedByEmployer(loadEntries());
       const target = d.employer ? owed.filter((o) => o.employer === d.employer) : owed;
       const total = target.reduce((s, o) => s + o.owed, 0);
-      const line = total > 0
-        ? `${d.employer ? d.employer + " ka" : "Kul"} ₹${total.toLocaleString("en-IN")} baaki hai.`
-        : "Koi baaki nahi hai.";
-      setMessage(line);
-      speak(line);
+      if (total > 0) {
+        const amount = money(total);
+        if (d.employer) say("employerDue", { employer: d.employer, amount });
+        else say("totalDueReply", { amount });
+      } else {
+        say("noDueReply");
+      }
       return;
     }
 
     if (d.intent === "payment" && d.amount && d.employer) {
       const next = applyPayment(loadEntries(), d.employer, d.amount);
       commit(next);
-      const line = `${d.employer} ko ₹${d.amount.toLocaleString("en-IN")} ka bhugtan record ho gaya.`;
-      setMessage(line);
-      speak(line);
+      say("paymentRecorded", { employer: d.employer, amount: money(d.amount) });
       return;
     }
 
@@ -87,24 +111,23 @@ export default function Home() {
       if (d.site === null) u.push("site");
       setUnsure(u);
       setMode("confirm");
-      setMessage("Maine ye samjha hai. Check karke save karein.");
-      speak("Maine ye samjha hai. Check karke save karein.");
+      say("understood");
       return;
     }
 
-    setMessage("Samajh nahi aaya. Dobara bolein, jaise: Aaj Dwarka site pe aath ghante kaam kiya, aath sau rupaye, Sharma ji.");
-    speak("Samajh nahi aaya. Dobara bolein.");
+    setMsg({ key: "unknownIntent" });
+    speakKey("unknownIntentSpeech");
   }
 
   function save() {
     const amount = readAmount(fields.amount.split(" ")) ?? Number(fields.amount);
     const hours = fields.hours ? Number(fields.hours) : null;
     if (!fields.employer.trim() || !amount || amount <= 0) {
-      setMessage("Thekedaar ka naam aur rupaye zaroori hain.");
+      setMsg({ key: "needNameAmount" });
       return;
     }
     if (hours !== null && (Number.isNaN(hours) || hours < 0 || hours > 24)) {
-      setMessage("Ghante 0 se 24 ke beech hone chahiye.");
+      setMsg({ key: "hoursRange" });
       return;
     }
     const entry: Entry = {
@@ -121,8 +144,7 @@ export default function Home() {
     setMode("idle");
     setFields(EMPTY_FIELDS);
     setTyped("");
-    setMessage("Save ho gaya.");
-    speak("Save ho gaya.");
+    say("saved");
   }
 
   function toggleMic() {
@@ -135,7 +157,7 @@ export default function Home() {
     transcriptRef.current = "";
     setTranscript("");
     setMode("listening");
-    setMessage("Sun raha hoon...");
+    setMsg({ key: "listening" });
     rec.start();
   }
 
@@ -144,37 +166,36 @@ export default function Home() {
 
   return (
     <>
-      <header className="flex items-center justify-between">
+      <header className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-sm font-medium text-ink/55">Namaste</p>
-          <h1 className="text-2xl font-bold tracking-tight">Hunar Bol</h1>
+          <p className="text-sm font-medium text-ink/55">{t("greeting")}</p>
+          <h1 className="text-2xl font-bold tracking-tight">{t("appName")}</h1>
         </div>
-        <span className="rounded-full bg-white/80 px-3 py-1 text-xs font-semibold text-ink/60 ring-1 ring-black/5">Prototype</span>
+        <div className="flex items-center gap-2">
+          <span className="rounded-full bg-white/80 px-3 py-1 text-xs font-semibold text-ink/60 ring-1 ring-black/5">{t("badge")}</span>
+          <LanguagePicker />
+        </div>
       </header>
 
       <section className="mt-6 overflow-hidden rounded-[28px] bg-ink p-6 text-white shadow-[0_30px_70px_-30px_rgba(20,18,26,0.6)]">
-        <p className="text-sm text-white/60">Kul baaki</p>
-        <p className="mt-1 text-4xl font-bold tracking-tight">₹{totalOwed.toLocaleString("en-IN")}</p>
-        <p className="mt-2 text-sm text-white/60">{owed.length ? `${owed.length} thekedaar se` : "Abhi koi baaki nahi"}</p>
+        <p className="text-sm text-white/60">{t("totalDue")}</p>
+        <p className="mt-1 text-4xl font-bold tracking-tight">{money(totalOwed)}</p>
+        <p className="mt-2 text-sm text-white/60">{owed.length ? t("fromEmployers", { n: owed.length }) : t("noneDue")}</p>
       </section>
 
       <section className="mt-8 flex flex-col items-center gap-4">
         {supported ? (
           <>
-            <MicButton listening={mode === "listening"} onPress={toggleMic} />
+            <MicButton listening={mode === "listening"} onPress={toggleMic} startLabel={t("micStartAria")} stopLabel={t("micStopAria")} />
             <Waveform active={mode === "listening"} />
           </>
         ) : (
-          <p className="rounded-2xl bg-amber-50 p-4 text-center text-sm text-amber-900">
-            Is browser mein awaaz nahi chalti. Chrome mein kholein, ya neeche likhein.
-          </p>
+          <p className="rounded-2xl bg-amber-50 p-4 text-center text-sm text-amber-900">{t("noMic")}</p>
         )}
         <p className="min-h-[3rem] text-center text-lg font-medium" aria-live="polite">
-          {mode === "listening" && transcript ? `"${transcript}"` : message}
+          {mode === "listening" && transcript ? `"${transcript}"` : t(msg.key, msg.vars)}
         </p>
-        <p className="text-center text-xs text-ink/50">
-          Udaharan: "Aaj Dwarka site pe aath ghante kaam kiya, aath sau rupaye, Sharma ji."
-        </p>
+        <p className="text-center text-xs text-ink/50">{t("example")}</p>
       </section>
 
       <form
@@ -188,11 +209,11 @@ export default function Home() {
         <input
           value={typed}
           onChange={(e) => setTyped(e.target.value)}
-          placeholder="Yahan likhein"
-          aria-label="Likhkar bataein"
+          placeholder={t("typeHere")}
+          aria-label={t("typeAria")}
           className="h-14 flex-1 rounded-2xl border border-ink/10 bg-white px-4 text-base outline-none focus:border-saffron focus:ring-4 focus:ring-saffron/20"
         />
-        <button className="h-14 rounded-2xl bg-ink px-5 font-semibold text-white transition active:scale-95">Bhejein</button>
+        <button className="h-14 rounded-2xl bg-ink px-5 font-semibold text-white transition active:scale-95">{t("send")}</button>
       </form>
 
       {mode === "confirm" && (
@@ -204,14 +225,14 @@ export default function Home() {
             onConfirm={save}
             onCancel={() => {
               setMode("idle");
-              setMessage("Theek hai. Dobara bolein.");
+              say("cancelled");
             }}
           />
         </div>
       )}
 
       <section className="mt-10">
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-ink/50">Haal ke kaam</h2>
+        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-ink/50">{t("recent")}</h2>
         <EntryList entries={entries} />
       </section>
     </>

@@ -1,6 +1,7 @@
 "use client";
 
 import type { Draft } from "@/lib/parse";
+import { useI18n, type Key } from "@/lib/i18n";
 
 export type Fields = { employer: string; site: string; hours: string; amount: string };
 
@@ -12,24 +13,25 @@ type Props = {
   unsure: (keyof Fields)[];
 };
 
-const LABELS: Record<keyof Fields, string> = {
-  employer: "Thekedaar",
-  site: "Site",
-  hours: "Ghante",
-  amount: "Rupaye",
+const LABEL_KEYS: Record<keyof Fields, Key> = {
+  employer: "labelEmployer",
+  site: "labelSite",
+  hours: "labelHours",
+  amount: "labelAmount",
 };
 
 export function ConfirmCard({ fields, onChange, onConfirm, onCancel, unsure }: Props) {
+  const { t } = useI18n();
   return (
     <section className="animate-rise rounded-3xl bg-white p-5 shadow-[0_24px_60px_-28px_rgba(20,18,26,0.35)] ring-1 ring-black/5">
-      <p className="text-sm font-medium text-ink/60">Kya ye sahi hai?</p>
+      <p className="text-sm font-medium text-ink/60">{t("confirmTitle")}</p>
       <div className="mt-4 space-y-3">
-        {(Object.keys(LABELS) as (keyof Fields)[]).map((k) => (
+        {(Object.keys(LABEL_KEYS) as (keyof Fields)[]).map((k) => (
           <label key={k} className="block">
             <span className="flex items-center gap-2 text-sm font-semibold text-ink/70">
-              {LABELS[k]}
+              {t(LABEL_KEYS[k])}
               {unsure.includes(k) && (
-                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800">Dobara check karein</span>
+                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800">{t("checkAgain")}</span>
               )}
             </span>
             <input
@@ -43,10 +45,10 @@ export function ConfirmCard({ fields, onChange, onConfirm, onCancel, unsure }: P
       </div>
       <div className="mt-5 grid grid-cols-2 gap-3">
         <button onClick={onCancel} className="h-14 rounded-2xl border border-ink/15 text-base font-semibold text-ink/70 transition active:scale-95">
-          Badlo
+          {t("edit")}
         </button>
         <button onClick={onConfirm} className="h-14 rounded-2xl bg-leaf text-base font-semibold text-white shadow-[0_12px_30px_-12px_rgba(20,184,122,0.8)] transition active:scale-95">
-          Haan, save
+          {t("yesSave")}
         </button>
       </div>
     </section>
