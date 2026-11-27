@@ -5,7 +5,7 @@ export function Waveform({ active }: { active: boolean }) {
       {bars.map((_, i) => (
         <span
           key={i}
-          className={`wave-bar w-1.5 rounded-full ${active ? "bg-saffron" : "bg-ink/20"}`}
+          className={`wave-bar w-1.5 rounded-full ${active ? "bg-saffron" : "bg-border"}`}
           style={{ height: "100%", animationDelay: `${(i % 7) * 0.09}s`, animationPlayState: active ? "running" : "paused" }}
         />
       ))}

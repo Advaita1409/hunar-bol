@@ -1,29 +1,25 @@
 "use client";
 
-import { useI18n, type Lang } from "@/lib/i18n";
+import { Languages } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { LANGS, useI18n, type Lang } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
 
-const OPTIONS: { code: Lang; label: string }[] = [
-  { code: "hi", label: "हिन्दी" },
-  { code: "en", label: "English" },
-];
-
-export function LanguagePicker() {
+export function LanguagePicker({ className }: { className?: string }) {
   const { lang, setLang, t } = useI18n();
   return (
-    <label className="flex items-center gap-2 text-xs font-semibold text-ink/60">
-      <span className="sr-only">{t("langLabel")}</span>
-      <select
-        value={lang}
-        onChange={(e) => setLang(e.target.value as Lang)}
-        aria-label={t("langLabel")}
-        className="h-9 rounded-full bg-white/80 px-3 text-xs font-semibold text-ink/70 ring-1 ring-black/5 outline-none focus:ring-4 focus:ring-saffron/20"
-      >
-        {OPTIONS.map((o) => (
-          <option key={o.code} value={o.code}>
+    <Select value={lang} onValueChange={(v) => setLang(v as Lang)}>
+      <SelectTrigger aria-label={t("langLabel")} className={cn("h-10 gap-2 rounded-full bg-card px-3", className)}>
+        <Languages className="size-4 text-muted-foreground" aria-hidden />
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {LANGS.map((o) => (
+          <SelectItem key={o.code} value={o.code}>
             {o.label}
-          </option>
+          </SelectItem>
         ))}
-      </select>
-    </label>
+      </SelectContent>
+    </Select>
   );
 }

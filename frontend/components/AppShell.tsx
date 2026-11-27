@@ -2,156 +2,343 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useI18n, type Key } from "@/lib/i18n";
+import { loadProfile } from "@/lib/profile";
+import { cn } from "@/lib/utils";
 import { LanguagePicker } from "@/components/LanguagePicker";
+import { Icon, type IconName } from "@/components/Icon";
+import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Separator } from "@/components/ui/separator";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
-type NavItem = { href: string; label: Key; icon: ReactNode };
+type NavItem = { href: string; label: Key; icon: IconName };
 
-const ICON = "h-5 w-5 shrink-0";
+const MAIN: NavItem[] = [
+  { href: "/", label: "navHome", icon: "home" },
+  { href: "/kaam", label: "navWork", icon: "work" },
+  { href: "/hisaab", label: "navDues", icon: "dues" },
+  { href: "/profile", label: "navProfile", icon: "profile" },
+];
 
-const NAV: NavItem[] = [
-  {
-    href: "/",
-    label: "navHome",
-    icon: (
-      <svg className={ICON} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />
-      </svg>
-    ),
-  },
-  {
-    href: "/kaam",
-    label: "navWork",
-    icon: (
-      <svg className={ICON} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <rect x="3" y="5" width="18" height="16" rx="2" />
-        <path d="M8 3v4M16 3v4M3 10h18" />
-      </svg>
-    ),
-  },
-  {
-    href: "/hisaab",
-    label: "navDues",
-    icon: (
-      <svg className={ICON} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <path d="M4 19V5M4 19h16M8 15v-4M12 15V8M16 15v-6" />
-      </svg>
-    ),
-  },
-  {
-    href: "/profile",
-    label: "navProfile",
-    icon: (
-      <svg className={ICON} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <circle cx="12" cy="8" r="4" />
-        <path d="M4 21a8 8 0 0 1 16 0" />
-      </svg>
-    ),
-  },
-  {
-    href: "/settings",
-    label: "navSettings",
-    icon: (
-      <svg className={ICON} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <circle cx="12" cy="12" r="3" />
-        <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" />
-      </svg>
-    ),
-  },
+const MORE: NavItem[] = [
+  { href: "/report", label: "navReport", icon: "report" },
+  { href: "/help", label: "navHelp", icon: "help" },
+  { href: "/settings", label: "navSettings", icon: "settings" },
 ];
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
 }
 
+function Logo({ className }: { className?: string }) {
+  return (
+    <span
+      className={cn(
+        "tile-3d grid size-10 shrink-0 place-items-center rounded-xl text-lg font-bold",
+        className,
+      )}
+      aria-hidden
+    >
+      ह
+    </span>
+  );
+}
+
+function Brand({ compact }: { compact?: boolean }) {
+  const { t } = useI18n();
+  return (
+    <Link href="/" className="flex min-w-0 items-center gap-3" aria-label={t("appName")}>
+      <Logo />
+      {!compact && (
+        <span className="min-w-0">
+          <span className="block text-base font-bold leading-tight tracking-tight">{t("appName")}</span>
+          <span className="block truncate text-xs text-muted-foreground">{t("appTagline")}</span>
+        </span>
+      )}
+    </Link>
+  );
+}
+
+/** Sidebar link: icon only with a tooltip on tablets, icon and label on laptops. */
+function RailLink({ item, active }: { item: NavItem; active: boolean }) {
+  const { t } = useI18n();
+  const link = (
+    <Link
+      href={item.href}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "flex h-11 items-center justify-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors lg:justify-start",
+        active ? "surface-3d-dark bg-foreground text-background" : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+      )}
+    >
+      <Icon name={item.icon} />
+      <span className="sr-only lg:not-sr-only">{t(item.label)}</span>
+    </Link>
+  );
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>{link}</TooltipTrigger>
+      <TooltipContent side="right" className="lg:hidden">
+        {t(item.label)}
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
+function TabLink({ item, active }: { item: NavItem; active: boolean }) {
+  const { t } = useI18n();
+  return (
+    <li>
+      <Link
+        href={item.href}
+        aria-current={active ? "page" : undefined}
+        className={cn("flex flex-col items-center gap-1 py-1.5 text-[11px] font-medium transition-colors", active ? "text-primary" : "text-muted-foreground")}
+      >
+        <span className={cn("grid h-8 w-14 place-items-center rounded-full transition-colors", active && "bg-secondary")}>
+          <Icon name={item.icon} />
+        </span>
+        <span className="max-w-full truncate">{t(item.label)}</span>
+      </Link>
+    </li>
+  );
+}
+
+function SheetLink({ item, active }: { item: NavItem; active: boolean }) {
+  const { t } = useI18n();
+  return (
+    <Link
+      href={item.href}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "flex h-12 items-center gap-3 rounded-xl px-4 text-base font-medium transition-colors",
+        active ? "bg-foreground text-background" : "hover:bg-accent",
+      )}
+    >
+      <Icon name={item.icon} />
+      {t(item.label)}
+    </Link>
+  );
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   const { t } = useI18n();
   const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [name, setName] = useState("");
+
+  // Close the phone menu after navigating, and refresh the greeting (the profile may have changed).
+  useEffect(() => {
+    setMenuOpen(false);
+    setName(loadProfile().name.trim());
+  }, [pathname]);
+
+  const first = name.split(/\s+/)[0] ?? "";
+  const initials = name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+  const year = new Date().getFullYear();
 
   return (
-    <div className="flex min-h-dvh flex-col md:flex-row">
-      {/* Sidebar: shown from the tablet width up */}
-      <aside className="hidden w-64 shrink-0 flex-col gap-8 border-r border-ink/10 bg-white/60 px-5 py-8 backdrop-blur md:sticky md:top-0 md:flex md:h-dvh lg:w-72">
-        <Link href="/" className="flex items-center gap-3 px-2">
-          <span className="grid h-10 w-10 place-items-center rounded-2xl bg-gradient-to-br from-saffron to-saffron-deep text-lg font-bold text-white">ह</span>
-          <span>
-            <span className="block text-lg font-bold tracking-tight">{t("appName")}</span>
-            <span className="block text-xs text-ink/55">{t("appTagline")}</span>
-          </span>
-        </Link>
-        <nav aria-label={t("appName")} className="flex flex-col gap-1">
-          {NAV.map((item) => {
-            const active = isActive(pathname, item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className={`flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-semibold transition ${
-                  active ? "bg-ink text-white" : "text-ink/70 hover:bg-white"
-                }`}
-              >
-                {item.icon}
-                {t(item.label)}
-              </Link>
-            );
-          })}
-        </nav>
-        <div className="mt-auto">
-          <LanguagePicker />
-        </div>
-      </aside>
-
-      <div className="flex min-w-0 flex-1 flex-col">
-        {/* Top bar: phones only (the sidebar carries the brand on wider screens) */}
-        <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-ink/5 bg-mist/90 px-5 py-4 backdrop-blur md:hidden">
-          <Link href="/" className="flex items-center gap-2">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-saffron to-saffron-deep text-base font-bold text-white">ह</span>
-            <span className="text-lg font-bold tracking-tight">{t("appName")}</span>
-          </Link>
-          <LanguagePicker />
-        </header>
-
-        <main className="mx-auto w-full max-w-md flex-1 px-5 pb-32 pt-6 md:max-w-3xl md:px-10 md:pb-16 md:pt-10 lg:max-w-5xl">
-          {children}
-        </main>
-
-        <footer className="mx-auto w-full max-w-md px-5 pb-28 text-center text-xs text-ink/50 md:max-w-3xl md:px-10 md:pb-10 lg:max-w-5xl">
-          <p>{t("footerNote")}</p>
-          <p className="mt-2">
-            <Link href="/settings" className="underline underline-offset-4 hover:text-ink">
-              {t("footerLinks")}
-            </Link>
-          </p>
-        </footer>
-
-        {/* Bottom navigation: phones and small tablets */}
-        <nav
-          aria-label={t("appName")}
-          className="fixed inset-x-0 bottom-0 z-30 border-t border-ink/10 bg-white/90 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur md:hidden"
+    <TooltipProvider delayDuration={200}>
+      <div className="flex min-h-dvh flex-col md:flex-row">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-xl focus:bg-foreground focus:px-4 focus:py-2 focus:text-background"
         >
-          <ul className="mx-auto grid max-w-md grid-cols-5 gap-1">
-            {NAV.map((item) => {
-              const active = isActive(pathname, item.href);
-              return (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    aria-current={active ? "page" : undefined}
-                    className={`flex flex-col items-center gap-1 rounded-2xl px-1 py-2 text-[11px] font-semibold transition ${
-                      active ? "bg-ink text-white" : "text-ink/60"
-                    }`}
-                  >
-                    {item.icon}
-                    <span className="truncate">{t(item.label)}</span>
+          {t("skipToContent")}
+        </a>
+
+        {/* Sidebar: icon rail on tablets, full sidebar on laptops and wider */}
+        <aside className="no-print hidden w-[76px] shrink-0 flex-col gap-6 border-r bg-sidebar/80 px-3 py-5 backdrop-blur-xl md:sticky md:top-0 md:flex md:h-dvh lg:w-64 lg:px-4">
+          <div className="flex justify-center lg:justify-start lg:px-1">
+            <span className="lg:hidden">
+              <Brand compact />
+            </span>
+            <span className="hidden lg:block">
+              <Brand />
+            </span>
+          </div>
+          <nav aria-label={t("navMain")} className="flex flex-col gap-1">
+            {MAIN.map((item) => (
+              <RailLink key={item.href} item={item} active={isActive(pathname, item.href)} />
+            ))}
+          </nav>
+          <Separator />
+          <nav aria-label={t("navMore")} className="flex flex-col gap-1">
+            <p className="hidden px-3 pb-1 text-xs font-medium text-muted-foreground lg:block">{t("navMore")}</p>
+            {MORE.map((item) => (
+              <RailLink key={item.href} item={item} active={isActive(pathname, item.href)} />
+            ))}
+          </nav>
+          <Link
+            href="/"
+            className="surface-3d-dark mt-auto hidden items-center gap-3 rounded-2xl bg-gradient-to-br from-[oklch(0.28_0.03_55)] to-foreground p-3.5 text-background transition hover:-translate-y-0.5 lg:flex"
+          >
+            <span className="orb grid size-11 place-items-center rounded-full">
+              <Icon name="mic" />
+            </span>
+            <span className="text-sm">
+              <span className="block font-semibold">{t("sideSpeakTitle")}</span>
+              <span className="block text-background/60">{t("sideSpeakSub")}</span>
+            </span>
+          </Link>
+        </aside>
+
+        <div className="flex min-w-0 flex-1 flex-col">
+          {/* Header on every screen size */}
+          <header className="no-print sticky top-0 z-30 border-b bg-background/80 backdrop-blur-xl">
+            <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 md:px-8">
+              <div className="min-w-0 flex-1 md:hidden">
+                <Brand />
+              </div>
+              <p className="hidden text-sm text-muted-foreground md:block">
+                {first ? t("helloName", { name: first }) : t("helloGuest")}
+              </p>
+              <div className="flex shrink-0 items-center gap-2">
+                <LanguagePicker className="hidden sm:flex" />
+                <Button asChild className="hidden h-10 rounded-full px-4 md:inline-flex">
+                  <Link href="/">
+                    <Icon name="mic" className="size-4" />
+                    {t("speakNow")}
                   </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
+                </Button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" className="size-10 rounded-full" aria-label={t("navProfile")}>
+                      <Avatar className="size-9">
+                        <AvatarFallback className="bg-secondary font-semibold text-secondary-foreground">
+                          {initials || <Icon name="user" className="size-4" />}
+                        </AvatarFallback>
+                      </Avatar>
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-56">
+                    <DropdownMenuLabel className="truncate">{name || t("helloGuest")}</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    {[MAIN[3], ...MORE].map((item) => (
+                      <DropdownMenuItem key={item.href} asChild className="h-10 cursor-pointer">
+                        <Link href={item.href}>
+                          <Icon name={item.icon} className="size-4" />
+                          {t(item.label)}
+                        </Link>
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={() => setMenuOpen(true)}
+                  aria-label={t("openMenu")}
+                  className="size-10 rounded-full md:hidden"
+                >
+                  <Icon name="menu" />
+                </Button>
+              </div>
+            </div>
+          </header>
+
+          <main id="main" className="mx-auto w-full max-w-xl flex-1 px-4 pb-10 pt-6 sm:max-w-2xl sm:px-6 md:max-w-4xl md:px-8 md:pt-8 lg:max-w-6xl">
+            {children}
+          </main>
+
+          <footer className="no-print mt-auto border-t bg-background/60 pb-28 md:pb-0">
+            <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-6 text-sm text-muted-foreground sm:px-6 md:flex-row md:items-center md:justify-between md:px-8">
+              <p className="flex items-center gap-2">
+                <Icon name="shield" className="size-4" />
+                {t("footerNote")}
+              </p>
+              <nav aria-label={t("navFooter")} className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                {MORE.map((item) => (
+                  <Link key={item.href} href={item.href} className="hover:text-foreground">
+                    {t(item.label)}
+                  </Link>
+                ))}
+                <Link href="/welcome" className="hover:text-foreground">
+                  {t("navWelcome")}
+                </Link>
+                <span>© {year} {t("appName")}</span>
+              </nav>
+            </div>
+          </footer>
+
+          {/* Bottom tab bar: phones only */}
+          <nav
+            aria-label={t("navMain")}
+            className="no-print fixed inset-x-0 bottom-0 z-30 border-t bg-background/90 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-xl md:hidden"
+          >
+            <ul className="mx-auto grid max-w-xl grid-cols-5 items-end">
+              {[MAIN[0], MAIN[1]].map((item) => (
+                <TabLink key={item.href} item={item} active={isActive(pathname, item.href)} />
+              ))}
+              <li className="flex justify-center">
+                {/* Raised centre button: the app's main action is always one tap away */}
+                <Link
+                  href="/"
+                  aria-label={t("navSpeak")}
+                  className="-mt-7 flex flex-col items-center gap-1 text-[11px] font-semibold text-primary"
+                >
+                  <span className="orb grid size-16 place-items-center rounded-full text-white ring-4 ring-background">
+                    <Icon name="mic" className="size-7 drop-shadow-[0_2px_3px_rgba(80,20,0,0.45)]" />
+                  </span>
+                  {t("navSpeak")}
+                </Link>
+              </li>
+              <TabLink item={MAIN[2]} active={isActive(pathname, MAIN[2].href)} />
+              <li>
+                <button
+                  type="button"
+                  onClick={() => setMenuOpen(true)}
+                  className={cn(
+                    "flex w-full flex-col items-center gap-1 py-1.5 text-[11px] font-medium",
+                    [MAIN[3], ...MORE].some((m) => isActive(pathname, m.href)) ? "text-primary" : "text-muted-foreground",
+                  )}
+                >
+                  <span className="grid h-8 w-14 place-items-center rounded-full">
+                    <Icon name="more" />
+                  </span>
+                  <span>{t("navMore")}</span>
+                </button>
+              </li>
+            </ul>
+          </nav>
+        </div>
+
+        <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+          <SheetContent side="right" className="w-[85%] gap-0 p-0 sm:max-w-xs">
+            <SheetHeader className="border-b p-5">
+              <SheetTitle className="flex items-center gap-3">
+                <Logo />
+                {t("appName")}
+              </SheetTitle>
+              <SheetDescription>{t("appTagline")}</SheetDescription>
+            </SheetHeader>
+            <nav aria-label={t("navMain")} className="flex flex-col gap-1 overflow-y-auto p-3">
+              {MAIN.map((item) => (
+                <SheetLink key={item.href} item={item} active={isActive(pathname, item.href)} />
+              ))}
+              <Separator className="my-2" />
+              {MORE.map((item) => (
+                <SheetLink key={item.href} item={item} active={isActive(pathname, item.href)} />
+              ))}
+              <SheetLink item={{ href: "/welcome", label: "navWelcome", icon: "spark" }} active={pathname === "/welcome"} />
+            </nav>
+            <div className="mt-auto border-t p-5">
+              <p className="mb-2 text-sm font-medium text-muted-foreground">{t("langLabel")}</p>
+              <LanguagePicker className="w-full" />
+            </div>
+          </SheetContent>
+        </Sheet>
       </div>
-    </div>
+    </TooltipProvider>
   );
 }

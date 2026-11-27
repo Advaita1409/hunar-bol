@@ -8,7 +8,14 @@ import { EntryList } from "@/components/EntryList";
 import { createRecognizer, speak, type Recognizer } from "@/lib/speech";
 import { parse, readAmount } from "@/lib/parse";
 import { useI18n, type Key } from "@/lib/i18n";
-import { applyPayment, loadEntries, owedByEmployer, saveEntries, type Entry } from "@/lib/store";
+import { loadEntries, owedByEmployer, recordPayment, saveEntries, summarise, type Entry } from "@/lib/store";
+import { usePrefs } from "@/lib/prefs";
+import { Button, ButtonLink, IconTile, INPUT, SectionTitle, StatCard, type TileTone } from "@/components/kit";
+import { Tilt } from "@/components/Tilt";
+import type { IconName } from "@/components/Icon";
+import { Input } from "@/components/ui/input";
+import { Icon } from "@/components/Icon";
+import Link from "next/link";
 
 type Mode = "idle" | "listening" | "confirm";
 type Vars = Record<string, string | number>;
@@ -17,7 +24,12 @@ type Msg = { key: Key; vars?: Vars };
 const EMPTY_FIELDS: Fields = { employer: "", site: "", hours: "", amount: "" };
 
 export default function Home() {
-  const { t, money, lang } = useI18n();
+  const { t, money, lang, speechLang } = useI18n();
+  const speechRef = useRef(speechLang);
+  speechRef.current = speechLang;
+  const { prefs, ready } = usePrefs();
+  const speakRef = useRef(prefs.speakBack);
+  speakRef.current = prefs.speakBack;
   const [entries, setEntries] = useState<Entry[]>([]);
   const [mode, setMode] = useState<Mode>("idle");
   const [transcript, setTranscript] = useState("");
@@ -42,8 +54,9 @@ export default function Home() {
 
   function speakKey(key: Key, vars?: Vars) {
     // Speech output only for short confirmations, so the spoken line matches the screen.
+    if (!speakRef.current) return;
     const text = tRef.current(key, vars);
-    const locale = tRef.current(langRef.current === "hi" ? "speechLangHi" : "speechLangEn");
+    const locale = speechRef.current;
     speak(text, locale);
   }
 
@@ -95,8 +108,7 @@ export default function Home() {
     }
 
     if (d.intent === "payment" && d.amount && d.employer) {
-      const next = applyPayment(loadEntries(), d.employer, d.amount);
-      commit(next);
+      setEntries(recordPayment(d.employer, d.amount));
       say("paymentRecorded", { employer: d.employer, amount: money(d.amount) });
       return;
     }
@@ -160,69 +172,185 @@ export default function Home() {
     rec.start();
   }
 
+
   const owed = owedByEmployer(entries);
   const totalOwed = owed.reduce((s, o) => s + o.owed, 0);
+  const sum = summarise(entries);
+  const thisMonth = new Date().toISOString().slice(0, 7);
+  const monthEarned = summarise(entries.filter((e) => e.date.startsWith(thisMonth))).earned;
 
   return (
-    <>
-      <section className="overflow-hidden rounded-[28px] bg-ink p-6 text-white shadow-[0_30px_70px_-30px_rgba(20,18,26,0.6)]">
-        <p className="text-sm text-white/60">{t("totalDue")}</p>
-        <p className="mt-1 text-4xl font-bold tracking-tight">{money(totalOwed)}</p>
-        <p className="mt-2 text-sm text-white/60">{owed.length ? t("fromEmployers", { n: owed.length }) : t("noneDue")}</p>
-      </section>
-
-      <section className="mt-8 flex flex-col items-center gap-4">
-        {supported ? (
-          <>
-            <MicButton listening={mode === "listening"} onPress={toggleMic} startLabel={t("micStartAria")} stopLabel={t("micStopAria")} />
-            <Waveform active={mode === "listening"} />
-          </>
-        ) : (
-          <p className="rounded-2xl bg-amber-50 p-4 text-center text-sm text-amber-900">{t("noMic")}</p>
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start lg:gap-10">
+      {/* Left column: the voice capture, the main task of the app */}
+      <div className="flex flex-col">
+        {ready && !prefs.onboarded && (
+          <Link
+            href="/welcome"
+            className="animate-rise mb-6 flex items-center gap-4 rounded-3xl bg-secondary p-4 border border-primary/20 transition hover:bg-secondary"
+          >
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-saffron text-white">
+              <Icon name="spark" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-semibold">{t("welcomeCardTitle")}</span>
+              <span className="block text-sm text-muted-foreground">{t("welcomeCardSub")}</span>
+            </span>
+            <Icon name="chevron" className="h-4 w-4 text-muted-foreground/70" />
+          </Link>
         )}
-        <p className="min-h-[3rem] text-center text-lg font-medium" aria-live="polite">
-          {mode === "listening" && transcript ? `"${transcript}"` : t(msg.key, msg.vars)}
-        </p>
-        <p className="text-center text-xs text-ink/50">{t("example")}</p>
-      </section>
 
-      <form
-        className="mt-5 flex gap-2"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (typed.trim()) handleText(typed.trim());
-          setTyped("");
-        }}
-      >
-        <input
-          value={typed}
-          onChange={(e) => setTyped(e.target.value)}
-          placeholder={t("typeHere")}
-          aria-label={t("typeAria")}
-          className="h-14 flex-1 rounded-2xl border border-ink/10 bg-white px-4 text-base outline-none focus:border-saffron focus:ring-4 focus:ring-saffron/20"
-        />
-        <button className="h-14 rounded-2xl bg-ink px-5 font-semibold text-white transition active:scale-95">{t("send")}</button>
-      </form>
+        <section className="surface-3d rounded-3xl bg-card/95 p-6 backdrop-blur md:p-8">
+          <h1 className="text-center text-xl font-bold tracking-tight md:text-2xl">{t("homeTitle")}</h1>
+          <div className="mt-6 flex flex-col items-center gap-4">
+            {supported ? (
+              <>
+                <MicButton listening={mode === "listening"} onPress={toggleMic} startLabel={t("micStartAria")} stopLabel={t("micStopAria")} />
+                <Waveform active={mode === "listening"} />
+              </>
+            ) : (
+              <p className="rounded-2xl bg-amber-50 p-4 text-center text-sm text-amber-900">{t("noMic")}</p>
+            )}
+            <p className="min-h-[3rem] text-center text-lg font-medium" aria-live="polite">
+              {mode === "listening" && transcript ? `"${transcript}"` : t(msg.key, msg.vars)}
+            </p>
+            <p className="text-center text-xs text-muted-foreground">{t("example")}</p>
+          </div>
 
-      {mode === "confirm" && (
-        <div className="mt-6">
-          <ConfirmCard
-            fields={fields}
-            unsure={unsure}
-            onChange={setFields}
-            onConfirm={save}
-            onCancel={() => {
-              setMode("idle");
-              say("cancelled");
+          <form
+            className="mt-6 flex gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (typed.trim()) handleText(typed.trim());
+              setTyped("");
             }}
-          />
-        </div>
-      )}
+          >
+            <Input
+              value={typed}
+              onChange={(e) => setTyped(e.target.value)}
+              placeholder={t("typeHere")}
+              aria-label={t("typeAria")}
+              className={`${INPUT} min-w-0 flex-1`}
+            />
+            <Button type="submit" variant="dark" className="shrink-0">{t("send")}</Button>
+          </form>
 
-      <section className="mt-10">
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-ink/50">{t("recent")}</h2>
-        <EntryList entries={entries} />
-      </section>
+          <Link href="/help" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">
+            <Icon name="help" className="h-4 w-4" />
+            {t("whatCanISay")}
+          </Link>
+        </section>
+
+        <section className="mt-6" aria-labelledby="quick-title">
+          <h2 id="quick-title" className="mb-3 text-sm font-semibold text-muted-foreground">{t("quickTitle")}</h2>
+          <div className="grid grid-cols-2 gap-3">
+            <QuickTile icon="mic" tone="saffron" title={t("quickWork")} sub={t("quickWorkSub")} onClick={() => { if (mode !== "listening") toggleMic(); }} />
+            <QuickTile icon="dues" tone="sky" title={t("quickAsk")} sub={t("quickAskSub")} onClick={() => handleText("kitna baaki hai")} />
+            <QuickTile icon="wallet" tone="leaf" title={t("quickPaid")} sub={t("quickPaidSub")} href="/hisaab" />
+            <QuickTile icon="report" tone="violet" title={t("quickReport")} sub={t("quickReportSub")} href="/report" />
+          </div>
+        </section>
+
+        {mode === "confirm" && (
+          <div className="mt-6">
+            <ConfirmCard
+              fields={fields}
+              unsure={unsure}
+              onChange={setFields}
+              onConfirm={save}
+              onCancel={() => {
+                setMode("idle");
+                say("cancelled");
+              }}
+            />
+          </div>
+        )}
+      </div>
+
+      {/* Right column (below on phones): money summary and recent work */}
+      <div className="flex flex-col gap-8">
+        <Tilt className="rounded-3xl">
+          <section className="surface-3d-dark relative overflow-hidden rounded-3xl bg-gradient-to-br from-[oklch(0.28_0.03_55)] to-foreground p-6 text-white md:p-8">
+            {/* decorative 3D coins */}
+            <span aria-hidden className="tile-3d animate-float absolute -right-4 -top-6 grid size-28 place-items-center rounded-full text-5xl font-bold opacity-90 md:size-32">₹</span>
+            <span aria-hidden className="tile-3d animate-float absolute right-20 top-16 hidden size-12 place-items-center rounded-full text-xl font-bold opacity-70 [animation-delay:1.2s] sm:grid">₹</span>
+            <p className="relative text-sm text-white/60">{t("totalDue")}</p>
+            <p className="lift relative mt-1 text-4xl font-bold tracking-tight md:text-5xl">{money(totalOwed)}</p>
+            <p className="relative mt-2 text-sm text-white/60">{owed.length ? t("fromEmployers", { n: owed.length }) : t("noneDue")}</p>
+            <Link href="/hisaab" className="relative mt-5 inline-flex items-center gap-1 text-sm font-semibold text-saffron hover:underline">
+              {t("seeDues")}
+              <Icon name="chevron" className="size-4" />
+            </Link>
+          </section>
+        </Tilt>
+
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <StatCard label={t("statThisMonth")} value={money(monthEarned)} icon="calendar" tone="saffron" />
+          <StatCard label={t("statDays")} value={String(sum.days)} icon="work" />
+          <StatCard label={t("statReceived")} value={money(sum.paid)} icon="check" tone="leaf" />
+        </div>
+
+        <section>
+          <SectionTitle
+            action={
+              entries.length > 0 && (
+                <Link href="/kaam" className="text-sm font-semibold text-primary hover:underline">
+                  {t("seeAll")}
+                </Link>
+              )
+            }
+          >
+            {t("recent")}
+          </SectionTitle>
+          <EntryList entries={entries} limit={5} />
+          {entries.length === 0 && (
+            <div className="mt-3 flex justify-center">
+              <ButtonLink href="/help" variant="ghost" icon="help">
+                {t("howItWorks")}
+              </ButtonLink>
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}
+
+/** A big, tappable 3D action tile for the most common jobs. */
+function QuickTile({
+  icon,
+  tone,
+  title,
+  sub,
+  href,
+  onClick,
+}: {
+  icon: IconName;
+  tone: TileTone;
+  title: string;
+  sub: string;
+  href?: string;
+  onClick?: () => void;
+}) {
+  const inner = (
+    <>
+      <IconTile icon={icon} tone={tone} size="lg" />
+      <span className="mt-3 block text-base font-bold leading-tight">{title}</span>
+      <span className="mt-0.5 block text-xs text-muted-foreground">{sub}</span>
     </>
+  );
+  const cls =
+    "surface-3d block h-full w-full rounded-2xl bg-card p-4 text-left transition hover:-translate-y-0.5 active:translate-y-0.5 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
+  return (
+    <Tilt className="h-full rounded-2xl" max={8}>
+      {href ? (
+        <Link href={href} className={cls}>
+          {inner}
+        </Link>
+      ) : (
+        <button type="button" onClick={onClick} className={cls}>
+          {inner}
+        </button>
+      )}
+    </Tilt>
   );
 }

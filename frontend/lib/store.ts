@@ -49,3 +49,73 @@ export function applyPayment(entries: Entry[], employer: string, amount: number)
   }
   return sorted;
 }
+
+// ---- Edits, payments log and summaries used by the detail screens ----
+
+export type Payment = { id: string; date: string; employer: string; amount: number };
+const PAY_KEY = "hunarbol.payments.v1";
+
+export function loadPayments(): Payment[] {
+  if (typeof window === "undefined") return [];
+  try {
+    return JSON.parse(window.localStorage.getItem(PAY_KEY) ?? "[]") as Payment[];
+  } catch {
+    return [];
+  }
+}
+
+export function logPayment(employer: string, amount: number) {
+  const p: Payment = { id: crypto.randomUUID(), date: new Date().toISOString().slice(0, 10), employer, amount };
+  window.localStorage.setItem(PAY_KEY, JSON.stringify([p, ...loadPayments()]));
+}
+
+/** Applies a payment to the oldest unpaid days, saves it and records it in the log. */
+export function recordPayment(employer: string, amount: number): Entry[] {
+  const next = applyPayment(loadEntries(), employer, amount);
+  saveEntries(next);
+  logPayment(employer, amount);
+  return next;
+}
+
+export function updateEntry(entry: Entry) {
+  saveEntries(loadEntries().map((e) => (e.id === entry.id ? entry : e)));
+}
+
+export function deleteEntry(id: string) {
+  saveEntries(loadEntries().filter((e) => e.id !== id));
+}
+
+export function clearAll() {
+  window.localStorage.removeItem(KEY);
+  window.localStorage.removeItem(PAY_KEY);
+}
+
+export function newestFirst(entries: Entry[]) {
+  return [...entries].sort((a, b) => b.date.localeCompare(a.date));
+}
+
+export function summarise(entries: Entry[]) {
+  let earned = 0;
+  let paid = 0;
+  let hours = 0;
+  for (const e of entries) {
+    earned += e.amount;
+    paid += e.paid;
+    hours += e.hours ?? 0;
+  }
+  return { days: entries.length, earned, paid, due: earned - paid, hours };
+}
+
+export function employers(entries: Entry[]) {
+  return [...new Set(entries.map((e) => e.employer))].sort();
+}
+
+/** Groups entries by month key YYYY-MM, newest month first. */
+export function byMonth(entries: Entry[]) {
+  const map = new Map<string, Entry[]>();
+  for (const e of newestFirst(entries)) {
+    const k = e.date.slice(0, 7);
+    map.set(k, [...(map.get(k) ?? []), e]);
+  }
+  return [...map.entries()];
+}
