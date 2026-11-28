@@ -20,6 +20,8 @@ const DEVANAGARI: Record<string, string> = {
   "घंटे": "ghante", "घंटा": "ghanta", "रुपये": "rupaye", "रुपए": "rupaye",
   "जी": "ji", "साइट": "site", "पे": "pe", "में": "mein", "ठेकेदार": "thekedaar",
   "कितना": "kitna", "बाकी": "baaki", "बाकी ": "baaki", "आज": "aaj", "कल": "kal",
+  "कमाया": "kamaya", "कमाई": "kamai", "हिसाब": "hisaab", "दिखाओ": "dikhao", "खोलो": "kholo", "नमस्ते": "namaste",
+  "धन्यवाद": "dhanyavad", "शुक्रिया": "shukriya", "महीने": "mahine", "इस": "is", "बंद": "band", "रिपोर्ट": "report", "अवतार": "avatar",
   "दिए": "diye", "दिये": "diye", "काम": "kaam", "मिले": "mile", "मिला": "mila", "ने": "ne", "से": "se",
 };
 

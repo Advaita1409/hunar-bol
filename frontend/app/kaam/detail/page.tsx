@@ -92,8 +92,8 @@ function Detail() {
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-6">
-          <section className="surface-3d-dark rounded-3xl bg-gradient-to-br from-[oklch(0.28_0.03_55)] to-foreground p-6 text-white md:p-8">
-            <p className="text-sm text-white/60">{t("labelAmount")}</p>
+          <section className="surface-3d-dark rounded-xl bg-foreground p-6 text-background md:p-8">
+            <p className="text-sm text-background/60">{t("labelAmount")}</p>
             <p className="mt-1 text-4xl font-bold tracking-tight md:text-5xl">{money(entry.amount)}</p>
             <div className="mt-4">
               {balance > 0 ? <Badge>{t("due", { amount: money(balance) })}</Badge> : <Badge tone="leaf">{t("paid")}</Badge>}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { voiceStatus } from "@/lib/speech";
+import { speak, voiceStatus } from "@/lib/speech";
 import { PageHeader } from "@/components/PageHeader";
 import { ConfirmDialog } from "@/components/Overlay";
 import { Button, Card, ChoiceGrid, Toggle } from "@/components/kit";
@@ -13,7 +13,7 @@ import { clearProfile, loadProfile } from "@/lib/profile";
 
 
 export default function SettingsPage() {
-  const { t, lang, setLang } = useI18n();
+  const { t, lang, setLang, speechLang } = useI18n();
   const { prefs, setPref } = usePrefs();
   const [confirmClear, setConfirmClear] = useState(false);
   const [notice, setNotice] = useState("");
@@ -46,11 +46,35 @@ export default function SettingsPage() {
         </Card>
 
         <Card>
-          <h2 className="text-sm font-semibold text-foreground/80">{t("voiceEngine")}</h2>
-          <p className="mt-2 flex items-center gap-2 text-sm">
-            <span className={`size-2.5 rounded-full ${sarvam ? "bg-leaf" : "bg-amber-500"}`} aria-hidden />
-            {sarvam === null ? "…" : sarvam ? t("voiceEngineSarvam") : t("voiceEngineBrowser")}
-          </p>
+          <h2 className="text-sm font-semibold text-foreground/80">{t("assistVoice")}</h2>
+          <div className="mt-3">
+            <ChoiceGrid
+              options={[
+                { value: "female" as const, label: t("voiceFemale") },
+                { value: "male" as const, label: t("voiceMale") },
+              ]}
+              value={prefs.voiceGender}
+              onChange={(g) => {
+                setPref("voiceGender", g);
+                void speak(t(g === "female" ? "voiceFemaleSample" : "voiceMaleSample"), speechLang);
+              }}
+            />
+          </div>
+          <div className="mt-2 divide-y">
+            <Toggle label={t("assistHandsFree")} hint={t("handsFreeHint")} checked={prefs.handsFree} onChange={(v) => setPref("handsFree", v)} />
+          </div>
+          <h3 className="label-mono mt-4 text-muted-foreground">{t("voiceEngine")}</h3>
+          <div className="mt-2">
+            <ChoiceGrid
+              options={[
+                { value: "browser" as const, label: t("engineBrowser"), sub: t("engineBrowserSub") },
+                { value: "sarvam" as const, label: "Sarvam AI", sub: sarvam ? t("engineSarvamReady") : t("engineSarvamNoKey") },
+              ]}
+              value={prefs.voiceProvider}
+              onChange={(v) => setPref("voiceProvider", v)}
+            />
+          </div>
+          {prefs.voiceProvider === "sarvam" && sarvam === false && <p className="mt-2 text-sm text-muted-foreground">{t("voiceEngineBrowser")}</p>}
         </Card>
 
         <Card>

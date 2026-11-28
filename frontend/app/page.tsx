@@ -13,8 +13,11 @@ import { useI18n, type Key } from "@/lib/i18n";
 import { addEntry, loadEntries, owedByEmployer, recordPayment, summarise, type Entry } from "@/lib/store";
 import { useDataVersion } from "@/lib/useSync";
 import { usePrefs } from "@/lib/prefs";
-import { Button, ButtonLink, IconTile, INPUT, SectionTitle, StatCard, type TileTone } from "@/components/kit";
-import { Tilt } from "@/components/Tilt";
+import { Button, INPUT } from "@/components/kit";
+import { AvatarStage } from "@/components/avatar/AvatarStage";
+import { useActiveAvatar } from "@/lib/avatar/useAvatar";
+import { getProfession } from "@/lib/avatar/professions";
+import { PENDING_COMMAND_KEY } from "@/components/assistant/Assistant";
 import type { IconName } from "@/components/Icon";
 import { Input } from "@/components/ui/input";
 import { Icon } from "@/components/Icon";
@@ -39,6 +42,7 @@ export default function Home() {
   const speechRef = useRef(speechLang);
   speechRef.current = speechLang;
   const { prefs, ready } = usePrefs();
+  const { avatar } = useActiveAvatar();
   const version = useDataVersion();
   useEffect(() => setEntries(loadEntries()), [version]);
   const speakRef = useRef(prefs.speakBack);
@@ -210,6 +214,19 @@ export default function Home() {
   const handleTextRef = useRef(handleText);
   handleTextRef.current = handleText;
 
+  // Work or payment sentences said to the assistant on any screen arrive here.
+  useEffect(() => {
+    const run = () => {
+      const cmd = window.sessionStorage.getItem(PENDING_COMMAND_KEY);
+      if (!cmd) return;
+      window.sessionStorage.removeItem(PENDING_COMMAND_KEY);
+      handleTextRef.current(cmd);
+    };
+    run();
+    window.addEventListener("hunarbol:command", run);
+    return () => window.removeEventListener("hunarbol:command", run);
+  }, []);
+
   function confirmPayment() {
     const { exact } = matchEmployer(pay.employer, loadEntries());
     const amount = Number(pay.amount);
@@ -269,47 +286,73 @@ export default function Home() {
   const totalOwed = owed.reduce((s, o) => s + o.owed, 0);
   const sum = summarise(entries);
   const thisMonth = new Date().toISOString().slice(0, 7);
-  const monthEarned = summarise(entries.filter((e) => e.date.startsWith(thisMonth))).earned;
+  const monthEntries = entries.filter((e) => e.date.startsWith(thisMonth));
+  const month = summarise(monthEntries);
+  const prof = avatar ? getProfession(avatar.profession) : null;
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start lg:gap-10">
-      {/* Left column: the voice capture, the main task of the app */}
-      <div className="flex flex-col">
-        {ready && !prefs.onboarded && (
-          <Link
-            href="/welcome"
-            className="animate-rise mb-6 flex items-center gap-4 rounded-3xl bg-secondary p-4 border border-primary/20 transition hover:bg-secondary"
-          >
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-saffron text-white">
-              <Icon name="spark" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block font-semibold">{t("welcomeCardTitle")}</span>
-              <span className="block text-sm text-muted-foreground">{t("welcomeCardSub")}</span>
-            </span>
-            <Icon name="chevron" className="h-4 w-4 text-muted-foreground/70" />
-          </Link>
-        )}
-
-        <section className="surface-3d rounded-3xl bg-card/95 p-6 backdrop-blur md:p-8">
-          <h1 className="text-center text-xl font-bold tracking-tight md:text-2xl">{t("homeTitle")}</h1>
-          <div className="mt-6 flex flex-col items-center gap-4">
-            {supported ? (
-              <>
-                <MicButton listening={listening} disabled={busy} onPress={toggleMic} startLabel={t("micStartAria")} stopLabel={t("micStopAria")} />
-                <Waveform active={listening} />
-              </>
-            ) : (
-              <p className="rounded-2xl bg-amber-50 p-4 text-center text-sm text-amber-900">{t("noMic")}</p>
-            )}
-            <p className="min-h-[3rem] text-center text-lg font-medium" aria-live="polite">
-              {listening && transcript ? `"${transcript}"` : t(msg.key, msg.vars)}
-            </p>
-            <p className="text-center text-xs text-muted-foreground">{t("example")}</p>
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-10">
+      {/* ── Identity: the worker's avatar is the heart of Home ── */}
+      <section className="blueprint relative overflow-hidden rounded-xl text-background lg:sticky lg:top-24" aria-label={t("navAvatar")}>
+        {avatar ? (
+          <>
+            <div className="flex items-start justify-between p-4 pb-0 md:p-5 md:pb-0">
+              <div className="min-w-0">
+                <p className="label-mono text-background/50">{t(prof!.label as Key)}</p>
+                <h1 className="font-display mt-0.5 truncate text-3xl font-extrabold md:text-4xl">{avatar.name || t("helloGuest")}</h1>
+                {avatar.traits.length > 0 && (
+                  <p className="label-mono mt-1 text-saffron">{avatar.traits.map((x) => t(`trait_${x}` as Key)).join(" · ")}</p>
+                )}
+              </div>
+            </div>
+            <div className="h-[36vh] min-h-[260px] lg:h-[52vh]">
+              <AvatarStage avatar={avatar} angle="three" label={`${avatar.name}, ${t(prof!.label as Key)}`} />
+            </div>
+            <div className="grid grid-cols-2 border-t border-white/10">
+              <Link href="/avatar" className="flex h-12 items-center justify-center gap-2 text-sm font-semibold hover:bg-white/5">
+                <Icon name="edit" className="size-4" />
+                {t("avEdit")}
+              </Link>
+              <Link href="/profile" className="flex h-12 items-center justify-center gap-2 border-l border-white/10 text-sm font-semibold hover:bg-white/5">
+                <Icon name="profile" className="size-4" />
+                {t("navProfile")}
+              </Link>
+            </div>
+          </>
+        ) : (
+          <div className="flex flex-col items-start gap-4 p-6 md:p-8">
+            <p className="label-mono text-saffron">{t("navAvatar")}</p>
+            <h1 className="font-display text-3xl font-extrabold md:text-4xl">{t("avNoneYet")}</h1>
+            <p className="max-w-sm text-background/70">{t("avNoneYetSub")}</p>
+            <Link href={ready && !prefs.onboarded ? "/welcome" : "/avatar"} className="key-3d mt-2 inline-flex h-12 items-center gap-2 rounded-md bg-saffron px-5 font-bold text-foreground [--key-edge:oklch(0.55_0.12_122)]">
+              <Icon name="spark" className="size-4" />
+              {t("avNoneYet")}
+            </Link>
           </div>
+        )}
+      </section>
 
+      {/* ── Work, organised around the worker ── */}
+      <div className="flex min-w-0 flex-col gap-6">
+        <section aria-labelledby="talk-title">
+          <h2 id="talk-title" className="font-display text-3xl font-extrabold tracking-tight md:text-4xl">
+            {t("homeTitle")}
+          </h2>
+          <div className="mt-5 flex items-center gap-4">
+            {supported ? (
+              <MicButton listening={listening} disabled={busy} onPress={toggleMic} startLabel={t("micStartAria")} stopLabel={t("micStopAria")} />
+            ) : (
+              <p className="rounded-md bg-signal/25 p-3 text-sm">{t("noMic")}</p>
+            )}
+            <div className="min-w-0 flex-1">
+              <p className="text-lg font-medium leading-snug" aria-live="polite">
+                {listening && transcript ? `"${transcript}"` : t(msg.key, msg.vars)}
+              </p>
+              {supported && <Waveform active={listening} />}
+            </div>
+          </div>
           <form
-            className="mt-6 flex gap-2"
+            className="mt-4 flex gap-2"
             onSubmit={(e) => {
               e.preventDefault();
               if (typed.trim()) handleText(typed.trim());
@@ -323,18 +366,15 @@ export default function Home() {
               aria-label={t("typeAria")}
               className={`${INPUT} min-w-0 flex-1`}
             />
-            <Button type="submit" variant="dark" className="shrink-0">{t("send")}</Button>
+            <Button type="submit" variant="dark" className="shrink-0">
+              {t("send")}
+            </Button>
           </form>
-
-          <Link href="/help" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">
-            <Icon name="help" className="h-4 w-4" />
-            {t("whatCanISay")}
-          </Link>
+          <p className="mt-2 text-xs text-muted-foreground">{t("example")}</p>
         </section>
 
-
         {mode === "pay" && (
-          <div id="action-card" className="mt-6 scroll-mt-24">
+          <div id="action-card" className="scroll-mt-24">
             <PaymentConfirm
               draft={pay}
               entries={entries}
@@ -354,7 +394,7 @@ export default function Home() {
         )}
 
         {mode === "confirm" && (
-          <div id="action-card" className="mt-6 scroll-mt-24">
+          <div id="action-card" className="scroll-mt-24">
             <ConfirmCard
               fields={fields}
               unsure={unsure}
@@ -369,93 +409,72 @@ export default function Home() {
           </div>
         )}
 
-        <section className="mt-6" aria-labelledby="quick-title">
-          <h2 id="quick-title" className="mb-3 text-sm font-semibold text-muted-foreground">{t("quickTitle")}</h2>
-          <div className="grid grid-cols-2 gap-3">
-            <QuickTile icon="mic" tone="saffron" title={t("quickWork")} sub={t("quickWorkSub")} onClick={() => { if (!listening) toggleMic(); }} />
-            <QuickTile icon="dues" tone="sky" title={t("quickAsk")} sub={t("quickAskSub")} onClick={() => handleText("kitna baaki hai")} />
-            <QuickTile icon="wallet" tone="leaf" title={t("quickPaid")} sub={t("quickPaidSub")} href="/hisaab" />
-            <QuickTile icon="report" tone="violet" title={t("quickReport")} sub={t("quickReportSub")} href="/report" />
-          </div>
+        {/* Ledger: one ruled strip, not a pile of cards */}
+        <section className="grid grid-cols-3 divide-x divide-border rounded-xl border border-border bg-card" aria-label={t("statThisMonth")}>
+          <Ledger label={t("statThisMonth")} value={money(month.earned)} />
+          <Ledger label={t("statDays")} value={String(sum.days)} />
+          <Link href="/hisaab" className="group block p-4 hover:bg-muted/60">
+            <span className="label-mono text-muted-foreground">{t("totalDue")}</span>
+            <span className="font-display mt-1 flex items-center gap-1 text-2xl font-extrabold tabular-nums md:text-3xl">
+              {money(totalOwed)}
+              <Icon name="chevron" className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+            </span>
+          </Link>
         </section>
-      </div>
-
-      {/* Right column (below on phones): money summary and recent work */}
-      <div className="flex flex-col gap-8">
-        <Tilt className="rounded-3xl">
-          <section className="surface-3d-dark relative overflow-hidden rounded-3xl bg-gradient-to-br from-[oklch(0.28_0.03_55)] to-foreground p-6 text-white md:p-8">
-            {/* decorative 3D coins */}
-            <span aria-hidden className="tile-3d animate-float absolute -right-4 -top-6 grid size-28 place-items-center rounded-full text-5xl font-bold opacity-90 md:size-32">₹</span>
-            <span aria-hidden className="tile-3d animate-float absolute right-20 top-16 hidden size-12 place-items-center rounded-full text-xl font-bold opacity-70 [animation-delay:1.2s] sm:grid">₹</span>
-            <p className="relative text-sm text-white/60">{t("totalDue")}</p>
-            <p className="lift relative mt-1 text-4xl font-bold tracking-tight md:text-5xl">{money(totalOwed)}</p>
-            <p className="relative mt-2 text-sm text-white/60">{owed.length ? t("fromEmployers", { n: owed.length }) : t("noneDue")}</p>
-            <Link href="/hisaab" className="relative mt-5 inline-flex items-center gap-1 text-sm font-semibold text-saffron hover:underline">
-              {t("seeDues")}
-              <Icon name="chevron" className="size-4" />
-            </Link>
-          </section>
-        </Tilt>
-
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          <StatCard label={t("statThisMonth")} value={money(monthEarned)} icon="calendar" tone="saffron" />
-          <StatCard label={t("statDays")} value={String(sum.days)} icon="work" />
-          <StatCard label={t("statReceived")} value={money(sum.paid)} icon="check" tone="leaf" />
-        </div>
 
         <section>
-          <SectionTitle
-            action={
-              entries.length > 0 && (
-                <Link href="/kaam" className="text-sm font-semibold text-primary hover:underline">
-                  {t("seeAll")}
-                </Link>
-              )
-            }
-          >
-            {t("recent")}
-          </SectionTitle>
-          <EntryList entries={entries} limit={5} />
-          {entries.length === 0 && (
-            <div className="mt-3 flex justify-center">
-              <ButtonLink href="/help" variant="ghost" icon="help">
-                {t("howItWorks")}
-              </ButtonLink>
-            </div>
-          )}
+          <div className="mb-2 flex items-baseline justify-between">
+            <h2 className="label-mono text-muted-foreground">{t("recent")}</h2>
+            {entries.length > 0 && (
+              <Link href="/kaam" className="text-sm font-semibold underline-offset-4 hover:underline">
+                {t("seeAll")}
+              </Link>
+            )}
+          </div>
+          <EntryList entries={entries} limit={4} />
+        </section>
+
+        <section aria-labelledby="quick-title">
+          <h2 id="quick-title" className="label-mono mb-2 text-muted-foreground">
+            {t("quickTitle")}
+          </h2>
+          <ul className="divide-y divide-border rounded-xl border border-border bg-card">
+            <QuickRow icon="dues" title={t("quickAsk")} sub={t("quickAskSub")} onClick={() => handleText("kitna baaki hai")} />
+            <QuickRow icon="wallet" title={t("quickPaid")} sub={t("quickPaidSub")} href="/hisaab" />
+            <QuickRow icon="complaint" title={t("makeComplaint")} sub={t("complaintTitle")} href="/hisaab" />
+            <QuickRow icon="welfare" title={t("navWelfare")} sub={t("welfareSub")} href="/welfare" />
+          </ul>
         </section>
       </div>
     </div>
   );
 }
 
-/** A big, tappable 3D action tile for the most common jobs. */
-function QuickTile({
-  icon,
-  tone,
-  title,
-  sub,
-  href,
-  onClick,
-}: {
-  icon: IconName;
-  tone: TileTone;
-  title: string;
-  sub: string;
-  href?: string;
-  onClick?: () => void;
-}) {
+function Ledger({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="p-4">
+      <span className="label-mono text-muted-foreground">{label}</span>
+      <span className="font-display mt-1 block text-2xl font-extrabold tabular-nums md:text-3xl">{value}</span>
+    </div>
+  );
+}
+
+function QuickRow({ icon, title, sub, href, onClick }: { icon: IconName; title: string; sub: string; href?: string; onClick?: () => void }) {
   const inner = (
     <>
-      <IconTile icon={icon} tone={tone} size="lg" />
-      <span className="mt-3 block text-base font-bold leading-tight">{title}</span>
-      <span className="mt-0.5 block text-xs text-muted-foreground">{sub}</span>
+      <span className="grid size-10 shrink-0 place-items-center rounded-md bg-muted">
+        <Icon name={icon} className="size-5" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold">{title}</span>
+        <span className="block truncate text-sm text-muted-foreground">{sub}</span>
+      </span>
+      <Icon name="chevron" className="size-4 text-muted-foreground" />
     </>
   );
-  const cls =
-    "surface-3d block h-full w-full rounded-2xl bg-card p-4 text-left transition hover:-translate-y-0.5 active:translate-y-0.5 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
+  const cls = "flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/40";
   return (
-    <Tilt className="h-full rounded-2xl" max={8}>
+    <li>
       {href ? (
         <Link href={href} className={cls}>
           {inner}
@@ -465,6 +484,6 @@ function QuickTile({
           {inner}
         </button>
       )}
-    </Tilt>
+    </li>
   );
 }

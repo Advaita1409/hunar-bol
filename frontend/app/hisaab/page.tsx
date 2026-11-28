@@ -31,10 +31,10 @@ export default function DuesPage() {
       <PageHeader title={t("duesTitle")} sub={t("duesSub")} />
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <section className="surface-3d-dark rounded-3xl bg-gradient-to-br from-[oklch(0.28_0.03_55)] to-foreground p-6 text-white sm:col-span-3 md:p-8 lg:col-span-1">
-          <p className="text-sm text-white/60">{t("totalDue")}</p>
+        <section className="surface-3d-dark rounded-xl bg-foreground p-6 text-background sm:col-span-3 md:p-8 lg:col-span-1">
+          <p className="text-sm text-background/60">{t("totalDue")}</p>
           <p className="mt-1 text-4xl font-bold tracking-tight md:text-5xl">{money(all.due)}</p>
-          <p className="mt-2 text-sm text-white/60">{t("sayToAsk")}</p>
+          <p className="mt-2 text-sm text-background/60">{t("sayToAsk")}</p>
         </section>
         <div className="grid grid-cols-2 gap-3 sm:col-span-3 lg:col-span-2">
           <StatCard label={t("statEarned")} value={money(all.earned)} icon="rupee" tone="saffron" />

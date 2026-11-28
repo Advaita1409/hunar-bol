@@ -55,13 +55,13 @@ export default function WelfarePage() {
       ) : (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-start">
           <div className="no-print flex flex-col gap-6">
-            <section className="surface-3d-dark rounded-3xl bg-gradient-to-br from-[oklch(0.28_0.03_55)] to-foreground p-6 text-white md:p-8">
-              <p className="text-sm text-white/60">{t("welfareDaysLabel")}</p>
+            <section className="surface-3d-dark rounded-xl bg-foreground p-6 text-background md:p-8">
+              <p className="text-sm text-background/60">{t("welfareDaysLabel")}</p>
               <p className="mt-1 text-5xl font-bold tracking-tight tabular-nums">
                 {year.days}
-                <span className="ml-2 text-xl font-medium text-white/50">/ {WELFARE_DAYS_GOAL}</span>
+                <span className="ml-2 text-xl font-medium text-background/50">/ {WELFARE_DAYS_GOAL}</span>
               </p>
-              <Progress value={pct} aria-label={`${pct}%`} className="mt-4 h-3 bg-white/15 [&>[data-slot=progress-indicator]]:bg-saffron" />
+              <Progress value={pct} aria-label={`${pct}%`} className="mt-4 h-3 bg-background/15 [&>[data-slot=progress-indicator]]:bg-saffron" />
               <p className="mt-3 text-sm font-semibold">
                 {left === 0 ? (
                   <span className="text-emerald-300">{t("welfareDone")}</span>
@@ -69,7 +69,7 @@ export default function WelfarePage() {
                   <span className="text-saffron">{t("welfareLeft", { n: left })}</span>
                 )}
               </p>
-              <p className="mt-2 text-xs text-white/50">{t("welfareGoalNote", { n: WELFARE_DAYS_GOAL })}</p>
+              <p className="mt-2 text-xs text-background/50">{t("welfareGoalNote", { n: WELFARE_DAYS_GOAL })}</p>
             </section>
 
             <div className="grid grid-cols-2 gap-3">
@@ -85,7 +85,7 @@ export default function WelfarePage() {
                   <div key={m.ym} className="flex flex-1 flex-col items-center gap-1">
                     <span className="text-[10px] font-semibold tabular-nums text-muted-foreground">{m.days || ""}</span>
                     <div
-                      className="w-full rounded-t-md bg-gradient-to-t from-saffron-deep to-saffron"
+                      className="w-full rounded-t-md bg-saffron"
                       style={{ height: `${Math.max(3, (m.days / peak) * 100)}px`, opacity: m.days ? 1 : 0.25 }}
                       title={`${month(m.ym)}: ${m.days}`}
                     />

@@ -29,7 +29,7 @@ const LABEL_KEYS: Record<keyof Fields, Key> = {
 export function ConfirmCard({ fields, onChange, onConfirm, onCancel, unsure, hint }: Props) {
   const { t } = useI18n();
   return (
-    <Card className="animate-rise border-primary/30 shadow-lg shadow-primary/10">
+    <Card className="border-foreground">
       <p className="flex items-center gap-2 text-sm font-semibold text-primary">
         <Icon name="check" className="size-4" />
         {t("confirmTitle")}

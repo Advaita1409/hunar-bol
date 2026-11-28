@@ -44,15 +44,15 @@ export default function ProfilePage() {
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)] lg:items-start">
         {/* Work card preview: what an employer would see */}
-        <section className="surface-3d-dark rounded-3xl bg-gradient-to-br from-[oklch(0.28_0.03_55)] to-foreground p-6 text-white md:p-8 lg:sticky lg:top-24">
-          <p className="text-xs font-semibold uppercase tracking-wider text-white/50">{t("workCard")}</p>
+        <section className="surface-3d-dark rounded-xl bg-foreground p-6 text-background md:p-8 lg:sticky lg:top-24">
+          <p className="text-xs font-semibold uppercase tracking-wider text-background/50">{t("workCard")}</p>
           <div className="mt-4 flex items-center gap-4">
-            <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-gradient-to-br from-saffron to-saffron-deep text-xl font-bold">
+            <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-saffron text-foreground text-xl font-bold">
               {initials || <Icon name="user" className="h-7 w-7" />}
             </span>
             <div className="min-w-0">
               <p className="truncate text-xl font-bold">{p.name || t("profileNamePlaceholder")}</p>
-              <p className="flex items-center gap-1 text-sm text-white/60">
+              <p className="flex items-center gap-1 text-sm text-background/60">
                 <Icon name="pin" className="h-4 w-4" />
                 {p.city || "—"}
               </p>
@@ -66,20 +66,20 @@ export default function ProfilePage() {
                 </span>
               ))
             ) : (
-              <span className="text-sm text-white/50">{t("profileNoSkills")}</span>
+              <span className="text-sm text-background/50">{t("profileNoSkills")}</span>
             )}
           </div>
           <dl className="mt-6 grid grid-cols-3 gap-3 border-t border-white/10 pt-5 text-center">
             <div>
-              <dt className="text-xs text-white/50">{t("profileExperience")}</dt>
+              <dt className="text-xs text-background/50">{t("profileExperience")}</dt>
               <dd className="mt-1 font-bold">{p.experience ? t("yearsUnit", { n: p.experience }) : "—"}</dd>
             </div>
             <div>
-              <dt className="text-xs text-white/50">{t("profileRate")}</dt>
+              <dt className="text-xs text-background/50">{t("profileRate")}</dt>
               <dd className="mt-1 font-bold">{p.dailyRate ? money(Number(p.dailyRate)) : "—"}</dd>
             </div>
             <div>
-              <dt className="text-xs text-white/50">{t("statDays")}</dt>
+              <dt className="text-xs text-background/50">{t("statDays")}</dt>
               <dd className="mt-1 font-bold">{days}</dd>
             </div>
           </dl>

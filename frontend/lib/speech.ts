@@ -1,10 +1,12 @@
 // Speech in and out.
 //
-// Two engines, chosen at runtime:
-// - Sarvam AI through our API (/api/voice/*) when the server has a SARVAM_API_KEY. Works in any
-//   browser that can record audio, and covers every Indian language the app offers.
-// - The browser's own engine (Chrome's SpeechRecognition and speechSynthesis) otherwise.
-// If neither can listen, the UI shows the typed fallback.
+// The default engine is the browser's own: SpeechRecognition to listen and speechSynthesis to talk.
+// It needs no key and no server. Sarvam AI (through /api/voice/*) is an optional engine the worker
+// can switch on in Settings when the server has a key. Other engines (OpenAI, Azure, ElevenLabs...)
+// slot in the same way: implement a Recognizer and a speak function, nothing in the UI changes.
+// If nothing can listen, the UI shows the typed fallback.
+
+import { readPrefs } from "@/lib/prefs";
 
 export type Recognizer = {
   start: () => void;
@@ -44,9 +46,11 @@ export function canRecord(): boolean {
 
 /** Picks Sarvam when the server has a key and the browser can record; otherwise the browser engine. */
 export async function createBestRecognizer(lang: string, mode = "transcribe"): Promise<Recognizer | null> {
-  const st = await voiceStatus();
-  if (st.sarvam_configured && canRecord()) return createSarvamRecognizer(lang, mode);
-  return createBrowserRecognizer(lang);
+  if (readPrefs().voiceProvider === "sarvam") {
+    const st = await voiceStatus();
+    if (st.sarvam_configured && canRecord()) return createSarvamRecognizer(lang, mode);
+  }
+  return createBrowserRecognizer(lang) ?? (canRecord() && (await voiceStatus()).sarvam_configured ? createSarvamRecognizer(lang, mode) : null);
 }
 
 export function createBrowserRecognizer(lang = "hi-IN"): Recognizer | null {
@@ -197,37 +201,91 @@ export function createSarvamRecognizer(lang: string, mode = "transcribe"): Recog
   return wrapper;
 }
 
+
+// Browsers do not say whether a voice is male or female, so match on well-known voice names.
+const FEMALE = /female|woman|zira|susan|samantha|victoria|karen|moira|tessa|fiona|veena|lekha|heera|kalpana|swara|neerja|aditi|raveena|priya|google हिन्दी|google uk english female|google us english/i;
+const MALE = /\bmale\b|\bman\b|david|daniel|alex|fred|rishi|hemant|ravi|prabhat|madhur|aaron|arthur|google uk english male/i;
+
+export type VoiceGender = "female" | "male";
+
+export function availableVoices(): SpeechSynthesisVoice[] {
+  return typeof window !== "undefined" && window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+}
+
+/** Best browser voice for a language and gender, plus a pitch tweak when no matching voice exists. */
+export function pickVoice(lang: string, gender: VoiceGender, text = ""): { voice: SpeechSynthesisVoice | null; pitch: number } {
+  const all = availableVoices();
+  // Hinglish (Hindi in Latin letters) reads well with an Indian-English voice, which widens the choice
+  // when the phone has no Hindi voice of the wanted gender.
+  const latinOnly = text !== "" && !/[^\u0000-\u024F\s₹.,!?'"…-]/.test(text);
+  const base = lang.split("-")[0];
+  const sameLang = all.filter((v) => v.lang.replace("_", "-").toLowerCase().startsWith(base));
+  const pool = sameLang.length ? sameLang : all.filter((v) => v.lang.toLowerCase().startsWith("en-in")).concat(all);
+  const want = gender === "male" ? MALE : FEMALE;
+  const avoid = gender === "male" ? FEMALE : MALE;
+  const exact = pool.find((v) => want.test(v.name) && !avoid.test(v.name));
+  if (exact) return { voice: exact, pitch: 1 };
+  if (latinOnly) {
+    const indianEnglish = all.find((v) => v.lang.replace("_", "-").toLowerCase() === "en-in" && want.test(v.name) && !avoid.test(v.name));
+    if (indianEnglish) return { voice: indianEnglish, pitch: 1 };
+  }
+  const neutral = pool.find((v) => !avoid.test(v.name)) ?? pool[0] ?? null;
+  // No voice of that gender for this language: shift the pitch so the choice is still audible.
+  return { voice: neutral, pitch: gender === "male" ? 0.78 : 1.12 };
+}
+
 let currentAudio: HTMLAudioElement | null = null;
 
-/** Speaks a reply: Sarvam's voice when configured, else the browser's. */
-export async function speak(text: string, lang = "hi-IN") {
+/** Stops any reply being spoken (used when the worker starts talking). */
+export function stopSpeaking() {
   if (typeof window === "undefined") return;
   window.speechSynthesis?.cancel();
   currentAudio?.pause();
-  const st = await voiceStatus();
-  if (st.sarvam_configured) {
-    try {
-      const r = await fetch("/api/voice/tts", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: text.slice(0, 500), lang }),
-      });
-      if (!r.ok) throw new Error(String(r.status));
-      const { audio_base64 } = (await r.json()) as { audio_base64: string };
-      if (!audio_base64) throw new Error("empty audio");
-      const bytes = Uint8Array.from(atob(audio_base64), (c) => c.charCodeAt(0));
-      const url = URL.createObjectURL(new Blob([bytes], { type: "audio/wav" }));
-      currentAudio = new Audio(url);
-      currentAudio.onended = () => URL.revokeObjectURL(url);
-      await currentAudio.play();
-      return;
-    } catch {
-      /* fall through to the browser voice */
+}
+
+/** Speaks a reply with the chosen engine and voice. Resolves when speaking ends. */
+export async function speak(text: string, lang = "hi-IN"): Promise<void> {
+  if (typeof window === "undefined") return;
+  stopSpeaking();
+  const prefs = readPrefs();
+  if (prefs.voiceProvider === "sarvam") {
+    const st = await voiceStatus();
+    if (st.sarvam_configured) {
+      try {
+        const r = await fetch("/api/voice/tts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: text.slice(0, 500), lang }),
+        });
+        if (!r.ok) throw new Error(String(r.status));
+        const { audio_base64 } = (await r.json()) as { audio_base64: string };
+        if (!audio_base64) throw new Error("empty audio");
+        const bytes = Uint8Array.from(atob(audio_base64), (c) => c.charCodeAt(0));
+        const url = URL.createObjectURL(new Blob([bytes], { type: "audio/wav" }));
+        currentAudio = new Audio(url);
+        await new Promise<void>((resolve) => {
+          currentAudio!.onended = () => {
+            URL.revokeObjectURL(url);
+            resolve();
+          };
+          currentAudio!.play().catch(() => resolve());
+        });
+        return;
+      } catch {
+        /* fall through to the browser voice */
+      }
     }
   }
   if (!window.speechSynthesis) return;
   const u = new SpeechSynthesisUtterance(text);
   u.lang = lang;
   u.rate = 0.95;
-  window.speechSynthesis.speak(u);
+  const { voice, pitch } = pickVoice(lang, prefs.voiceGender, text);
+  if (voice) u.voice = voice;
+  u.pitch = pitch;
+  await new Promise<void>((resolve) => {
+    u.onend = () => resolve();
+    u.onerror = () => resolve();
+    window.speechSynthesis.speak(u);
+  });
 }

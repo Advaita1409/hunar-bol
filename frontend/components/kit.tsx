@@ -14,11 +14,11 @@ import { Icon, type IconName } from "@/components/Icon";
 type Variant = "primary" | "dark" | "ghost" | "danger" | "success";
 
 const MAP: Record<Variant, { variant: ComponentProps<typeof UIButton>["variant"]; className: string }> = {
-  primary: { variant: "default", className: "key-3d bg-gradient-to-b from-saffron to-saffron-deep hover:brightness-105" },
+  primary: { variant: "default", className: "key-3d bg-saffron text-foreground hover:bg-saffron-deep" },
   dark: { variant: "default", className: "key-3d bg-foreground text-background hover:bg-foreground/90 [--key-edge:oklch(0.08_0.01_60)]" },
   ghost: { variant: "outline", className: "bg-card" },
   danger: { variant: "destructive", className: "" },
-  success: { variant: "default", className: "key-3d bg-gradient-to-b from-leaf to-emerald-600 text-white hover:brightness-105 [--key-edge:oklch(0.45_0.12_160)]" },
+  success: { variant: "default", className: "key-3d bg-leaf text-white hover:bg-leaf/90 [--key-edge:oklch(0.38_0.1_152)]" },
 };
 
 const SIZE = "h-11 gap-2 rounded-xl px-5 text-base font-semibold md:h-12 [&_svg:not([class*='size-'])]:size-5";
@@ -64,11 +64,11 @@ export function ButtonLink({
 }
 
 const TILE = {
-  saffron: { a: "oklch(0.82 0.15 65)", b: "oklch(0.63 0.21 40)", sh: "oklch(0.55 0.2 40 / 0.6)" },
-  leaf: { a: "oklch(0.84 0.13 165)", b: "oklch(0.6 0.15 160)", sh: "oklch(0.5 0.14 160 / 0.55)" },
-  ink: { a: "oklch(0.5 0.03 60)", b: "oklch(0.22 0.02 60)", sh: "oklch(0.2 0.02 60 / 0.5)" },
-  sky: { a: "oklch(0.83 0.1 235)", b: "oklch(0.58 0.16 255)", sh: "oklch(0.5 0.15 255 / 0.5)" },
-  violet: { a: "oklch(0.8 0.12 300)", b: "oklch(0.55 0.2 295)", sh: "oklch(0.5 0.2 295 / 0.5)" },
+  saffron: { a: "oklch(0.91 0.19 120)", b: "", sh: "" },
+  leaf: { a: "oklch(0.86 0.1 152)", b: "", sh: "" },
+  ink: { a: "oklch(0.88 0.01 100)", b: "", sh: "" },
+  sky: { a: "oklch(0.88 0.06 230)", b: "", sh: "" },
+  violet: { a: "oklch(0.86 0.09 40)", b: "", sh: "" },
 } as const;
 export type TileTone = keyof typeof TILE;
 
@@ -119,8 +119,8 @@ export function StatCard({
   const tones = {
     light: "bg-card text-card-foreground surface-3d",
     dark: "bg-foreground text-background surface-3d-dark",
-    saffron: "bg-gradient-to-br from-secondary to-card text-secondary-foreground surface-3d",
-    leaf: "bg-gradient-to-br from-leaf/15 to-card text-emerald-800 surface-3d",
+    saffron: "bg-secondary text-secondary-foreground surface-3d",
+    leaf: "bg-card text-emerald-900 surface-3d",
   };
   const tileTone: Record<string, TileTone> = { light: "sky", dark: "ink", saffron: "saffron", leaf: "leaf" };
   return (
@@ -244,7 +244,7 @@ export function ChoiceGrid<T extends string>({
             onClick={() => onChange(o.value)}
             className={cn(
               "flex flex-col items-center justify-center rounded-xl border-2 px-2 font-semibold leading-tight transition active:scale-[0.98]",
-              big ? "h-16 text-lg" : "h-14 text-base",
+              big ? "min-h-16 py-2 text-lg" : "min-h-14 py-2 text-base",
               on ? "border-primary bg-secondary text-secondary-foreground" : "border-border bg-card hover:border-primary/40",
             )}
           >

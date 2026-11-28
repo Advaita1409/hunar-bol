@@ -5,20 +5,47 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  /* Brand colours kept as named utilities (text-saffron, bg-leaf, ...) */
-  --color-saffron: oklch(0.72 0.19 50);
-  --color-saffron-deep: oklch(0.64 0.2 42);
-  --color-leaf: oklch(0.68 0.15 160);
-  --color-ink: oklch(0.2 0.015 60);
-  --color-mist: oklch(0.975 0.008 75);
+  /* Workshop palette. "saffron" is the historical utility name for the signal colour:
+     an acid chalk-line lime used only as a fill (with ink text) or on ink panels. */
+  --color-saffron: oklch(0.91 0.19 120);
+  --color-saffron-deep: oklch(0.84 0.2 122);
+  --color-leaf: oklch(0.58 0.14 152);
+  --color-ink: oklch(0.19 0.012 120);
+  --color-mist: oklch(0.95 0.012 95);
+  --color-brick: oklch(0.6 0.16 38);
+  --color-signal: oklch(0.86 0.16 88); /* safety yellow */
+  --font-display: var(--font-bricolage), var(--font-sans);
 }
 
 body {
-  background-image:
-    radial-gradient(900px 500px at 0% -10%, oklch(0.93 0.06 60 / 0.6) 0%, transparent 60%),
-    radial-gradient(800px 500px at 100% 0%, oklch(0.94 0.05 165 / 0.45) 0%, transparent 55%);
-  background-attachment: fixed;
   min-height: 100dvh;
+  font-feature-settings: "ss01", "cv11";
+}
+
+/* Display type: tight, heavy, confident. Body stays in the sans for long reading. */
+h1, h2, .font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+h1 { font-weight: 800; }
+
+/* Small mono labels, like measurements on a drawing. */
+.label-mono {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Blueprint grid used behind the avatar. */
+.blueprint {
+  background-color: var(--color-ink);
+  background-image:
+    linear-gradient(oklch(1 0 0 / 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, oklch(1 0 0 / 0.06) 1px, transparent 1px),
+    linear-gradient(oklch(1 0 0 / 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, oklch(1 0 0 / 0.025) 1px, transparent 1px);
+  background-size: 48px 48px, 48px 48px, 12px 12px, 12px 12px;
 }
 
 @keyframes ring {
@@ -30,11 +57,11 @@ body {
   50% { transform: scaleY(1); }
 }
 @keyframes rise {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 .animate-ring { animation: ring 1.6s ease-out infinite; }
-.animate-rise { animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.animate-rise { animation: rise 0.18s ease-out both; }
 .wave-bar { animation: bar 0.9s ease-in-out infinite; transform-origin: center; }
 @keyframes slide {
   from { transform: translateX(100%); }
@@ -111,37 +138,37 @@ html[data-contrast="high"] :focus-visible { outline: 3px solid #000; outline-off
 }
 
 :root {
-  --background: oklch(0.985 0.006 75);
-  --foreground: oklch(0.2 0.015 60);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.015 60);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.015 60);
-  --primary: oklch(0.64 0.2 42);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.955 0.02 65);
-  --secondary-foreground: oklch(0.42 0.12 45);
-  --muted: oklch(0.96 0.008 75);
-  --muted-foreground: oklch(0.5 0.02 60);
-  --accent: oklch(0.955 0.02 65);
-  --accent-foreground: oklch(0.3 0.06 45);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.91 0.012 70);
-  --input: oklch(0.89 0.014 70);
-  --ring: oklch(0.72 0.19 50);
-  --chart-1: oklch(0.72 0.19 50);
+  --background: oklch(0.955 0.012 95);
+  --foreground: oklch(0.19 0.012 120);
+  --card: oklch(0.985 0.006 95);
+  --card-foreground: oklch(0.19 0.012 120);
+  --popover: oklch(0.985 0.006 95);
+  --popover-foreground: oklch(0.19 0.012 120);
+  --primary: oklch(0.19 0.012 120);
+  --primary-foreground: oklch(0.97 0.01 95);
+  --secondary: oklch(0.94 0.07 118);
+  --secondary-foreground: oklch(0.3 0.06 125);
+  --muted: oklch(0.925 0.012 95);
+  --muted-foreground: oklch(0.44 0.015 110);
+  --accent: oklch(0.92 0.02 100);
+  --accent-foreground: oklch(0.19 0.012 120);
+  --destructive: oklch(0.55 0.17 35);
+  --border: oklch(0.86 0.012 100);
+  --input: oklch(0.8 0.012 100);
+  --ring: oklch(0.62 0.17 125);
+  --chart-1: oklch(0.84 0.2 122);
   --chart-2: oklch(0.68 0.15 160);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.875rem;
-  --sidebar: oklch(0.99 0.004 75 / 0.75);
-  --sidebar-foreground: oklch(0.145 0 0);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.19 0.012 120);
+  --sidebar-foreground: oklch(0.95 0.01 95);
   --sidebar-primary: oklch(0.2 0.015 60);
   --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.955 0.02 65);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-accent: oklch(0.27 0.012 120);
+  --sidebar-accent-foreground: oklch(0.97 0.01 95);
+  --sidebar-border: oklch(0.3 0.012 120);
   --sidebar-ring: oklch(0.708 0 0);
 }
 
@@ -193,83 +220,50 @@ html[data-contrast="high"] :focus-visible { outline: 3px solid #000; outline-off
     @apply font-sans;
   }
 }
-/* ---------- Depth / 3D layer ---------- */
+/* ---------- Surfaces ----------
+   Flat paper surfaces with hairline rules. Depth is reserved for the avatar itself. */
 
-/* A raised surface: soft top highlight, warm layered drop shadow */
 .surface-3d {
-  box-shadow:
-    inset 0 1px 0 oklch(1 0 0 / 0.9),
-    inset 0 -1px 0 oklch(0.2 0.02 60 / 0.05),
-    0 1px 2px oklch(0.35 0.06 50 / 0.08),
-    0 8px 24px -10px oklch(0.35 0.08 50 / 0.22),
-    0 24px 48px -24px oklch(0.35 0.08 50 / 0.18);
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 0 oklch(0.19 0.012 120 / 0.04);
 }
 .surface-3d-dark {
-  box-shadow:
-    inset 0 1px 0 oklch(1 0 0 / 0.12),
-    0 2px 4px oklch(0.1 0.02 60 / 0.25),
-    0 18px 40px -14px oklch(0.15 0.04 50 / 0.55);
+  background-color: var(--color-ink);
+  color: oklch(0.97 0.01 95);
 }
 
-/* Cards that lean toward the pointer (vars set by <Tilt>) */
-.tilt {
-  transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(0);
-  transform-style: preserve-3d;
-  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
-  will-change: transform;
-}
-.tilt-shine {
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), oklch(1 0 0 / 0.16), transparent 45%);
-  opacity: var(--shine, 0);
-  transition: opacity 0.3s;
-}
-.lift { transform: translateZ(30px); }
+/* Kept as a no-op so older markup stays valid; nothing tilts any more. */
+.tilt { position: relative; }
+.tilt-shine { display: none; }
+.lift { transform: none; }
 
-/* Pressable "key" buttons with a visible bottom edge */
+/* Pressable keys: a 2px ink edge that the button sinks into when pressed. */
 .key-3d {
-  box-shadow: 0 4px 0 var(--key-edge, oklch(0.5 0.17 40)), 0 10px 18px -8px oklch(0.4 0.15 40 / 0.55);
+  box-shadow: 0 2px 0 var(--key-edge, var(--color-ink));
   transform: translateY(0);
-  transition: transform 0.08s, box-shadow 0.08s;
+  transition: transform 0.06s ease-out, box-shadow 0.06s ease-out;
 }
-.key-3d:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--key-edge, oklch(0.5 0.17 40)), 0 4px 8px -4px oklch(0.4 0.15 40 / 0.5); }
+.key-3d:active { transform: translateY(2px); box-shadow: 0 0 0 var(--key-edge, var(--color-ink)); }
 
-/* Glossy 3D icon tile */
+/* Icon tile: a solid swatch with an ink glyph. Tone comes from --tile-a. */
 .tile-3d {
-  background:
-    radial-gradient(120% 90% at 30% 15%, oklch(1 0 0 / 0.55), transparent 55%),
-    linear-gradient(160deg, var(--tile-a, oklch(0.8 0.15 60)), var(--tile-b, oklch(0.62 0.2 40)));
-  box-shadow:
-    inset 0 1px 1px oklch(1 0 0 / 0.6),
-    inset 0 -3px 6px oklch(0.3 0.1 40 / 0.25),
-    0 6px 14px -6px var(--tile-shadow, oklch(0.55 0.2 40 / 0.6));
-  color: white;
+  background: var(--tile-a, var(--color-saffron));
+  color: var(--color-ink);
+  border: 1px solid oklch(0.19 0.012 120 / 0.12);
 }
 
-/* The microphone orb: a lit sphere sitting on a soft floor shadow */
+/* The talk button: a solid signal-coloured disc with an ink ring. It is the main control, not decoration. */
 .orb {
-  background:
-    radial-gradient(60% 55% at 32% 26%, oklch(1 0 0 / 0.75), oklch(1 0 0 / 0) 60%),
-    radial-gradient(90% 90% at 50% 45%, oklch(0.78 0.18 55), oklch(0.62 0.21 38) 70%, oklch(0.45 0.18 32));
-  box-shadow:
-    inset 0 -14px 28px oklch(0.35 0.15 30 / 0.55),
-    inset 0 10px 18px oklch(1 0 0 / 0.25),
-    0 22px 40px -12px oklch(0.55 0.2 40 / 0.7);
-  transition: transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.15s;
+  background: var(--color-saffron);
+  color: var(--color-ink);
+  box-shadow: inset 0 0 0 3px var(--color-ink);
+  transition: transform 0.08s ease-out, background-color 0.15s;
 }
-.orb:hover { transform: translateY(-3px) scale(1.02); }
-.orb:active { transform: translateY(2px) scale(0.97); }
-.orb-floor {
-  background: radial-gradient(closest-side, oklch(0.4 0.12 40 / 0.35), transparent);
-  filter: blur(4px);
-}
-@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-.animate-float { animation: float 4s ease-in-out infinite; }
+.orb:hover { background: var(--color-saffron-deep); }
+.orb:active { transform: scale(0.97); }
+.orb-floor { display: none; }
+.animate-float { animation: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .tilt { transform: none !important; }
-  .animate-float { animation: none; }
+  .animate-ring, .wave-bar { animation: none; }
 }
