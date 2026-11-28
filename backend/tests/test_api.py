@@ -152,3 +152,20 @@ def test_complaints(client):
     assert client.post("/api/complaints", json={**body, "id": None, "channel": "fax"}, headers=H).status_code == 422
     client.delete("/api/data", headers=H)
     assert client.get("/api/complaints", headers=H).json() == []
+
+
+def test_avatars(client):
+    aid = "cccccccc-2222-3333-4444-555555555555"
+    cfg = {"id": aid, "name": "Ramesh", "profession": "plumber", "thumbnail": "data:image/png;base64,AAAA"}
+    r = client.put(f"/api/avatars/{aid}?active=true", json=cfg, headers=H)
+    assert r.status_code == 200 and "thumbnail" not in r.json()
+    bid = "dddddddd-2222-3333-4444-555555555555"
+    client.put(f"/api/avatars/{bid}", json={"id": bid, "name": "Copy", "profession": "painter"}, headers=H)
+    got = client.get("/api/avatars", headers=H).json()
+    assert {a["id"] for a in got["avatars"]} == {aid, bid} and got["active"] == aid
+    assert client.post(f"/api/avatars/{bid}/active", headers=H).status_code == 204
+    assert client.get("/api/avatars", headers=H).json()["active"] == bid
+    assert client.put(f"/api/avatars/{aid}", json={"profession": "x"}, headers={"X-Device-Id": "other"}).status_code == 409
+    assert client.put("/api/avatars/not-a-uuid", json={"profession": "x"}, headers=H).status_code == 422
+    assert client.delete(f"/api/avatars/{bid}", headers=H).status_code == 204
+    assert len(client.get("/api/avatars", headers=H).json()["avatars"]) == 1

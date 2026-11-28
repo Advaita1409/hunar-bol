@@ -7,6 +7,7 @@
 
 import type { Complaint, Entry, Payment } from "@/lib/store";
 import type { Profile } from "@/lib/profile";
+import type { AvatarConfig } from "@/lib/avatar/types";
 
 const DEVICE_KEY = "hunarbol.device.v1";
 const OUTBOX_KEY = "hunarbol.outbox.v1";
@@ -14,6 +15,8 @@ export const ENTRIES_KEY = "hunarbol.entries.v1";
 export const PAYMENTS_KEY = "hunarbol.payments.v1";
 export const PROFILE_KEY = "hunarbol.profile.v1";
 export const COMPLAINTS_KEY = "hunarbol.complaints.v1";
+export const AVATARS_KEY = "hunarbol.avatars.v1";
+export const AVATAR_ACTIVE_KEY = "hunarbol.avatar.active.v1";
 
 export type Op =
   | { kind: "addEntry"; entry: Entry }
@@ -22,6 +25,9 @@ export type Op =
   | { kind: "payment"; payment: Payment }
   | { kind: "profile"; profile: Profile }
   | { kind: "complaint"; complaint: Complaint }
+  | { kind: "avatarSave"; avatar: AvatarConfig; active: boolean }
+  | { kind: "avatarActive"; id: string }
+  | { kind: "avatarDelete"; id: string }
   | { kind: "clearAll" };
 
 export type SyncState = "synced" | "pending" | "offline" | "syncing";
@@ -135,6 +141,18 @@ async function send(op: Op) {
       });
       return;
     }
+    case "avatarSave": {
+      const { thumbnail: _thumb, ...cfg } = op.avatar;
+      void _thumb;
+      await api(`/api/avatars/${op.avatar.id}?active=${op.active}`, { method: "PUT", body: JSON.stringify(cfg) });
+      return;
+    }
+    case "avatarActive":
+      await api(`/api/avatars/${op.id}/active`, { method: "POST" });
+      return;
+    case "avatarDelete":
+      await api(`/api/avatars/${op.id}`, { method: "DELETE" });
+      return;
     case "clearAll":
       await api("/api/data", { method: "DELETE" });
       return;
@@ -142,7 +160,14 @@ async function send(op: Op) {
 }
 
 async function pull() {
-  const [e, p, pr, co] = await Promise.all([api("/api/entries"), api("/api/payments"), api("/api/profile"), api("/api/complaints")]);
+  const [e, p, pr, co, av] = await Promise.all([
+    api("/api/entries"),
+    api("/api/payments"),
+    api("/api/profile"),
+    api("/api/complaints"),
+    api("/api/avatars"),
+  ]);
+  const avatars = av.ok ? ((await av.json()) as { avatars: AvatarConfig[]; active: string | null }) : null;
   const complaints = co.ok ? ((await co.json()) as Complaint[]) : null;
   const entries = (await e.json()) as Entry[];
   const payments = (await p.json()) as Payment[];
@@ -152,6 +177,14 @@ async function pull() {
   window.localStorage.setItem(ENTRIES_KEY, JSON.stringify(entries));
   window.localStorage.setItem(PAYMENTS_KEY, JSON.stringify(payments));
   if (complaints) window.localStorage.setItem(COMPLAINTS_KEY, JSON.stringify(complaints));
+  // Avatars: the server keeps the description; the small preview image stays on the phone.
+  if (avatars && avatars.avatars.length) {
+    const local = JSON.parse(window.localStorage.getItem(AVATARS_KEY) ?? "[]") as AvatarConfig[];
+    const thumbs = new Map(local.map((a) => [a.id, a.thumbnail]));
+    window.localStorage.setItem(AVATARS_KEY, JSON.stringify(avatars.avatars.map((a) => ({ ...a, thumbnail: thumbs.get(a.id) }))));
+    if (avatars.active) window.localStorage.setItem(AVATAR_ACTIVE_KEY, avatars.active);
+    window.dispatchEvent(new Event("hunarbol:avatars"));
+  }
   window.localStorage.setItem(
     PROFILE_KEY,
     JSON.stringify({
@@ -210,6 +243,10 @@ export function migrateLocalData() {
     const today = new Date().toISOString().slice(0, 10);
     for (const [employer, gap] of byEmp) {
       if (gap > 0) ops.push({ kind: "payment", payment: { id: crypto.randomUUID(), date: today, employer, amount: gap } });
+    }
+    const active = window.localStorage.getItem(AVATAR_ACTIVE_KEY);
+    for (const avatar of JSON.parse(window.localStorage.getItem(AVATARS_KEY) ?? "[]") as AvatarConfig[]) {
+      ops.push({ kind: "avatarSave", avatar, active: avatar.id === active });
     }
     const prof = window.localStorage.getItem(PROFILE_KEY);
     if (prof) ops.push({ kind: "profile", profile: JSON.parse(prof) as Profile });

@@ -3,6 +3,7 @@
 import { getProfession } from "@/lib/avatar/professions";
 import { HAIR_COLORS, SKIN_TONES } from "@/lib/avatar/options";
 import type { AvatarConfig, ProfessionId } from "@/lib/avatar/types";
+import { enqueue } from "@/lib/sync";
 
 const KEY = "hunarbol.avatars.v1";
 const ACTIVE_KEY = "hunarbol.avatar.active.v1";
@@ -10,7 +11,13 @@ const listeners = new Set<() => void>();
 
 export function onAvatarsChange(cb: () => void) {
   listeners.add(cb);
-  return () => listeners.delete(cb);
+  // Also refresh when the server's copy arrives during a sync.
+  const fromSync = () => cb();
+  if (typeof window !== "undefined") window.addEventListener("hunarbol:avatars", fromSync);
+  return () => {
+    listeners.delete(cb);
+    if (typeof window !== "undefined") window.removeEventListener("hunarbol:avatars", fromSync);
+  };
 }
 const emit = () => listeners.forEach((cb) => cb());
 
@@ -84,6 +91,7 @@ export function loadActiveAvatar(): AvatarConfig | null {
 export function setActiveAvatar(id: string) {
   window.localStorage.setItem(ACTIVE_KEY, id);
   emit();
+  enqueue({ kind: "avatarActive", id });
 }
 
 export function saveAvatar(a: AvatarConfig, makeActive = true): AvatarConfig {
@@ -92,14 +100,17 @@ export function saveAvatar(a: AvatarConfig, makeActive = true): AvatarConfig {
   const i = list.findIndex((x) => x.id === a.id);
   if (i >= 0) list[i] = saved;
   else list.unshift(saved);
-  if (makeActive || !activeAvatarId()) window.localStorage.setItem(ACTIVE_KEY, saved.id);
+  const active = makeActive || !activeAvatarId();
+  if (active) window.localStorage.setItem(ACTIVE_KEY, saved.id);
   write(list);
+  enqueue({ kind: "avatarSave", avatar: saved, active });
   return saved;
 }
 
 export function duplicateAvatar(a: AvatarConfig, copySuffix: string): AvatarConfig {
   const copy: AvatarConfig = { ...structuredClone(a), id: crypto.randomUUID(), name: `${a.name || "Avatar"} ${copySuffix}`.trim(), createdAt: now(), updatedAt: now() };
   write([copy, ...loadAvatars()]);
+  enqueue({ kind: "avatarSave", avatar: copy, active: false });
   return copy;
 }
 
@@ -110,4 +121,5 @@ export function deleteAvatar(id: string) {
     else window.localStorage.removeItem(ACTIVE_KEY);
   }
   write(list);
+  enqueue({ kind: "avatarDelete", id });
 }

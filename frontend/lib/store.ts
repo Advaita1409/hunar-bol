@@ -103,6 +103,8 @@ export function clearAll() {
   window.localStorage.removeItem(PAY_KEY);
   window.localStorage.removeItem("hunarbol.profile.v1");
   window.localStorage.removeItem(COMPLAINT_KEY);
+  window.localStorage.removeItem("hunarbol.avatars.v1");
+  window.localStorage.removeItem("hunarbol.avatar.active.v1");
   enqueue({ kind: "clearAll" });
 }
 

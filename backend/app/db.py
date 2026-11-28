@@ -42,6 +42,15 @@ CREATE TABLE IF NOT EXISTS complaints (
 );
 CREATE INDEX IF NOT EXISTS idx_complaints_device ON complaints (device_id, employer);
 
+CREATE TABLE IF NOT EXISTS avatars (
+    id          TEXT PRIMARY KEY,
+    device_id   TEXT NOT NULL,
+    config      TEXT NOT NULL,              -- the avatar description as JSON (no image)
+    is_active   INTEGER NOT NULL DEFAULT 0,
+    updated_at  TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_avatars_device ON avatars (device_id);
+
 CREATE TABLE IF NOT EXISTS profiles (
     device_id   TEXT PRIMARY KEY,
     name        TEXT NOT NULL DEFAULT '',

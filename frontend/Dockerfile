@@ -5,6 +5,9 @@ RUN npm install --no-audit --no-fund
 
 FROM node:20-alpine AS build
 WORKDIR /app
+# Next.js fixes the /api proxy target at build time, so it must point at the api service here.
+ARG BACKEND_URL=http://api:8080
+ENV BACKEND_URL=$BACKEND_URL
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npm run build
