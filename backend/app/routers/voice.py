@@ -1,0 +1,59 @@
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+
+from app.config import Settings, get_settings
+from app.schemas import TtsIn
+from app.services import sarvam
+
+router = APIRouter(prefix="/api/voice", tags=["voice"])
+
+KEY_NOT_SET = "Sarvam API key not set. The app uses the browser's speech engine instead."
+LANGS = {"hi-IN", "en-IN", "bn-IN", "mr-IN", "te-IN", "ta-IN", "gu-IN", "kn-IN", "ml-IN", "od-IN", "pa-IN"}
+
+
+@router.get("/status")
+def status(s: Settings = Depends(get_settings)):
+    """Lets the app decide between Sarvam and the browser's built-in speech engine."""
+    return {
+        "provider": "sarvam" if s.sarvam_api_key else "browser",
+        "sarvam_configured": bool(s.sarvam_api_key),
+        "stt_model": s.sarvam_stt_model,
+        "tts_model": s.sarvam_tts_model,
+        "languages": sorted(LANGS),
+    }
+
+
+def _err(e: Exception):
+    if isinstance(e, sarvam.SarvamNotConfigured):
+        raise HTTPException(status_code=503, detail=KEY_NOT_SET)
+    if isinstance(e, sarvam.SarvamError):
+        raise HTTPException(status_code=502, detail=f"Sarvam error {e.status}")
+    raise e
+
+
+@router.post("/stt")
+async def speech_to_text(
+    audio: UploadFile = File(...),
+    lang: str | None = Form(default=None),
+    s: Settings = Depends(get_settings),
+):
+    if lang and lang not in LANGS:
+        raise HTTPException(status_code=400, detail="unsupported language")
+    data = await audio.read()
+    if not data:
+        raise HTTPException(status_code=400, detail="empty audio")
+    if len(data) > s.max_audio_bytes:
+        raise HTTPException(status_code=413, detail="audio too large")
+    try:
+        return await sarvam.transcribe(s, data, audio.filename or "audio.webm", audio.content_type or "audio/webm", lang)
+    except Exception as e:  # noqa: BLE001 - mapped to HTTP errors
+        _err(e)
+
+
+@router.post("/tts")
+async def text_to_speech(body: TtsIn, s: Settings = Depends(get_settings)):
+    if body.lang not in LANGS:
+        raise HTTPException(status_code=400, detail="unsupported language")
+    try:
+        return await sarvam.speak(s, body.text, body.lang)
+    except Exception as e:  # noqa: BLE001
+        _err(e)

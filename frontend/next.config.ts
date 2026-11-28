@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-const apiUrl = process.env.BACKEND_URL ?? "http://localhost:8000";
+const apiUrl = process.env.BACKEND_URL ?? "http://localhost:8080";
 
 // The dev server needs eval (React Refresh) and a websocket (hot reload); production does not.
 const isDev = process.env.NODE_ENV !== "production";
