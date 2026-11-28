@@ -224,5 +224,20 @@
   "payMoreThanDue": "આ બાકી {amount} કરતાં વધારે છે. વધારાના પૈસા એડવાન્સ ગણાશે.",
   "workReadback": "{employer}, {site}, {hours} કલાક, {amount}. શું આ સાચું છે?",
   "fieldChanged": "{field} બદલીને {value} કર્યું. હવે સાચું છે?",
-  "correctionHint": "બોલીને જવાબ આપો: સેવ માટે \"haan\", રદ માટે \"nahi\", અથવા એક વસ્તુ સુધારો, જેમ કે \"rupaye nau sau\"."
+  "correctionHint": "બોલીને જવાબ આપો: સેવ માટે \"haan\", રદ માટે \"nahi\", અથવા એક વસ્તુ સુધારો, જેમ કે \"rupaye nau sau\".",
+  "complaintTitle": "મજૂરીની ફરિયાદ",
+  "complaintSub": "{employer} ની બાકી મજૂરીનો પત્ર, તમારી નોંધોમાંથી",
+  "complaintNoDue": "આ માલિક પાસે કંઈ બાકી નથી, તેથી ફરિયાદની જરૂર નથી.",
+  "letterLang": "પત્રની ભાષા",
+  "complaintTo": "કોને મોકલવું",
+  "complaintToHint": "જિલ્લા શ્રમ કચેરી માટે ખાલી રાખો, અથવા કચેરી/વ્યક્તિનું નામ લખો",
+  "complaintAddProfile": "પત્રમાં તમારું નામ અને ફોન નથી. અહીં ઉમેરો:",
+  "shareLetter": "શેર / WhatsApp",
+  "copyLetter": "લખાણ કૉપિ કરો",
+  "copied": "પત્ર કૉપિ થયો.",
+  "copyFailed": "કૉપિ ન થયું. પત્રનું લખાણ પસંદ કરીને કૉપિ કરો.",
+  "complaintHelp": "પ્રિન્ટ કરીને સહી કરો, પછી જિલ્લા શ્રમ કચેરીમાં આપો, અથવા યુનિયન/મદદગારને મોકલો. તમે ક્યારે બનાવ્યું તે એપ યાદ રાખે છે.",
+  "makeComplaint": "ફરિયાદ પત્ર બનાવો",
+  "makeComplaintSub": "{amount} મળ્યા નથી. તમારી નોંધોમાંથી શ્રમ કચેરી માટે પત્ર બનાવો.",
+  "complaintLast": "છેલ્લી ફરિયાદ {date} ના રોજ"
 }

@@ -228,5 +228,20 @@
   "payMoreThanDue": "This is more than the {amount} due. The extra is kept as advance.",
   "workReadback": "{employer}, {site}, {hours} hours, {amount}. Is this correct?",
   "fieldChanged": "{field} changed to {value}. Is it correct now?",
-  "correctionHint": "Answer by voice: \"haan\" to save, \"nahi\" to cancel, or fix one thing, like \"rupaye nau sau\" or \"Dwarka nahi Rohini\"."
+  "correctionHint": "Answer by voice: \"haan\" to save, \"nahi\" to cancel, or fix one thing, like \"rupaye nau sau\" or \"Dwarka nahi Rohini\".",
+  "complaintTitle": "Wage complaint",
+  "complaintSub": "A letter about wages {employer} has not paid, made from your records",
+  "complaintNoDue": "Nothing is due from this employer, so there is nothing to complain about.",
+  "letterLang": "Letter language",
+  "complaintTo": "Send to",
+  "complaintToHint": "Leave empty for the district Labour Office, or write the office or person's name",
+  "complaintAddProfile": "Your name and phone are missing from the letter. Add them in",
+  "shareLetter": "Share / WhatsApp",
+  "copyLetter": "Copy text",
+  "copied": "Letter copied.",
+  "copyFailed": "Could not copy. Select the letter text and copy it.",
+  "complaintHelp": "Print and sign it, then give it at your district Labour Office, or share it with a union or helper. The app keeps a note of when you made it.",
+  "makeComplaint": "Make a complaint letter",
+  "makeComplaintSub": "{amount} is unpaid. Turn your records into a letter for the Labour Office.",
+  "complaintLast": "Last complaint made on {date}"
 }

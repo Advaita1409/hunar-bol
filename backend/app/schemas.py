@@ -130,3 +130,20 @@ class Profile(BaseModel):
 class TtsIn(BaseModel):
     text: str = Field(min_length=1, max_length=500)
     lang: str = Field(default="hi-IN", pattern=r"^[a-z]{2}-IN$")
+
+
+class ComplaintIn(BaseModel):
+    id: str | None = Field(default=None, pattern=UUID_RE)
+    employer: str = Field(min_length=1, max_length=80)
+    amount_due: int = Field(ge=0, le=100_000_000)
+    days: int = Field(default=0, ge=0, le=10_000)
+    channel: str = Field(default="", pattern=r"^(print|share|copy|)$")
+
+
+class Complaint(BaseModel):
+    id: str
+    employer: str
+    amount_due: int
+    days: int
+    channel: str
+    created_at: str

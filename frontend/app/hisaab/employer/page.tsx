@@ -5,11 +5,11 @@ import { Suspense, useEffect, useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { EntryRow } from "@/components/EntryList";
 import { ConfirmDialog } from "@/components/Overlay";
-import { Button, ButtonLink, Card, EmptyState, Field, SectionTitle, StatCard } from "@/components/kit";
+import { Button, ButtonLink, Card, EmptyState, Field, IconTile, SectionTitle, StatCard } from "@/components/kit";
 import { useI18n } from "@/lib/i18n";
 import { toast } from "sonner";
 import { useDataVersion } from "@/lib/useSync";
-import { loadEntries, loadPayments, newestFirst, recordPayment, summarise, type Entry, type Payment } from "@/lib/store";
+import { loadComplaints, loadEntries, loadPayments, newestFirst, recordPayment, summarise, type Entry, type Payment } from "@/lib/store";
 
 function EmployerDetail() {
   const { t, money, date } = useI18n();
@@ -34,6 +34,7 @@ function EmployerDetail() {
 
   const back = { href: "/hisaab", label: t("navDues") };
   const sum = summarise(entries);
+  const lastComplaint = loaded ? loadComplaints().find((c) => c.employer === name) : undefined;
   const value = Number(amount);
 
   if (!loaded) return null;
@@ -59,6 +60,22 @@ function EmployerDetail() {
             <StatCard label={t("statEarned")} value={money(sum.earned)} icon="rupee" tone="saffron" />
             <StatCard label={t("statReceived")} value={money(sum.paid)} icon="check" tone="leaf" />
           </div>
+
+          {sum.due > 0 && (
+            <Card className="border-amber-300/60 bg-amber-50/60">
+              <div className="flex items-start gap-3">
+                <IconTile icon="complaint" tone="saffron" />
+                <div className="min-w-0 flex-1">
+                  <h2 className="font-semibold">{t("makeComplaint")}</h2>
+                  <p className="mt-1 text-sm text-muted-foreground">{t("makeComplaintSub", { amount: money(sum.due) })}</p>
+                  {lastComplaint && <p className="mt-1 text-xs font-medium text-amber-800">{t("complaintLast", { date: date(lastComplaint.created_at.slice(0, 10)) })}</p>}
+                </div>
+              </div>
+              <ButtonLink href={`/complaint?employer=${encodeURIComponent(name)}`} variant="primary" icon="complaint" className="mt-4 w-full">
+                {t("makeComplaint")}
+              </ButtonLink>
+            </Card>
+          )}
 
           <Card>
             <h2 className="font-semibold">{t("recordPayment")}</h2>

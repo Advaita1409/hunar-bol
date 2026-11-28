@@ -31,6 +31,17 @@ CREATE TABLE IF NOT EXISTS payments (
 );
 CREATE INDEX IF NOT EXISTS idx_payments_device ON payments (device_id, date);
 
+CREATE TABLE IF NOT EXISTS complaints (
+    id          TEXT PRIMARY KEY,
+    device_id   TEXT NOT NULL,
+    employer    TEXT NOT NULL,
+    amount_due  INTEGER NOT NULL CHECK (amount_due >= 0),
+    days        INTEGER NOT NULL DEFAULT 0,
+    channel     TEXT NOT NULL DEFAULT '',   -- print, share, copy
+    created_at  TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_complaints_device ON complaints (device_id, employer);
+
 CREATE TABLE IF NOT EXISTS profiles (
     device_id   TEXT PRIMARY KEY,
     name        TEXT NOT NULL DEFAULT '',

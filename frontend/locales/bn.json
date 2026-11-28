@@ -224,5 +224,20 @@
   "payMoreThanDue": "এটা বাকি {amount}-এর চেয়ে বেশি। বাড়তি টাকা অগ্রিম ধরা হবে।",
   "workReadback": "{employer}, {site}, {hours} ঘণ্টা, {amount}। এটা কি ঠিক?",
   "fieldChanged": "{field} বদলে {value} করা হল। এখন ঠিক?",
-  "correctionHint": "বলে উত্তর দিন: সেভ করতে \"haan\", বাতিল করতে \"nahi\", অথবা একটা জিনিস ঠিক করুন, যেমন \"rupaye nau sau\"।"
+  "correctionHint": "বলে উত্তর দিন: সেভ করতে \"haan\", বাতিল করতে \"nahi\", অথবা একটা জিনিস ঠিক করুন, যেমন \"rupaye nau sau\"।",
+  "complaintTitle": "মজুরির অভিযোগ",
+  "complaintSub": "{employer}-এর বাকি মজুরির চিঠি, আপনার রেকর্ড থেকে তৈরি",
+  "complaintNoDue": "এই মালিকের কাছে কিছু বাকি নেই, তাই অভিযোগের দরকার নেই।",
+  "letterLang": "চিঠির ভাষা",
+  "complaintTo": "কাকে পাঠাবেন",
+  "complaintToHint": "জেলা শ্রম অফিসের জন্য খালি রাখুন, বা অফিস/ব্যক্তির নাম লিখুন",
+  "complaintAddProfile": "চিঠিতে আপনার নাম আর ফোন নেই। যোগ করুন:",
+  "shareLetter": "শেয়ার / WhatsApp",
+  "copyLetter": "লেখা কপি করুন",
+  "copied": "চিঠি কপি হয়েছে।",
+  "copyFailed": "কপি হয়নি। চিঠির লেখা বেছে কপি করুন।",
+  "complaintHelp": "প্রিন্ট করে সই করুন, তারপর জেলা শ্রম অফিসে দিন, বা ইউনিয়ন/সাহায্যকারীকে পাঠান। কবে বানিয়েছেন অ্যাপ মনে রাখে।",
+  "makeComplaint": "অভিযোগপত্র তৈরি করুন",
+  "makeComplaintSub": "{amount} পাননি। আপনার রেকর্ড থেকে শ্রম অফিসের জন্য চিঠি বানান।",
+  "complaintLast": "শেষ অভিযোগ {date} তারিখে"
 }

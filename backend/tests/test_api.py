@@ -139,3 +139,16 @@ def test_delete_all_data(client):
     assert client.get("/api/entries", headers=H).json() == []
     assert client.get("/api/profile", headers=H).json()["name"] == ""
     assert len(client.get("/api/entries", headers=other).json()) == 1
+
+
+def test_complaints(client):
+    cid = "bbbbbbbb-2222-3333-4444-555555555555"
+    body = {"id": cid, "employer": "Sharma ji", "amount_due": 1600, "days": 2, "channel": "print"}
+    r = client.post("/api/complaints", json=body, headers=H)
+    assert r.status_code == 201 and r.json()["amount_due"] == 1600
+    assert client.post("/api/complaints", json=body, headers=H).status_code == 201  # retry is safe
+    assert len(client.get("/api/complaints", headers=H).json()) == 1
+    assert client.get("/api/complaints", headers={"X-Device-Id": "other"}).json() == []
+    assert client.post("/api/complaints", json={**body, "id": None, "channel": "fax"}, headers=H).status_code == 422
+    client.delete("/api/data", headers=H)
+    assert client.get("/api/complaints", headers=H).json() == []

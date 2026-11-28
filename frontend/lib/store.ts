@@ -102,6 +102,7 @@ export function clearAll() {
   window.localStorage.removeItem(KEY);
   window.localStorage.removeItem(PAY_KEY);
   window.localStorage.removeItem("hunarbol.profile.v1");
+  window.localStorage.removeItem(COMPLAINT_KEY);
   enqueue({ kind: "clearAll" });
 }
 
@@ -133,4 +134,32 @@ export function byMonth(entries: Entry[]) {
     map.set(k, [...(map.get(k) ?? []), e]);
   }
   return [...map.entries()];
+}
+
+// ---- Wage complaints made from the app (a record of when each was filed) ----
+
+export type Complaint = { id: string; employer: string; amount_due: number; days: number; channel: string; created_at: string };
+const COMPLAINT_KEY = "hunarbol.complaints.v1";
+
+export function loadComplaints(): Complaint[] {
+  if (typeof window === "undefined") return [];
+  try {
+    return JSON.parse(window.localStorage.getItem(COMPLAINT_KEY) ?? "[]") as Complaint[];
+  } catch {
+    return [];
+  }
+}
+
+export function recordComplaint(employer: string, amountDue: number, days: number, channel: "print" | "share" | "copy") {
+  const c: Complaint = {
+    id: crypto.randomUUID(),
+    employer,
+    amount_due: amountDue,
+    days,
+    channel,
+    created_at: new Date().toISOString().replace("T", " ").slice(0, 19),
+  };
+  window.localStorage.setItem(COMPLAINT_KEY, JSON.stringify([c, ...loadComplaints()]));
+  enqueue({ kind: "complaint", complaint: c });
+  return c;
 }

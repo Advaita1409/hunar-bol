@@ -5,7 +5,7 @@
 // is retried on the next change, when the app starts, and when the phone comes back online.
 // After the outbox is empty, the API's copy is pulled down and becomes the phone's copy.
 
-import type { Entry, Payment } from "@/lib/store";
+import type { Complaint, Entry, Payment } from "@/lib/store";
 import type { Profile } from "@/lib/profile";
 
 const DEVICE_KEY = "hunarbol.device.v1";
@@ -13,6 +13,7 @@ const OUTBOX_KEY = "hunarbol.outbox.v1";
 export const ENTRIES_KEY = "hunarbol.entries.v1";
 export const PAYMENTS_KEY = "hunarbol.payments.v1";
 export const PROFILE_KEY = "hunarbol.profile.v1";
+export const COMPLAINTS_KEY = "hunarbol.complaints.v1";
 
 export type Op =
   | { kind: "addEntry"; entry: Entry }
@@ -20,6 +21,7 @@ export type Op =
   | { kind: "deleteEntry"; id: string }
   | { kind: "payment"; payment: Payment }
   | { kind: "profile"; profile: Profile }
+  | { kind: "complaint"; complaint: Complaint }
   | { kind: "clearAll" };
 
 export type SyncState = "synced" | "pending" | "offline" | "syncing";
@@ -125,6 +127,14 @@ async function send(op: Op) {
     case "profile":
       await api("/api/profile", { method: "PUT", body: JSON.stringify(toApiProfile(op.profile)) });
       return;
+    case "complaint": {
+      const c = op.complaint;
+      await api("/api/complaints", {
+        method: "POST",
+        body: JSON.stringify({ id: c.id, employer: c.employer, amount_due: c.amount_due, days: c.days, channel: c.channel }),
+      });
+      return;
+    }
     case "clearAll":
       await api("/api/data", { method: "DELETE" });
       return;
@@ -132,7 +142,8 @@ async function send(op: Op) {
 }
 
 async function pull() {
-  const [e, p, pr] = await Promise.all([api("/api/entries"), api("/api/payments"), api("/api/profile")]);
+  const [e, p, pr, co] = await Promise.all([api("/api/entries"), api("/api/payments"), api("/api/profile"), api("/api/complaints")]);
+  const complaints = co.ok ? ((await co.json()) as Complaint[]) : null;
   const entries = (await e.json()) as Entry[];
   const payments = (await p.json()) as Payment[];
   const prof = (await pr.json()) as Record<string, string>;
@@ -140,6 +151,7 @@ async function pull() {
   if (readOutbox().length) return;
   window.localStorage.setItem(ENTRIES_KEY, JSON.stringify(entries));
   window.localStorage.setItem(PAYMENTS_KEY, JSON.stringify(payments));
+  if (complaints) window.localStorage.setItem(COMPLAINTS_KEY, JSON.stringify(complaints));
   window.localStorage.setItem(
     PROFILE_KEY,
     JSON.stringify({
