@@ -221,5 +221,8 @@
   "payReadback": "{employer} నుండి {amount} అందింది. ఇది సరైనదేనా?",
   "whichEmployer": "ఏ యజమాని?",
   "noEmployersYet": "ఇంకా యజమానులు లేరు. ముందు పనిదినం జోడించండి.",
-  "payMoreThanDue": "ఇది బాకీ {amount} కంటే ఎక్కువ. అదనపు మొత్తం అడ్వాన్స్‌గా ఉంటుంది."
+  "payMoreThanDue": "ఇది బాకీ {amount} కంటే ఎక్కువ. అదనపు మొత్తం అడ్వాన్స్‌గా ఉంటుంది.",
+  "workReadback": "{employer}, {site}, {hours} గంటలు, {amount}. ఇది సరైనదేనా?",
+  "fieldChanged": "{field}ని {value}గా మార్చాను. ఇప్పుడు సరైనదేనా?",
+  "correctionHint": "మాట్లాడి జవాబివ్వండి: సేవ్ చేయడానికి \"haan\", రద్దు చేయడానికి \"nahi\", లేదా ఒకటి సరిచేయండి, ఉదా \"rupaye nau sau\"."
 }

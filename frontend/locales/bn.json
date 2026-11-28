@@ -221,5 +221,8 @@
   "payReadback": "{employer}-এর থেকে {amount} পেয়েছেন। এটা কি ঠিক?",
   "whichEmployer": "কোন মালিক?",
   "noEmployersYet": "এখনও কোনো মালিক নেই। আগে কাজের দিন যোগ করুন।",
-  "payMoreThanDue": "এটা বাকি {amount}-এর চেয়ে বেশি। বাড়তি টাকা অগ্রিম ধরা হবে।"
+  "payMoreThanDue": "এটা বাকি {amount}-এর চেয়ে বেশি। বাড়তি টাকা অগ্রিম ধরা হবে।",
+  "workReadback": "{employer}, {site}, {hours} ঘণ্টা, {amount}। এটা কি ঠিক?",
+  "fieldChanged": "{field} বদলে {value} করা হল। এখন ঠিক?",
+  "correctionHint": "বলে উত্তর দিন: সেভ করতে \"haan\", বাতিল করতে \"nahi\", অথবা একটা জিনিস ঠিক করুন, যেমন \"rupaye nau sau\"।"
 }

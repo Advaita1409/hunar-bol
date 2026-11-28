@@ -8,6 +8,7 @@ import { EntryList } from "@/components/EntryList";
 import { matchEmployer, PaymentConfirm, type PayDraft } from "@/components/PaymentConfirm";
 import { createBestRecognizer, speak, type Recognizer } from "@/lib/speech";
 import { parse, readAmount } from "@/lib/parse";
+import { parseCorrection } from "@/lib/parseCorrection";
 import { useI18n, type Key } from "@/lib/i18n";
 import { addEntry, loadEntries, owedByEmployer, recordPayment, summarise, type Entry } from "@/lib/store";
 import { useDataVersion } from "@/lib/useSync";
@@ -19,9 +20,17 @@ import { Input } from "@/components/ui/input";
 import { Icon } from "@/components/Icon";
 import Link from "next/link";
 
-type Mode = "idle" | "listening" | "confirm" | "pay";
+// What the screen is waiting for. Listening is separate, so a card stays open while the worker answers it by voice.
+type Mode = "idle" | "confirm" | "pay";
 type Vars = Record<string, string | number>;
 type Msg = { key: Key; vars?: Vars };
+
+const FIELD_LABEL: Record<"employer" | "site" | "hours" | "amount", Key> = {
+  employer: "labelEmployer",
+  site: "labelSite",
+  hours: "labelHours",
+  amount: "labelAmount",
+};
 
 const EMPTY_FIELDS: Fields = { employer: "", site: "", hours: "", amount: "" };
 
@@ -46,6 +55,7 @@ export default function Home() {
   const transcriptRef = useRef("");
   const errorRef = useRef<Key | null>(null);
   const [busy, setBusy] = useState(false);
+  const [listening, setListening] = useState(false);
   const [pay, setPay] = useState<PayDraft>({ employer: "", amount: "" });
   // Bring the card that needs a yes/no into view, so it is not hidden below the fold on phones.
   useEffect(() => {
@@ -94,12 +104,12 @@ export default function Home() {
         errorRef.current = reason === "not-allowed" || reason === "service-not-allowed" ? "micBlocked" : "voiceNetError";
       };
       rec.onend = () => {
-        setMode("idle");
+        setListening(false);
         const said = transcriptRef.current.trim();
         transcriptRef.current = "";
         const err = errorRef.current;
         errorRef.current = null;
-        if (said) handleText(said);
+        if (said) handleTextRef.current(said);
         else setMsg({ key: err ?? "heardNoSpeech" });
       };
       recRef.current = rec;
@@ -113,8 +123,42 @@ export default function Home() {
 
 
   function handleText(raw: string) {
-    const d = parse(raw);
     setTranscript(raw);
+
+    // A card is waiting for a yes/no: treat what was said as a yes, a no, or a fix to one field.
+    if (mode === "confirm" || mode === "pay") {
+      const c = parseCorrection(raw, mode === "confirm" ? { site: fields.site, employer: fields.employer } : { employer: pay.employer });
+      if (c.action === "yes") {
+        if (mode === "confirm") save();
+        else confirmPayment();
+        return;
+      }
+      if (c.action === "no") {
+        setMode("idle");
+        say("cancelled");
+        return;
+      }
+      if (c.action === "set") {
+        const label = t(FIELD_LABEL[c.field]);
+        const shown = c.field === "amount" ? money(Number(c.value)) : c.field === "hours" ? t("hoursUnit", { hours: c.value }) : c.value;
+        if (mode === "confirm") {
+          setFields({ ...fields, [c.field]: c.value });
+          setUnsure(unsure.filter((u) => u !== c.field));
+        } else if (c.field === "amount" || c.field === "employer") {
+          setPay({ ...pay, [c.field]: c.value });
+        }
+        say("fieldChanged", { field: label, value: shown });
+        return;
+      }
+      // Not a yes/no/fix: maybe a new sentence altogether, so read it normally below.
+      const fresh = parse(raw);
+      if (fresh.intent === "unknown") {
+        say("correctionHint");
+        return;
+      }
+    }
+
+    const d = parse(raw);
 
     if (d.intent === "question") {
       const owed = owedByEmployer(loadEntries());
@@ -149,12 +193,33 @@ export default function Home() {
       if (d.site === null) u.push("site");
       setUnsure(u);
       setMode("confirm");
-      say("understood");
+      // Read every key field back, amounts as numbers, so a mishearing is caught before saving.
+      say("workReadback", {
+        employer: d.employer ?? "—",
+        site: d.site ?? "—",
+        hours: d.hours ?? "—",
+        amount: d.amount ? money(d.amount) : "—",
+      });
       return;
     }
 
     setMsg({ key: "unknownIntent" });
     speakKey("unknownIntentSpeech");
+  }
+
+  const handleTextRef = useRef(handleText);
+  handleTextRef.current = handleText;
+
+  function confirmPayment() {
+    const { exact } = matchEmployer(pay.employer, loadEntries());
+    const amount = Number(pay.amount);
+    if (!exact || !(amount > 0)) {
+      say("whichEmployer");
+      return;
+    }
+    setEntries(recordPayment(exact, amount));
+    setMode("idle");
+    say("paymentRecorded", { employer: exact, amount: money(amount) });
   }
 
   function save() {
@@ -188,13 +253,13 @@ export default function Home() {
   function toggleMic() {
     const rec = recRef.current;
     if (!rec) return;
-    if (mode === "listening") {
+    if (listening) {
       rec.stop();
       return;
     }
     transcriptRef.current = "";
     setTranscript("");
-    setMode("listening");
+    setListening(true);
     setMsg({ key: "listening" });
     rec.start();
   }
@@ -231,14 +296,14 @@ export default function Home() {
           <div className="mt-6 flex flex-col items-center gap-4">
             {supported ? (
               <>
-                <MicButton listening={mode === "listening"} disabled={busy} onPress={toggleMic} startLabel={t("micStartAria")} stopLabel={t("micStopAria")} />
-                <Waveform active={mode === "listening"} />
+                <MicButton listening={listening} disabled={busy} onPress={toggleMic} startLabel={t("micStartAria")} stopLabel={t("micStopAria")} />
+                <Waveform active={listening} />
               </>
             ) : (
               <p className="rounded-2xl bg-amber-50 p-4 text-center text-sm text-amber-900">{t("noMic")}</p>
             )}
             <p className="min-h-[3rem] text-center text-lg font-medium" aria-live="polite">
-              {mode === "listening" && transcript ? `"${transcript}"` : t(msg.key, msg.vars)}
+              {listening && transcript ? `"${transcript}"` : t(msg.key, msg.vars)}
             </p>
             <p className="text-center text-xs text-muted-foreground">{t("example")}</p>
           </div>
@@ -279,6 +344,7 @@ export default function Home() {
                 setMode("idle");
                 say("paymentRecorded", { employer, amount: money(amount) });
               }}
+              hint={t("correctionHint")}
               onCancel={() => {
                 setMode("idle");
                 say("cancelled");
@@ -294,6 +360,7 @@ export default function Home() {
               unsure={unsure}
               onChange={setFields}
               onConfirm={save}
+              hint={t("correctionHint")}
               onCancel={() => {
                 setMode("idle");
                 say("cancelled");
@@ -305,7 +372,7 @@ export default function Home() {
         <section className="mt-6" aria-labelledby="quick-title">
           <h2 id="quick-title" className="mb-3 text-sm font-semibold text-muted-foreground">{t("quickTitle")}</h2>
           <div className="grid grid-cols-2 gap-3">
-            <QuickTile icon="mic" tone="saffron" title={t("quickWork")} sub={t("quickWorkSub")} onClick={() => { if (mode !== "listening") toggleMic(); }} />
+            <QuickTile icon="mic" tone="saffron" title={t("quickWork")} sub={t("quickWorkSub")} onClick={() => { if (!listening) toggleMic(); }} />
             <QuickTile icon="dues" tone="sky" title={t("quickAsk")} sub={t("quickAskSub")} onClick={() => handleText("kitna baaki hai")} />
             <QuickTile icon="wallet" tone="leaf" title={t("quickPaid")} sub={t("quickPaidSub")} href="/hisaab" />
             <QuickTile icon="report" tone="violet" title={t("quickReport")} sub={t("quickReportSub")} href="/report" />

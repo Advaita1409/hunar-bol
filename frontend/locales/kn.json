@@ -221,5 +221,8 @@
   "payReadback": "{employer} ಅವರಿಂದ {amount} ಸಿಕ್ಕಿದೆ. ಇದು ಸರಿಯೇ?",
   "whichEmployer": "ಯಾವ ಮಾಲೀಕರು?",
   "noEmployersYet": "ಇನ್ನೂ ಮಾಲೀಕರಿಲ್ಲ. ಮೊದಲು ಕೆಲಸದ ದಿನ ಸೇರಿಸಿ.",
-  "payMoreThanDue": "ಇದು ಬಾಕಿ {amount} ಗಿಂತ ಹೆಚ್ಚು. ಹೆಚ್ಚುವರಿ ಮೊತ್ತ ಮುಂಗಡವಾಗಿ ಉಳಿಯುತ್ತದೆ."
+  "payMoreThanDue": "ಇದು ಬಾಕಿ {amount} ಗಿಂತ ಹೆಚ್ಚು. ಹೆಚ್ಚುವರಿ ಮೊತ್ತ ಮುಂಗಡವಾಗಿ ಉಳಿಯುತ್ತದೆ.",
+  "workReadback": "{employer}, {site}, {hours} ಗಂಟೆ, {amount}. ಇದು ಸರಿಯೇ?",
+  "fieldChanged": "{field} ಅನ್ನು {value} ಗೆ ಬದಲಿಸಲಾಗಿದೆ. ಈಗ ಸರಿಯೇ?",
+  "correctionHint": "ಮಾತನಾಡಿ ಉತ್ತರಿಸಿ: ಸೇವ್ ಮಾಡಲು \"haan\", ರದ್ದು ಮಾಡಲು \"nahi\", ಅಥವಾ ಒಂದನ್ನು ಸರಿಪಡಿಸಿ, ಉದಾ \"rupaye nau sau\"."
 }

@@ -225,5 +225,8 @@
   "payReadback": "{amount} received from {employer}. Is this correct?",
   "whichEmployer": "Which employer?",
   "noEmployersYet": "No employers yet. Add a workday first.",
-  "payMoreThanDue": "This is more than the {amount} due. The extra is kept as advance."
+  "payMoreThanDue": "This is more than the {amount} due. The extra is kept as advance.",
+  "workReadback": "{employer}, {site}, {hours} hours, {amount}. Is this correct?",
+  "fieldChanged": "{field} changed to {value}. Is it correct now?",
+  "correctionHint": "Answer by voice: \"haan\" to save, \"nahi\" to cancel, or fix one thing, like \"rupaye nau sau\" or \"Dwarka nahi Rohini\"."
 }

@@ -46,7 +46,9 @@ export function PaymentConfirm({
   onChange,
   onConfirm,
   onCancel,
+  hint,
 }: {
+  hint?: string;
   draft: PayDraft;
   entries: Entry[];
   onChange: (d: PayDraft) => void;
@@ -109,6 +111,12 @@ export function PaymentConfirm({
         </p>
       )}
 
+      {hint && (
+        <p className="mt-4 flex items-start gap-2 text-sm text-muted-foreground">
+          <Icon name="mic" className="mt-0.5 size-4 text-primary" />
+          {hint}
+        </p>
+      )}
       <div className="mt-5 grid grid-cols-2 gap-3">
         <Button variant="ghost" icon="close" onClick={onCancel}>
           {t("cancel")}

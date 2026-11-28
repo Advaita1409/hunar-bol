@@ -225,5 +225,8 @@
   "payReadback": "{employer} se {amount} mile. Kya ye sahi hai?",
   "whichEmployer": "Kaun se thekedaar?",
   "noEmployersYet": "Abhi koi thekedaar nahi. Pehle kaam ka din jodein.",
-  "payMoreThanDue": "Ye baaki {amount} se zyada hai. Baaki paisa advance mana jayega."
+  "payMoreThanDue": "Ye baaki {amount} se zyada hai. Baaki paisa advance mana jayega.",
+  "workReadback": "{employer}, {site}, {hours} ghante, {amount}. Kya ye sahi hai?",
+  "fieldChanged": "{field} badalkar {value} kiya. Ab sahi hai?",
+  "correctionHint": "Bolkar jawab dein: save ke liye \"haan\", radd ke liye \"nahi\", ya ek cheez theek karein, jaise \"rupaye nau sau\" ya \"Dwarka nahi Rohini\"."
 }

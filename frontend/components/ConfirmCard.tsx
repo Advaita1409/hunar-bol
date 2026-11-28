@@ -15,6 +15,8 @@ type Props = {
   onConfirm: () => void;
   onCancel: () => void;
   unsure: (keyof Fields)[];
+  /** Tells the worker they can answer by voice: yes, no, or fix one field. */
+  hint?: string;
 };
 
 const LABEL_KEYS: Record<keyof Fields, Key> = {
@@ -24,7 +26,7 @@ const LABEL_KEYS: Record<keyof Fields, Key> = {
   amount: "labelAmount",
 };
 
-export function ConfirmCard({ fields, onChange, onConfirm, onCancel, unsure }: Props) {
+export function ConfirmCard({ fields, onChange, onConfirm, onCancel, unsure, hint }: Props) {
   const { t } = useI18n();
   return (
     <Card className="animate-rise border-primary/30 shadow-lg shadow-primary/10">
@@ -50,6 +52,12 @@ export function ConfirmCard({ fields, onChange, onConfirm, onCancel, unsure }: P
           </div>
         ))}
       </div>
+      {hint && (
+        <p className="mt-4 flex items-start gap-2 text-sm text-muted-foreground">
+          <Icon name="mic" className="mt-0.5 size-4 text-primary" />
+          {hint}
+        </p>
+      )}
       <div className="mt-5 grid grid-cols-2 gap-3">
         <Button variant="ghost" icon="edit" onClick={onCancel}>
           {t("edit")}

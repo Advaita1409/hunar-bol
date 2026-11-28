@@ -221,5 +221,8 @@
   "payReadback": "{employer} இடமிருந்து {amount} கிடைத்தது. இது சரியா?",
   "whichEmployer": "எந்த முதலாளி?",
   "noEmployersYet": "இன்னும் முதலாளிகள் இல்லை. முதலில் வேலை நாளைச் சேர்க்கவும்.",
-  "payMoreThanDue": "இது பாக்கி {amount}-ஐ விட அதிகம். கூடுதல் தொகை முன்பணமாகக் கருதப்படும்."
+  "payMoreThanDue": "இது பாக்கி {amount}-ஐ விட அதிகம். கூடுதல் தொகை முன்பணமாகக் கருதப்படும்.",
+  "workReadback": "{employer}, {site}, {hours} மணிநேரம், {amount}. இது சரியா?",
+  "fieldChanged": "{field} {value} ஆக மாற்றப்பட்டது. இப்போது சரியா?",
+  "correctionHint": "பேசி பதில் சொல்லுங்கள்: சேமிக்க \"haan\", ரத்து செய்ய \"nahi\", அல்லது ஒன்றைத் திருத்துங்கள், உதா \"rupaye nau sau\"."
 }

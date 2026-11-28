@@ -221,5 +221,8 @@
   "payReadback": "{employer} પાસેથી {amount} મળ્યા. શું આ સાચું છે?",
   "whichEmployer": "કયા માલિક?",
   "noEmployersYet": "હજુ કોઈ માલિક નથી. પહેલાં કામનો દિવસ ઉમેરો.",
-  "payMoreThanDue": "આ બાકી {amount} કરતાં વધારે છે. વધારાના પૈસા એડવાન્સ ગણાશે."
+  "payMoreThanDue": "આ બાકી {amount} કરતાં વધારે છે. વધારાના પૈસા એડવાન્સ ગણાશે.",
+  "workReadback": "{employer}, {site}, {hours} કલાક, {amount}. શું આ સાચું છે?",
+  "fieldChanged": "{field} બદલીને {value} કર્યું. હવે સાચું છે?",
+  "correctionHint": "બોલીને જવાબ આપો: સેવ માટે \"haan\", રદ માટે \"nahi\", અથવા એક વસ્તુ સુધારો, જેમ કે \"rupaye nau sau\"."
 }
