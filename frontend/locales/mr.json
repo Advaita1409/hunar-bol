@@ -146,7 +146,6 @@
   "profileRate": "रोजची मजुरी (₹)",
   "profileSaved": "प्रोफाइल सेव्ह झाले.",
   "profileSkillsHint": "स्वल्पविरामाने वेगळे करा: गवंडी, टाइल, रंगकाम",
-  "profileVoiceSoon": "बोलून प्रोफाइल भरणे लवकरच",
   "recordPayment": "पेमेंट नोंदवा",
   "recordPaymentBtn": "पेमेंट नोंदवा",
   "recordPaymentHint": "{employer} यांच्याकडून मिळालेले पैसे",
@@ -208,5 +207,14 @@
   "voiceNetError": "आवाज सेवेशी जोडता आले नाही. इंटरनेट तपासा, किंवा खाली लिहा.",
   "voiceEngine": "आवाज इंजिन",
   "voiceEngineSarvam": "Sarvam AI: भारतीय भाषा समजते, कोणत्याही ब्राउझरमध्ये चालते",
-  "voiceEngineBrowser": "ब्राउझरचा आवाज (Chrome मध्ये सर्वोत्तम). Sarvam key सेट नाही."
+  "voiceEngineBrowser": "ब्राउझरचा आवाज (Chrome मध्ये सर्वोत्तम). Sarvam key सेट नाही.",
+  "profileVoiceTitle": "बोलून प्रोफाइल भरा",
+  "profileVoiceSub": "माइक दाबा आणि तुमचे नाव, काम, अनुभव आणि कुठे काम करता ते सांगा.",
+  "profileVoiceExample": "उदाहरण: \"Main Ramesh, plumber hoon, bees saal ka experience, Dwarka aur Uttam Nagar mein kaam karta hoon.\"",
+  "profileHeard": "हे बरोबर आहे का?",
+  "profileUseThis": "हो, सेव्ह करा",
+  "profileTryAgain": "पुन्हा बोला",
+  "profileNothingHeard": "यात तुमचे नाव किंवा काम सापडले नाही. वरचे उदाहरण वापरून पहा.",
+  "profileReadbackPrefix": "मी ऐकले:",
+  "profileTypeInstead": "किंवा इथे लिहा"
 }

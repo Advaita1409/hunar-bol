@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { Icon } from "@/components/Icon";
-import { Badge, Button, Card, Field } from "@/components/kit";
+import { Button, Card, Field } from "@/components/kit";
+import { VoiceProfile } from "@/components/VoiceProfile";
 import { useI18n, type Key } from "@/lib/i18n";
 import { EMPTY_PROFILE, loadProfile, saveProfile, type Profile } from "@/lib/profile";
 import { loadEntries, summarise } from "@/lib/store";
@@ -84,10 +85,19 @@ export default function ProfilePage() {
           </dl>
         </section>
 
+        <div className="flex flex-col gap-6">
+        <VoiceProfile
+          onAccept={(fields) => {
+            // Merge what was heard into the form and save it straight away (the worker already said yes).
+            const next = { ...p, ...fields };
+            setP(next);
+            saveProfile(next);
+            dirty.current = false;
+            setSaved(true);
+            toast.success(t("profileSaved"));
+          }}
+        />
         <Card>
-          <div className="mb-5 flex items-center gap-2">
-            <Badge tone="ink">{t("profileVoiceSoon")}</Badge>
-          </div>
           <form
             className="grid gap-4 sm:grid-cols-2"
             onSubmit={(e) => {
@@ -124,6 +134,7 @@ export default function ProfilePage() {
             </div>
           </form>
         </Card>
+        </div>
       </div>
     </>
   );

@@ -146,7 +146,6 @@
   "profileRate": "தினக்கூலி (₹)",
   "profileSaved": "சுயவிவரம் சேமிக்கப்பட்டது.",
   "profileSkillsHint": "காற்புள்ளியால் பிரிக்கவும்: கொத்தனார், டைல்ஸ், பெயிண்டிங்",
-  "profileVoiceSoon": "பேசியே சுயவிவரம் நிரப்புவது விரைவில்",
   "recordPayment": "கட்டணத்தைப் பதிவு செய்",
   "recordPaymentBtn": "கட்டணம் பதிவு",
   "recordPaymentHint": "{employer} இடமிருந்து கிடைத்த பணம்",
@@ -208,5 +207,14 @@
   "voiceNetError": "குரல் சேவையை அடைய முடியவில்லை. இணையத்தைச் சரிபார்க்கவும், அல்லது கீழே தட்டச்சு செய்யவும்.",
   "voiceEngine": "குரல் இயந்திரம்",
   "voiceEngineSarvam": "Sarvam AI: இந்திய மொழிகளைப் புரிந்துகொள்ளும், எந்த உலாவியிலும் இயங்கும்",
-  "voiceEngineBrowser": "உலாவி குரல் (Chrome-இல் சிறப்பு). Sarvam key அமைக்கப்படவில்லை."
+  "voiceEngineBrowser": "உலாவி குரல் (Chrome-இல் சிறப்பு). Sarvam key அமைக்கப்படவில்லை.",
+  "profileVoiceTitle": "பேசி சுயவிவரத்தை நிரப்புங்கள்",
+  "profileVoiceSub": "மைக்கை அழுத்தி உங்கள் பெயர், வேலை, அனுபவம், எங்கே வேலை செய்கிறீர்கள் என்று சொல்லுங்கள்.",
+  "profileVoiceExample": "உதாரணம்: \"Main Ramesh, plumber hoon, bees saal ka experience, Dwarka aur Uttam Nagar mein kaam karta hoon.\"",
+  "profileHeard": "இது சரியா?",
+  "profileUseThis": "ஆம், சேமி",
+  "profileTryAgain": "மீண்டும் சொல்",
+  "profileNothingHeard": "இதில் உங்கள் பெயர் அல்லது வேலை கிடைக்கவில்லை. மேலே உள்ள உதாரணத்தை முயற்சிக்கவும்.",
+  "profileReadbackPrefix": "நான் கேட்டது:",
+  "profileTypeInstead": "அல்லது இங்கே தட்டச்சு செய்யுங்கள்"
 }

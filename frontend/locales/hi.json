@@ -150,7 +150,6 @@
   "profileRate": "रोज़ की मज़दूरी (₹)",
   "profileSaved": "प्रोफ़ाइल सेव हो गई।",
   "profileSkillsHint": "कॉमा से अलग करें: मिस्त्री, टाइल, पेंटिंग",
-  "profileVoiceSoon": "बोलकर प्रोफ़ाइल भरना जल्द आएगा",
   "recordPayment": "भुगतान दर्ज करें",
   "recordPaymentBtn": "भुगतान दर्ज करें",
   "recordPaymentHint": "{employer} से मिले पैसे",
@@ -212,5 +211,14 @@
   "voiceNetError": "आवाज़ सेवा से जुड़ नहीं पाए। इंटरनेट जाँचें, या नीचे लिखें।",
   "voiceEngine": "आवाज़ इंजन",
   "voiceEngineSarvam": "Sarvam AI: भारतीय भाषाएँ समझता है, हर ब्राउज़र में चलता है",
-  "voiceEngineBrowser": "ब्राउज़र की आवाज़ (Chrome में सबसे अच्छी)। Sarvam key सेट नहीं है।"
+  "voiceEngineBrowser": "ब्राउज़र की आवाज़ (Chrome में सबसे अच्छी)। Sarvam key सेट नहीं है।",
+  "profileVoiceTitle": "बोलकर प्रोफ़ाइल भरें",
+  "profileVoiceSub": "माइक दबाएँ और अपना नाम, काम, अनुभव और कहाँ काम करते हैं बताएँ।",
+  "profileVoiceExample": "उदाहरण: \"मैं रमेश, प्लंबर हूँ, बीस साल का अनुभव, द्वारका और उत्तम नगर में काम करता हूँ।\"",
+  "profileHeard": "क्या यह सही है?",
+  "profileUseThis": "हाँ, सेव करें",
+  "profileTryAgain": "दोबारा बोलें",
+  "profileNothingHeard": "इसमें आपका नाम या काम नहीं मिला। ऊपर का उदाहरण आज़माएँ।",
+  "profileReadbackPrefix": "मैंने सुना:",
+  "profileTypeInstead": "या यहाँ लिखें"
 }

@@ -146,7 +146,6 @@
   "profileRate": "రోజు కూలీ (₹)",
   "profileSaved": "ప్రొఫైల్ సేవ్ అయింది.",
   "profileSkillsHint": "కామాతో వేరు చేయండి: మేస్త్రీ, టైల్స్, పెయింటింగ్",
-  "profileVoiceSoon": "మాట్లాడి ప్రొఫైల్ నింపడం త్వరలో",
   "recordPayment": "చెల్లింపు నమోదు చేయండి",
   "recordPaymentBtn": "చెల్లింపు నమోదు",
   "recordPaymentHint": "{employer} నుండి వచ్చిన డబ్బు",
@@ -208,5 +207,14 @@
   "voiceNetError": "వాయిస్ సేవను చేరలేకపోయాం. ఇంటర్నెట్ చూడండి, లేదా కింద టైప్ చేయండి.",
   "voiceEngine": "వాయిస్ ఇంజిన్",
   "voiceEngineSarvam": "Sarvam AI: భారతీయ భాషలు అర్థం చేసుకుంటుంది, ఏ బ్రౌజర్‌లోనైనా పనిచేస్తుంది",
-  "voiceEngineBrowser": "బ్రౌజర్ వాయిస్ (Chromeలో బాగా పనిచేస్తుంది). Sarvam key సెట్ చేయలేదు."
+  "voiceEngineBrowser": "బ్రౌజర్ వాయిస్ (Chromeలో బాగా పనిచేస్తుంది). Sarvam key సెట్ చేయలేదు.",
+  "profileVoiceTitle": "మాట్లాడి ప్రొఫైల్ నింపండి",
+  "profileVoiceSub": "మైక్ నొక్కి మీ పేరు, పని, అనుభవం, ఎక్కడ పని చేస్తారో చెప్పండి.",
+  "profileVoiceExample": "ఉదాహరణ: \"Main Ramesh, plumber hoon, bees saal ka experience, Dwarka aur Uttam Nagar mein kaam karta hoon.\"",
+  "profileHeard": "ఇది సరైనదేనా?",
+  "profileUseThis": "అవును, సేవ్",
+  "profileTryAgain": "మళ్ళీ చెప్పండి",
+  "profileNothingHeard": "ఇందులో మీ పేరు లేదా పని కనబడలేదు. పై ఉదాహరణ ప్రయత్నించండి.",
+  "profileReadbackPrefix": "నేను విన్నది:",
+  "profileTypeInstead": "లేదా ఇక్కడ టైప్ చేయండి"
 }

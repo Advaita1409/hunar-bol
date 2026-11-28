@@ -30,13 +30,22 @@ const NUMBERS: Record<string, number> = {
   sattar: 70, assi: 80, nabbe: 90,
 };
 
+/** Swaps whole Devanagari words only, so "का" is not replaced inside "द्वारका". */
+export function replaceWords(input: string, map: Record<string, string>): string {
+  let out = input;
+  for (const [dev, lat] of Object.entries(map)) {
+    out = out.replace(new RegExp(`(?<![\\p{L}\\p{M}])${dev}(?![\\p{L}\\p{M}])`, "gu"), ` ${lat} `);
+  }
+  return out;
+}
+
 export function normalise(input: string): string {
   let out = input.trim();
-  for (const [dev, lat] of Object.entries(DEVANAGARI)) out = out.split(dev).join(` ${lat} `);
+  out = replaceWords(out, DEVANAGARI);
   return out
     .toLowerCase()
     .replace(/[?!.,।]/g, " ")
-    .replace(/₹|rs\.?/g, " rupaye ")
+    .replace(/₹|\brs\b\.?/g, " rupaye ")
     .replace(/\s+/g, " ")
     .trim();
 }

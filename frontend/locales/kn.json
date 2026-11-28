@@ -146,7 +146,6 @@
   "profileRate": "ದಿನದ ಕೂಲಿ (₹)",
   "profileSaved": "ಪ್ರೊಫೈಲ್ ಸೇವ್ ಆಯಿತು.",
   "profileSkillsHint": "ಅಲ್ಪವಿರಾಮದಿಂದ ಬೇರ್ಪಡಿಸಿ: ಗಾರೆ, ಟೈಲ್ಸ್, ಬಣ್ಣ",
-  "profileVoiceSoon": "ಮಾತನಾಡಿ ಪ್ರೊಫೈಲ್ ತುಂಬುವುದು ಶೀಘ್ರದಲ್ಲಿ",
   "recordPayment": "ಪಾವತಿ ದಾಖಲಿಸಿ",
   "recordPaymentBtn": "ಪಾವತಿ ದಾಖಲಿಸಿ",
   "recordPaymentHint": "{employer} ಅವರಿಂದ ಸಿಕ್ಕ ಹಣ",
@@ -208,5 +207,14 @@
   "voiceNetError": "ಧ್ವನಿ ಸೇವೆಯನ್ನು ತಲುಪಲಾಗಲಿಲ್ಲ. ಇಂಟರ್ನೆಟ್ ಪರಿಶೀಲಿಸಿ, ಅಥವಾ ಕೆಳಗೆ ಟೈಪ್ ಮಾಡಿ.",
   "voiceEngine": "ಧ್ವನಿ ಎಂಜಿನ್",
   "voiceEngineSarvam": "Sarvam AI: ಭಾರತೀಯ ಭಾಷೆಗಳನ್ನು ಅರ್ಥಮಾಡಿಕೊಳ್ಳುತ್ತದೆ, ಯಾವುದೇ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಕೆಲಸ ಮಾಡುತ್ತದೆ",
-  "voiceEngineBrowser": "ಬ್ರೌಸರ್ ಧ್ವನಿ (Chrome ನಲ್ಲಿ ಉತ್ತಮ). Sarvam key ಸೆಟ್ ಆಗಿಲ್ಲ."
+  "voiceEngineBrowser": "ಬ್ರೌಸರ್ ಧ್ವನಿ (Chrome ನಲ್ಲಿ ಉತ್ತಮ). Sarvam key ಸೆಟ್ ಆಗಿಲ್ಲ.",
+  "profileVoiceTitle": "ಮಾತನಾಡಿ ಪ್ರೊಫೈಲ್ ತುಂಬಿ",
+  "profileVoiceSub": "ಮೈಕ್ ಒತ್ತಿ ನಿಮ್ಮ ಹೆಸರು, ಕೆಲಸ, ಅನುಭವ, ಎಲ್ಲಿ ಕೆಲಸ ಮಾಡುತ್ತೀರಿ ಎಂದು ಹೇಳಿ.",
+  "profileVoiceExample": "ಉದಾಹರಣೆ: \"Main Ramesh, plumber hoon, bees saal ka experience, Dwarka aur Uttam Nagar mein kaam karta hoon.\"",
+  "profileHeard": "ಇದು ಸರಿಯೇ?",
+  "profileUseThis": "ಹೌದು, ಸೇವ್",
+  "profileTryAgain": "ಮತ್ತೆ ಹೇಳಿ",
+  "profileNothingHeard": "ಇದರಲ್ಲಿ ನಿಮ್ಮ ಹೆಸರು ಅಥವಾ ಕೆಲಸ ಸಿಗಲಿಲ್ಲ. ಮೇಲಿನ ಉದಾಹರಣೆ ಪ್ರಯತ್ನಿಸಿ.",
+  "profileReadbackPrefix": "ನಾನು ಕೇಳಿದ್ದು:",
+  "profileTypeInstead": "ಅಥವಾ ಇಲ್ಲಿ ಟೈಪ್ ಮಾಡಿ"
 }

@@ -146,7 +146,6 @@
   "profileRate": "ദിവസക്കൂലി (₹)",
   "profileSaved": "പ്രൊഫൈൽ സേവ് ചെയ്തു.",
   "profileSkillsHint": "കോമ കൊണ്ട് വേർതിരിക്കുക: മേസ്തിരി, ടൈൽസ്, പെയിന്റിംഗ്",
-  "profileVoiceSoon": "സംസാരിച്ച് പ്രൊഫൈൽ നിറയ്ക്കൽ ഉടൻ",
   "recordPayment": "പേയ്‌മെന്റ് രേഖപ്പെടുത്തുക",
   "recordPaymentBtn": "പേയ്‌മെന്റ് രേഖപ്പെടുത്തുക",
   "recordPaymentHint": "{employer} ൽ നിന്ന് കിട്ടിയ പണം",
@@ -208,5 +207,14 @@
   "voiceNetError": "വോയ്സ് സേവനത്തിൽ എത്താനായില്ല. ഇന്റർനെറ്റ് പരിശോധിക്കുക, അല്ലെങ്കിൽ താഴെ ടൈപ്പ് ചെയ്യുക.",
   "voiceEngine": "വോയ്സ് എഞ്ചിൻ",
   "voiceEngineSarvam": "Sarvam AI: ഇന്ത്യൻ ഭാഷകൾ മനസ്സിലാക്കുന്നു, ഏത് ബ്രൗസറിലും പ്രവർത്തിക്കും",
-  "voiceEngineBrowser": "ബ്രൗസർ വോയ്സ് (Chrome-ൽ മികച്ചത്). Sarvam key സജ്ജമാക്കിയിട്ടില്ല."
+  "voiceEngineBrowser": "ബ്രൗസർ വോയ്സ് (Chrome-ൽ മികച്ചത്). Sarvam key സജ്ജമാക്കിയിട്ടില്ല.",
+  "profileVoiceTitle": "സംസാരിച്ച് പ്രൊഫൈൽ നിറയ്ക്കുക",
+  "profileVoiceSub": "മൈക്ക് അമർത്തി നിങ്ങളുടെ പേര്, ജോലി, പരിചയം, എവിടെ ജോലി ചെയ്യുന്നു എന്ന് പറയുക.",
+  "profileVoiceExample": "ഉദാഹരണം: \"Main Ramesh, plumber hoon, bees saal ka experience, Dwarka aur Uttam Nagar mein kaam karta hoon.\"",
+  "profileHeard": "ഇത് ശരിയാണോ?",
+  "profileUseThis": "അതെ, സേവ്",
+  "profileTryAgain": "വീണ്ടും പറയുക",
+  "profileNothingHeard": "ഇതിൽ നിങ്ങളുടെ പേരോ ജോലിയോ കണ്ടെത്തിയില്ല. മുകളിലെ ഉദാഹരണം ശ്രമിക്കുക.",
+  "profileReadbackPrefix": "ഞാൻ കേട്ടത്:",
+  "profileTypeInstead": "അല്ലെങ്കിൽ ഇവിടെ ടൈപ്പ് ചെയ്യുക"
 }

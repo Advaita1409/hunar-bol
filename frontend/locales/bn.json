@@ -146,7 +146,6 @@
   "profileRate": "দৈনিক মজুরি (₹)",
   "profileSaved": "প্রোফাইল সেভ হয়েছে।",
   "profileSkillsHint": "কমা দিয়ে আলাদা করুন: রাজমিস্ত্রি, টাইলস, রং",
-  "profileVoiceSoon": "বলে প্রোফাইল ভরা শীঘ্রই আসছে",
   "recordPayment": "পেমেন্ট রেকর্ড করুন",
   "recordPaymentBtn": "পেমেন্ট রেকর্ড করুন",
   "recordPaymentHint": "{employer}-এর থেকে পাওয়া টাকা",
@@ -208,5 +207,14 @@
   "voiceNetError": "ভয়েস পরিষেবায় পৌঁছানো যায়নি। ইন্টারনেট দেখুন, অথবা নিচে লিখুন।",
   "voiceEngine": "ভয়েস ইঞ্জিন",
   "voiceEngineSarvam": "Sarvam AI: ভারতীয় ভাষা বোঝে, যেকোনো ব্রাউজারে চলে",
-  "voiceEngineBrowser": "ব্রাউজারের ভয়েস (Chrome-এ সবচেয়ে ভালো)। Sarvam key সেট নেই।"
+  "voiceEngineBrowser": "ব্রাউজারের ভয়েস (Chrome-এ সবচেয়ে ভালো)। Sarvam key সেট নেই।",
+  "profileVoiceTitle": "বলে প্রোফাইল ভরুন",
+  "profileVoiceSub": "মাইক টিপে আপনার নাম, কাজ, অভিজ্ঞতা আর কোথায় কাজ করেন বলুন।",
+  "profileVoiceExample": "উদাহরণ: \"Main Ramesh, plumber hoon, bees saal ka experience, Dwarka aur Uttam Nagar mein kaam karta hoon.\"",
+  "profileHeard": "এটা কি ঠিক?",
+  "profileUseThis": "হ্যাঁ, সেভ",
+  "profileTryAgain": "আবার বলুন",
+  "profileNothingHeard": "এতে আপনার নাম বা কাজ পাইনি। উপরের উদাহরণটা চেষ্টা করুন।",
+  "profileReadbackPrefix": "আমি শুনেছি:",
+  "profileTypeInstead": "অথবা এখানে লিখুন"
 }

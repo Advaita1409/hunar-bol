@@ -150,7 +150,6 @@
   "profileRate": "Roz ki mazdoori (₹)",
   "profileSaved": "Profile save ho gaya.",
   "profileSkillsHint": "Comma se alag karein: mistri, tile, painting",
-  "profileVoiceSoon": "Bolkar profile bharna jald aayega",
   "recordPayment": "Bhugtan record karein",
   "recordPaymentBtn": "Bhugtan record karein",
   "recordPaymentHint": "{employer} se mile paise",
@@ -212,5 +211,14 @@
   "voiceNetError": "Awaaz service se jud nahi paaye. Internet check karein, ya neeche likhein.",
   "voiceEngine": "Awaaz engine",
   "voiceEngineSarvam": "Sarvam AI: Bharatiya bhashayein samajhta hai, har browser mein chalta hai",
-  "voiceEngineBrowser": "Browser ki awaaz (Chrome mein sabse achhi). Sarvam key set nahi hai."
+  "voiceEngineBrowser": "Browser ki awaaz (Chrome mein sabse achhi). Sarvam key set nahi hai.",
+  "profileVoiceTitle": "Bolkar profile bharein",
+  "profileVoiceSub": "Mic dabayein aur apna naam, kaam, experience aur kahan kaam karte hain batayein.",
+  "profileVoiceExample": "Udaharan: \"Main Ramesh, plumber hoon, bees saal ka experience, Dwarka aur Uttam Nagar mein kaam karta hoon.\"",
+  "profileHeard": "Kya ye sahi hai?",
+  "profileUseThis": "Haan, save",
+  "profileTryAgain": "Dobara bolein",
+  "profileNothingHeard": "Isme aapka naam ya kaam nahi mila. Upar ka udaharan try karein.",
+  "profileReadbackPrefix": "Maine suna:",
+  "profileTypeInstead": "Ya yahan likhein"
 }

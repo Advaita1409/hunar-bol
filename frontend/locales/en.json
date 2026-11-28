@@ -150,7 +150,6 @@
   "profileRate": "Daily rate (₹)",
   "profileSaved": "Profile saved.",
   "profileSkillsHint": "Separate with commas: mason, tiling, painting",
-  "profileVoiceSoon": "Filling the profile by voice comes next",
   "recordPayment": "Record a payment",
   "recordPaymentBtn": "Record payment",
   "recordPaymentHint": "Money you got from {employer}",
@@ -212,5 +211,14 @@
   "voiceNetError": "Could not reach the voice service. Check the internet, or type below.",
   "voiceEngine": "Voice engine",
   "voiceEngineSarvam": "Sarvam AI: understands Indian languages, works in any browser",
-  "voiceEngineBrowser": "Browser voice (works best in Chrome). Sarvam key not set."
+  "voiceEngineBrowser": "Browser voice (works best in Chrome). Sarvam key not set.",
+  "profileVoiceTitle": "Speak your profile",
+  "profileVoiceSub": "Press the mic and say your name, work, years of experience and where you work.",
+  "profileVoiceExample": "Example: \"Main Ramesh, plumber hoon, bees saal ka experience, Dwarka aur Uttam Nagar mein kaam karta hoon.\"",
+  "profileHeard": "Is this correct?",
+  "profileUseThis": "Yes, save",
+  "profileTryAgain": "Say again",
+  "profileNothingHeard": "I could not find your name or work in that. Try the example above.",
+  "profileReadbackPrefix": "I heard:",
+  "profileTypeInstead": "Or type it here"
 }
