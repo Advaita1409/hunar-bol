@@ -216,5 +216,10 @@
   "profileTryAgain": "पुन्हा बोला",
   "profileNothingHeard": "यात तुमचे नाव किंवा काम सापडले नाही. वरचे उदाहरण वापरून पहा.",
   "profileReadbackPrefix": "मी ऐकले:",
-  "profileTypeInstead": "किंवा इथे लिहा"
+  "profileTypeInstead": "किंवा इथे लिहा",
+  "payConfirmTitle": "पेमेंट मिळाले: हे बरोबर आहे का?",
+  "payReadback": "{employer} यांच्याकडून {amount} मिळाले. हे बरोबर आहे का?",
+  "whichEmployer": "कोणते मालक?",
+  "noEmployersYet": "अजून कोणतेही मालक नाहीत. आधी कामाचा दिवस जोडा.",
+  "payMoreThanDue": "हे बाकी {amount} पेक्षा जास्त आहे. जास्तीचे पैसे आगाऊ मानले जातील."
 }

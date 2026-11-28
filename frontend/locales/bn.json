@@ -216,5 +216,10 @@
   "profileTryAgain": "আবার বলুন",
   "profileNothingHeard": "এতে আপনার নাম বা কাজ পাইনি। উপরের উদাহরণটা চেষ্টা করুন।",
   "profileReadbackPrefix": "আমি শুনেছি:",
-  "profileTypeInstead": "অথবা এখানে লিখুন"
+  "profileTypeInstead": "অথবা এখানে লিখুন",
+  "payConfirmTitle": "পেমেন্ট পেয়েছেন: এটা কি ঠিক?",
+  "payReadback": "{employer}-এর থেকে {amount} পেয়েছেন। এটা কি ঠিক?",
+  "whichEmployer": "কোন মালিক?",
+  "noEmployersYet": "এখনও কোনো মালিক নেই। আগে কাজের দিন যোগ করুন।",
+  "payMoreThanDue": "এটা বাকি {amount}-এর চেয়ে বেশি। বাড়তি টাকা অগ্রিম ধরা হবে।"
 }

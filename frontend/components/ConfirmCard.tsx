@@ -35,7 +35,7 @@ export function ConfirmCard({ fields, onChange, onConfirm, onCancel, unsure }: P
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         {(Object.keys(LABEL_KEYS) as (keyof Fields)[]).map((k) => (
           <div key={k} className="grid gap-2">
-            <Label htmlFor={`cf-${k}`} className="flex items-center gap-2 text-sm font-semibold">
+            <Label htmlFor={`cf-${k}`} className="flex flex-wrap items-center gap-2 text-sm font-semibold">
               {t(LABEL_KEYS[k])}
               {unsure.includes(k) && <Badge>{t("checkAgain")}</Badge>}
             </Label>

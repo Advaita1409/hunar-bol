@@ -216,5 +216,10 @@
   "profileTryAgain": "మళ్ళీ చెప్పండి",
   "profileNothingHeard": "ఇందులో మీ పేరు లేదా పని కనబడలేదు. పై ఉదాహరణ ప్రయత్నించండి.",
   "profileReadbackPrefix": "నేను విన్నది:",
-  "profileTypeInstead": "లేదా ఇక్కడ టైప్ చేయండి"
+  "profileTypeInstead": "లేదా ఇక్కడ టైప్ చేయండి",
+  "payConfirmTitle": "చెల్లింపు అందింది: ఇది సరైనదేనా?",
+  "payReadback": "{employer} నుండి {amount} అందింది. ఇది సరైనదేనా?",
+  "whichEmployer": "ఏ యజమాని?",
+  "noEmployersYet": "ఇంకా యజమానులు లేరు. ముందు పనిదినం జోడించండి.",
+  "payMoreThanDue": "ఇది బాకీ {amount} కంటే ఎక్కువ. అదనపు మొత్తం అడ్వాన్స్‌గా ఉంటుంది."
 }

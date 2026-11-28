@@ -5,6 +5,7 @@ import { MicButton } from "@/components/MicButton";
 import { Waveform } from "@/components/Waveform";
 import { ConfirmCard, draftToFields, type Fields } from "@/components/ConfirmCard";
 import { EntryList } from "@/components/EntryList";
+import { matchEmployer, PaymentConfirm, type PayDraft } from "@/components/PaymentConfirm";
 import { createBestRecognizer, speak, type Recognizer } from "@/lib/speech";
 import { parse, readAmount } from "@/lib/parse";
 import { useI18n, type Key } from "@/lib/i18n";
@@ -18,7 +19,7 @@ import { Input } from "@/components/ui/input";
 import { Icon } from "@/components/Icon";
 import Link from "next/link";
 
-type Mode = "idle" | "listening" | "confirm";
+type Mode = "idle" | "listening" | "confirm" | "pay";
 type Vars = Record<string, string | number>;
 type Msg = { key: Key; vars?: Vars };
 
@@ -45,6 +46,11 @@ export default function Home() {
   const transcriptRef = useRef("");
   const errorRef = useRef<Key | null>(null);
   const [busy, setBusy] = useState(false);
+  const [pay, setPay] = useState<PayDraft>({ employer: "", amount: "" });
+  // Bring the card that needs a yes/no into view, so it is not hidden below the fold on phones.
+  useEffect(() => {
+    if (mode === "pay" || mode === "confirm") document.getElementById("action-card")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [mode]);
 
   // Handlers created once (speech callbacks) read the latest translator and language through this ref.
   const tRef = useRef(t);
@@ -124,9 +130,13 @@ export default function Home() {
       return;
     }
 
-    if (d.intent === "payment" && d.amount && d.employer) {
-      setEntries(recordPayment(d.employer, d.amount));
-      say("paymentRecorded", { employer: d.employer, amount: money(d.amount) });
+    if (d.intent === "payment" && d.amount) {
+      // Money is never saved straight from speech: show who paid and how much, and wait for a yes.
+      setPay({ employer: d.employer ?? "", amount: String(d.amount) });
+      setMode("pay");
+      const { exact } = matchEmployer(d.employer ?? "", loadEntries());
+      if (exact) say("payReadback", { employer: exact, amount: money(d.amount) });
+      else say("whichEmployer");
       return;
     }
 
@@ -257,18 +267,28 @@ export default function Home() {
           </Link>
         </section>
 
-        <section className="mt-6" aria-labelledby="quick-title">
-          <h2 id="quick-title" className="mb-3 text-sm font-semibold text-muted-foreground">{t("quickTitle")}</h2>
-          <div className="grid grid-cols-2 gap-3">
-            <QuickTile icon="mic" tone="saffron" title={t("quickWork")} sub={t("quickWorkSub")} onClick={() => { if (mode !== "listening") toggleMic(); }} />
-            <QuickTile icon="dues" tone="sky" title={t("quickAsk")} sub={t("quickAskSub")} onClick={() => handleText("kitna baaki hai")} />
-            <QuickTile icon="wallet" tone="leaf" title={t("quickPaid")} sub={t("quickPaidSub")} href="/hisaab" />
-            <QuickTile icon="report" tone="violet" title={t("quickReport")} sub={t("quickReportSub")} href="/report" />
+
+        {mode === "pay" && (
+          <div id="action-card" className="mt-6 scroll-mt-24">
+            <PaymentConfirm
+              draft={pay}
+              entries={entries}
+              onChange={setPay}
+              onConfirm={(employer, amount) => {
+                setEntries(recordPayment(employer, amount));
+                setMode("idle");
+                say("paymentRecorded", { employer, amount: money(amount) });
+              }}
+              onCancel={() => {
+                setMode("idle");
+                say("cancelled");
+              }}
+            />
           </div>
-        </section>
+        )}
 
         {mode === "confirm" && (
-          <div className="mt-6">
+          <div id="action-card" className="mt-6 scroll-mt-24">
             <ConfirmCard
               fields={fields}
               unsure={unsure}
@@ -281,6 +301,16 @@ export default function Home() {
             />
           </div>
         )}
+
+        <section className="mt-6" aria-labelledby="quick-title">
+          <h2 id="quick-title" className="mb-3 text-sm font-semibold text-muted-foreground">{t("quickTitle")}</h2>
+          <div className="grid grid-cols-2 gap-3">
+            <QuickTile icon="mic" tone="saffron" title={t("quickWork")} sub={t("quickWorkSub")} onClick={() => { if (mode !== "listening") toggleMic(); }} />
+            <QuickTile icon="dues" tone="sky" title={t("quickAsk")} sub={t("quickAskSub")} onClick={() => handleText("kitna baaki hai")} />
+            <QuickTile icon="wallet" tone="leaf" title={t("quickPaid")} sub={t("quickPaidSub")} href="/hisaab" />
+            <QuickTile icon="report" tone="violet" title={t("quickReport")} sub={t("quickReportSub")} href="/report" />
+          </div>
+        </section>
       </div>
 
       {/* Right column (below on phones): money summary and recent work */}

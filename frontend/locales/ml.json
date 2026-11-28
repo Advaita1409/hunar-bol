@@ -216,5 +216,10 @@
   "profileTryAgain": "വീണ്ടും പറയുക",
   "profileNothingHeard": "ഇതിൽ നിങ്ങളുടെ പേരോ ജോലിയോ കണ്ടെത്തിയില്ല. മുകളിലെ ഉദാഹരണം ശ്രമിക്കുക.",
   "profileReadbackPrefix": "ഞാൻ കേട്ടത്:",
-  "profileTypeInstead": "അല്ലെങ്കിൽ ഇവിടെ ടൈപ്പ് ചെയ്യുക"
+  "profileTypeInstead": "അല്ലെങ്കിൽ ഇവിടെ ടൈപ്പ് ചെയ്യുക",
+  "payConfirmTitle": "പേയ്‌മെന്റ് കിട്ടി: ഇത് ശരിയാണോ?",
+  "payReadback": "{employer} ൽ നിന്ന് {amount} കിട്ടി. ഇത് ശരിയാണോ?",
+  "whichEmployer": "ഏത് തൊഴിലുടമ?",
+  "noEmployersYet": "ഇതുവരെ തൊഴിലുടമകളില്ല. ആദ്യം ജോലി ദിവസം ചേർക്കുക.",
+  "payMoreThanDue": "ഇത് ബാക്കിയായ {amount} നേക്കാൾ കൂടുതലാണ്. അധിക തുക മുൻകൂറായി കണക്കാക്കും."
 }

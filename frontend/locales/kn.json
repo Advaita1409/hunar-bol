@@ -216,5 +216,10 @@
   "profileTryAgain": "ಮತ್ತೆ ಹೇಳಿ",
   "profileNothingHeard": "ಇದರಲ್ಲಿ ನಿಮ್ಮ ಹೆಸರು ಅಥವಾ ಕೆಲಸ ಸಿಗಲಿಲ್ಲ. ಮೇಲಿನ ಉದಾಹರಣೆ ಪ್ರಯತ್ನಿಸಿ.",
   "profileReadbackPrefix": "ನಾನು ಕೇಳಿದ್ದು:",
-  "profileTypeInstead": "ಅಥವಾ ಇಲ್ಲಿ ಟೈಪ್ ಮಾಡಿ"
+  "profileTypeInstead": "ಅಥವಾ ಇಲ್ಲಿ ಟೈಪ್ ಮಾಡಿ",
+  "payConfirmTitle": "ಪಾವತಿ ಸಿಕ್ಕಿತು: ಇದು ಸರಿಯೇ?",
+  "payReadback": "{employer} ಅವರಿಂದ {amount} ಸಿಕ್ಕಿದೆ. ಇದು ಸರಿಯೇ?",
+  "whichEmployer": "ಯಾವ ಮಾಲೀಕರು?",
+  "noEmployersYet": "ಇನ್ನೂ ಮಾಲೀಕರಿಲ್ಲ. ಮೊದಲು ಕೆಲಸದ ದಿನ ಸೇರಿಸಿ.",
+  "payMoreThanDue": "ಇದು ಬಾಕಿ {amount} ಗಿಂತ ಹೆಚ್ಚು. ಹೆಚ್ಚುವರಿ ಮೊತ್ತ ಮುಂಗಡವಾಗಿ ಉಳಿಯುತ್ತದೆ."
 }

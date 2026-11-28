@@ -17,7 +17,7 @@
   "employerDue": "{employer} ka {amount} baaki hai.",
   "totalDueReply": "Kul {amount} baaki hai.",
   "noDueReply": "Koi baaki nahi hai.",
-  "paymentRecorded": "{employer} ko {amount} ka bhugtan record ho gaya.",
+  "paymentRecorded": "{employer} se {amount} milne ka record ho gaya.",
   "needNameAmount": "Thekedaar ka naam aur rupaye zaroori hain.",
   "hoursRange": "Ghante 0 se 24 ke beech hone chahiye.",
   "saved": "Save ho gaya.",
@@ -220,5 +220,10 @@
   "profileTryAgain": "Dobara bolein",
   "profileNothingHeard": "Isme aapka naam ya kaam nahi mila. Upar ka udaharan try karein.",
   "profileReadbackPrefix": "Maine suna:",
-  "profileTypeInstead": "Ya yahan likhein"
+  "profileTypeInstead": "Ya yahan likhein",
+  "payConfirmTitle": "Bhugtan mila: kya ye sahi hai?",
+  "payReadback": "{employer} se {amount} mile. Kya ye sahi hai?",
+  "whichEmployer": "Kaun se thekedaar?",
+  "noEmployersYet": "Abhi koi thekedaar nahi. Pehle kaam ka din jodein.",
+  "payMoreThanDue": "Ye baaki {amount} se zyada hai. Baaki paisa advance mana jayega."
 }

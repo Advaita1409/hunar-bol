@@ -20,7 +20,7 @@ const DEVANAGARI: Record<string, string> = {
   "घंटे": "ghante", "घंटा": "ghanta", "रुपये": "rupaye", "रुपए": "rupaye",
   "जी": "ji", "साइट": "site", "पे": "pe", "में": "mein", "ठेकेदार": "thekedaar",
   "कितना": "kitna", "बाकी": "baaki", "बाकी ": "baaki", "आज": "aaj", "कल": "kal",
-  "दिए": "diye", "दिये": "diye", "काम": "kaam",
+  "दिए": "diye", "दिये": "diye", "काम": "kaam", "मिले": "mile", "मिला": "mila", "ने": "ne", "से": "se",
 };
 
 const NUMBERS: Record<string, number> = {
@@ -92,10 +92,10 @@ export function parse(raw: string): Draft {
   }
 
   // Payment: "Sharma ji ne paanch sau diye" -> amount is the number run before "diye".
-  const dIdx = tokens.findIndex((t) => t === "diye" || t === "diya");
+  const dIdx = tokens.findIndex((t) => ["diye", "diya", "mile", "mila", "milay"].includes(t));
   if (dIdx > 0) {
     let start = dIdx;
-    while (start > 0 && isNumberToken(tokens[start - 1])) start--;
+    while (start > 0 && (isNumberToken(tokens[start - 1]) || tokens[start - 1] === "rupaye")) start--;
     const paid = readAmount(tokens.slice(start, dIdx));
     if (paid !== null) {
       draft.intent = "payment";

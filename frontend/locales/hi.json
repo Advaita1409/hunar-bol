@@ -17,7 +17,7 @@
   "employerDue": "{employer} का {amount} बाकी है।",
   "totalDueReply": "कुल {amount} बाकी है।",
   "noDueReply": "कोई बाकी नहीं है।",
-  "paymentRecorded": "{employer} से {amount} का भुगतान दर्ज हो गया।",
+  "paymentRecorded": "{employer} से {amount} मिलने का रिकॉर्ड हो गया।",
   "needNameAmount": "ठेकेदार का नाम और रुपये ज़रूरी हैं।",
   "hoursRange": "घंटे 0 से 24 के बीच होने चाहिए।",
   "saved": "सेव हो गया।",
@@ -220,5 +220,10 @@
   "profileTryAgain": "दोबारा बोलें",
   "profileNothingHeard": "इसमें आपका नाम या काम नहीं मिला। ऊपर का उदाहरण आज़माएँ।",
   "profileReadbackPrefix": "मैंने सुना:",
-  "profileTypeInstead": "या यहाँ लिखें"
+  "profileTypeInstead": "या यहाँ लिखें",
+  "payConfirmTitle": "भुगतान मिला: क्या यह सही है?",
+  "payReadback": "{employer} से {amount} मिले। क्या यह सही है?",
+  "whichEmployer": "कौन से ठेकेदार?",
+  "noEmployersYet": "अभी कोई ठेकेदार नहीं। पहले काम का दिन जोड़ें।",
+  "payMoreThanDue": "यह बाकी {amount} से ज़्यादा है। बाकी पैसा एडवांस माना जाएगा।"
 }

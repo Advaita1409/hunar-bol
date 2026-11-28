@@ -17,7 +17,7 @@
   "employerDue": "{amount} is due from {employer}.",
   "totalDueReply": "{amount} is due in total.",
   "noDueReply": "Nothing is due.",
-  "paymentRecorded": "Payment of {amount} to {employer} is recorded.",
+  "paymentRecorded": "{amount} received from {employer} is recorded.",
   "needNameAmount": "Employer name and amount are required.",
   "hoursRange": "Hours must be between 0 and 24.",
   "saved": "Saved.",
@@ -220,5 +220,10 @@
   "profileTryAgain": "Say again",
   "profileNothingHeard": "I could not find your name or work in that. Try the example above.",
   "profileReadbackPrefix": "I heard:",
-  "profileTypeInstead": "Or type it here"
+  "profileTypeInstead": "Or type it here",
+  "payConfirmTitle": "Payment received: is this correct?",
+  "payReadback": "{amount} received from {employer}. Is this correct?",
+  "whichEmployer": "Which employer?",
+  "noEmployersYet": "No employers yet. Add a workday first.",
+  "payMoreThanDue": "This is more than the {amount} due. The extra is kept as advance."
 }

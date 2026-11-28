@@ -216,5 +216,10 @@
   "profileTryAgain": "ફરી બોલો",
   "profileNothingHeard": "આમાં તમારું નામ કે કામ મળ્યું નહીં. ઉપરનું ઉદાહરણ અજમાવો.",
   "profileReadbackPrefix": "મેં સાંભળ્યું:",
-  "profileTypeInstead": "અથવા અહીં લખો"
+  "profileTypeInstead": "અથવા અહીં લખો",
+  "payConfirmTitle": "ચુકવણી મળી: શું આ સાચું છે?",
+  "payReadback": "{employer} પાસેથી {amount} મળ્યા. શું આ સાચું છે?",
+  "whichEmployer": "કયા માલિક?",
+  "noEmployersYet": "હજુ કોઈ માલિક નથી. પહેલાં કામનો દિવસ ઉમેરો.",
+  "payMoreThanDue": "આ બાકી {amount} કરતાં વધારે છે. વધારાના પૈસા એડવાન્સ ગણાશે."
 }
