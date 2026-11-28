@@ -8,7 +8,8 @@ import { EntryList } from "@/components/EntryList";
 import { createRecognizer, speak, type Recognizer } from "@/lib/speech";
 import { parse, readAmount } from "@/lib/parse";
 import { useI18n, type Key } from "@/lib/i18n";
-import { loadEntries, owedByEmployer, recordPayment, saveEntries, summarise, type Entry } from "@/lib/store";
+import { addEntry, loadEntries, owedByEmployer, recordPayment, summarise, type Entry } from "@/lib/store";
+import { useDataVersion } from "@/lib/useSync";
 import { usePrefs } from "@/lib/prefs";
 import { Button, ButtonLink, IconTile, INPUT, SectionTitle, StatCard, type TileTone } from "@/components/kit";
 import { Tilt } from "@/components/Tilt";
@@ -28,6 +29,8 @@ export default function Home() {
   const speechRef = useRef(speechLang);
   speechRef.current = speechLang;
   const { prefs, ready } = usePrefs();
+  const version = useDataVersion();
+  useEffect(() => setEntries(loadEntries()), [version]);
   const speakRef = useRef(prefs.speakBack);
   speakRef.current = prefs.speakBack;
   const [entries, setEntries] = useState<Entry[]>([]);
@@ -84,10 +87,6 @@ export default function Home() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  function commit(next: Entry[]) {
-    setEntries(next);
-    saveEntries(next);
-  }
 
   function handleText(raw: string) {
     const d = parse(raw);
@@ -151,7 +150,7 @@ export default function Home() {
       paid: 0,
       transcript: transcript.slice(0, 500),
     };
-    commit([entry, ...entries]);
+    setEntries(addEntry(entry));
     setMode("idle");
     setFields(EMPTY_FIELDS);
     setTyped("");

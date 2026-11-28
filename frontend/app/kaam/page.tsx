@@ -8,13 +8,15 @@ import { ButtonLink, Chip, EmptyState, INPUT, StatCard } from "@/components/kit"
 import { Input } from "@/components/ui/input";
 import { useI18n } from "@/lib/i18n";
 import { byMonth, employers, loadEntries, summarise, type Entry } from "@/lib/store";
+import { useDataVersion } from "@/lib/useSync";
 
 export default function WorkPage() {
   const { t, money, month } = useI18n();
   const [entries, setEntries] = useState<Entry[]>([]);
   const [query, setQuery] = useState("");
   const [who, setWho] = useState<string>("");
-  useEffect(() => setEntries(loadEntries()), []);
+  const version = useDataVersion();
+  useEffect(() => setEntries(loadEntries()), [version]);
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();

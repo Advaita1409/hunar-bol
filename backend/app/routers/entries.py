@@ -36,8 +36,14 @@ def list_entries(
 
 @router.post("", response_model=Entry, status_code=201)
 def create_entry(body: EntryIn, dev: str = Depends(device_id)):
-    eid = str(uuid.uuid4())
+    eid = body.id or str(uuid.uuid4())
     with connect() as c:
+        existing = c.execute("SELECT device_id FROM entries WHERE id = ?", (eid,)).fetchone()
+        if existing:
+            # A retried sync of the same workday: return it instead of saving it twice.
+            if existing["device_id"] != dev:
+                raise HTTPException(status_code=409, detail="id already used")
+            return _row(c.execute(f"SELECT {COLS} FROM entries WHERE id = ?", (eid,)).fetchone())
         c.execute(
             "INSERT INTO entries (id, device_id, date, employer, site, hours, amount, transcript) VALUES (?,?,?,?,?,?,?,?)",
             (eid, dev, body.date, body.employer, body.site, body.hours, body.amount, body.transcript),

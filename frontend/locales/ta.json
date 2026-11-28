@@ -199,5 +199,8 @@
   "quickPaidSub": "கட்டணம் பதிவு",
   "quickReport": "மாத அறிக்கை",
   "quickReportSub": "அச்சிடு அல்லது காட்டு",
-  "navSpeak": "பேசு"
+  "navSpeak": "பேசு",
+  "syncSynced": "சேமிக்கப்பட்டது",
+  "syncPending": "சேமிக்கிறது…",
+  "syncOffline": "ஆஃப்லைன் · போனில் சேமிப்பு"
 }

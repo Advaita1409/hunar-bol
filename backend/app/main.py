@@ -1,8 +1,9 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 
-from app.db import init_db
+from app.db import connect, init_db
+from app.deps import device_id
 from app.routers import entries, payments, profile, summary, voice
 
 
@@ -16,6 +17,14 @@ app = FastAPI(title="Hunar Bol API", version="0.1.0", lifespan=lifespan)
 
 for r in (entries.router, payments.router, summary.router, profile.router, voice.router):
     app.include_router(r)
+
+
+@app.delete("/api/data", status_code=204, tags=["data"])
+def delete_all(dev: str = Depends(device_id)):
+    """Deletes every workday, payment and the profile for this device ("Delete all data" in Settings)."""
+    with connect() as c:
+        for table in ("entries", "payments", "profiles"):
+            c.execute(f"DELETE FROM {table} WHERE device_id = ?", (dev,))
 
 
 @app.get("/api/health")

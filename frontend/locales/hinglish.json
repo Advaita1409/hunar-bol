@@ -203,5 +203,8 @@
   "quickPaidSub": "Bhugtan record karein",
   "quickReport": "Mahine ki report",
   "quickReportSub": "Print karein ya dikhayein",
-  "navSpeak": "Bolein"
+  "navSpeak": "Bolein",
+  "syncSynced": "Save hai",
+  "syncPending": "Save ho raha hai…",
+  "syncOffline": "Offline · phone mein save"
 }

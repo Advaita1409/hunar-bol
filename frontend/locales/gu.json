@@ -199,5 +199,8 @@
   "quickPaidSub": "ચુકવણી નોંધો",
   "quickReport": "માસિક રિપોર્ટ",
   "quickReportSub": "પ્રિન્ટ કરો કે બતાવો",
-  "navSpeak": "બોલો"
+  "navSpeak": "બોલો",
+  "syncSynced": "સેવ છે",
+  "syncPending": "સેવ થઈ રહ્યું છે…",
+  "syncOffline": "ઑફલાઇન · ફોનમાં સેવ"
 }

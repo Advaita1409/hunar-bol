@@ -1,4 +1,5 @@
-// The worker's profile, kept on this device like the work records.
+// The worker's profile, kept on the phone and synced to the API like the work records.
+import { enqueue } from "@/lib/sync";
 export type Profile = {
   name: string;
   phone: string;
@@ -24,6 +25,7 @@ export function loadProfile(): Profile {
 
 export function saveProfile(p: Profile) {
   window.localStorage.setItem(KEY, JSON.stringify(p));
+  enqueue({ kind: "profile", profile: p });
 }
 
 export function clearProfile() {

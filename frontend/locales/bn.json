@@ -199,5 +199,8 @@
   "quickPaidSub": "পেমেন্ট রেকর্ড করুন",
   "quickReport": "মাসিক রিপোর্ট",
   "quickReportSub": "প্রিন্ট বা দেখান",
-  "navSpeak": "বলুন"
+  "navSpeak": "বলুন",
+  "syncSynced": "সেভ হয়েছে",
+  "syncPending": "সেভ হচ্ছে…",
+  "syncOffline": "অফলাইন · ফোনে সেভ"
 }

@@ -8,6 +8,7 @@ import { ConfirmDialog } from "@/components/Overlay";
 import { Button, ButtonLink, Card, EmptyState, Field, SectionTitle, StatCard } from "@/components/kit";
 import { useI18n } from "@/lib/i18n";
 import { toast } from "sonner";
+import { useDataVersion } from "@/lib/useSync";
 import { loadEntries, loadPayments, newestFirst, recordPayment, summarise, type Entry, type Payment } from "@/lib/store";
 
 function EmployerDetail() {
@@ -27,7 +28,9 @@ function EmployerDetail() {
     setLoaded(true);
   }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(refresh, [name]);
+  const version = useDataVersion();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(refresh, [name, version]);
 
   const back = { href: "/hisaab", label: t("navDues") };
   const sum = summarise(entries);

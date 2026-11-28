@@ -13,7 +13,12 @@ def _valid_date(v: str) -> str:
     return v
 
 
+UUID_RE = r"^[0-9a-fA-F-]{36}$"
+
+
 class EntryIn(BaseModel):
+    # The app makes its own ids so a workday saved offline keeps the same id once it syncs.
+    id: str | None = Field(default=None, pattern=UUID_RE)
     date: str = Field(default_factory=lambda: Date.today().isoformat())
     employer: str = Field(min_length=1, max_length=80)
     site: str = Field(default="", max_length=80)
@@ -57,6 +62,7 @@ class Entry(BaseModel):
 
 
 class PaymentIn(BaseModel):
+    id: str | None = Field(default=None, pattern=UUID_RE)
     employer: str = Field(min_length=1, max_length=80)
     amount: int = Field(gt=0, le=1_000_000)
     date: str = Field(default_factory=lambda: Date.today().isoformat())

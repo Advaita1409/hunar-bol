@@ -7,6 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useI18n } from "@/lib/i18n";
 import { loadProfile, type Profile } from "@/lib/profile";
 import { byMonth, employers, loadEntries, newestFirst, summarise, type Entry } from "@/lib/store";
+import { useDataVersion } from "@/lib/useSync";
 
 export default function ReportPage() {
   const { t, money, date, month } = useI18n();
@@ -14,12 +15,13 @@ export default function ReportPage() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [ym, setYm] = useState("");
 
+  const version = useDataVersion();
   useEffect(() => {
     const all = loadEntries();
     setEntries(all);
     setProfile(loadProfile());
-    setYm(byMonth(all)[0]?.[0] ?? new Date().toISOString().slice(0, 7));
-  }, []);
+    setYm((cur) => cur || (byMonth(all)[0]?.[0] ?? new Date().toISOString().slice(0, 7)));
+  }, [version]);
 
   const months = useMemo(() => byMonth(entries).map(([k]) => k), [entries]);
   const list = newestFirst(entries.filter((e) => e.date.startsWith(ym)));

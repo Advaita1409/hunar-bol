@@ -199,5 +199,8 @@
   "quickPaidSub": "ಪಾವತಿ ದಾಖಲಿಸಿ",
   "quickReport": "ಮಾಸಿಕ ವರದಿ",
   "quickReportSub": "ಪ್ರಿಂಟ್ ಅಥವಾ ತೋರಿಸಿ",
-  "navSpeak": "ಮಾತನಾಡಿ"
+  "navSpeak": "ಮಾತನಾಡಿ",
+  "syncSynced": "ಸೇವ್ ಆಗಿದೆ",
+  "syncPending": "ಸೇವ್ ಆಗುತ್ತಿದೆ…",
+  "syncOffline": "ಆಫ್‌ಲೈನ್ · ಫೋನ್‌ನಲ್ಲಿ ಸೇವ್"
 }

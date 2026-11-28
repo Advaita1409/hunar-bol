@@ -9,15 +9,17 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Progress } from "@/components/ui/progress";
 import { useI18n } from "@/lib/i18n";
 import { employers, loadEntries, loadPayments, summarise, type Entry, type Payment } from "@/lib/store";
+import { useDataVersion } from "@/lib/useSync";
 
 export default function DuesPage() {
   const { t, money, date } = useI18n();
   const [entries, setEntries] = useState<Entry[]>([]);
   const [payments, setPayments] = useState<Payment[]>([]);
+  const version = useDataVersion();
   useEffect(() => {
     setEntries(loadEntries());
     setPayments(loadPayments());
-  }, []);
+  }, [version]);
 
   const all = summarise(entries);
   const rows = employers(entries)

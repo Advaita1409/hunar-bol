@@ -203,5 +203,8 @@
   "quickPaidSub": "भुगतान दर्ज करें",
   "quickReport": "महीने की रिपोर्ट",
   "quickReportSub": "प्रिंट करें या दिखाएँ",
-  "navSpeak": "बोलें"
+  "navSpeak": "बोलें",
+  "syncSynced": "सेव है",
+  "syncPending": "सेव हो रहा है…",
+  "syncOffline": "ऑफ़लाइन · फ़ोन में सेव"
 }

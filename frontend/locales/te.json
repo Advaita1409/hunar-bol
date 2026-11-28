@@ -199,5 +199,8 @@
   "quickPaidSub": "చెల్లింపు నమోదు",
   "quickReport": "నెలవారీ రిపోర్ట్",
   "quickReportSub": "ప్రింట్ లేదా చూపించండి",
-  "navSpeak": "మాట్లాడండి"
+  "navSpeak": "మాట్లాడండి",
+  "syncSynced": "సేవ్ అయింది",
+  "syncPending": "సేవ్ అవుతోంది…",
+  "syncOffline": "ఆఫ్‌లైన్ · ఫోన్‌లో సేవ్"
 }

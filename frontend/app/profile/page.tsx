@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { Icon } from "@/components/Icon";
 import { Badge, Button, Card, Field } from "@/components/kit";
 import { useI18n, type Key } from "@/lib/i18n";
 import { EMPTY_PROFILE, loadProfile, saveProfile, type Profile } from "@/lib/profile";
 import { loadEntries, summarise } from "@/lib/store";
+import { useDataVersion } from "@/lib/useSync";
 import { toast } from "sonner";
 
 const FIELDS: { k: keyof Profile; label: Key; hint?: Key; numeric?: boolean }[] = [
@@ -24,11 +25,14 @@ export default function ProfilePage() {
   const [p, setP] = useState<Profile>(EMPTY_PROFILE);
   const [saved, setSaved] = useState(false);
   const [days, setDays] = useState(0);
+  const dirty = useRef(false);
 
+  const version = useDataVersion();
   useEffect(() => {
-    setP(loadProfile());
+    // Do not overwrite what the worker is typing when synced data arrives.
+    if (!dirty.current) setP(loadProfile());
     setDays(summarise(loadEntries()).days);
-  }, []);
+  }, [version]);
 
   const skills = p.skills.split(",").map((s) => s.trim()).filter(Boolean);
   const initials = p.name.trim().split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
@@ -89,6 +93,7 @@ export default function ProfilePage() {
             onSubmit={(e) => {
               e.preventDefault();
               saveProfile(p);
+              dirty.current = false;
               setSaved(true);
               toast.success(t("profileSaved"));
             }}
@@ -102,6 +107,7 @@ export default function ProfilePage() {
                 value={p[f.k]}
                 onChange={(e) => {
                   setSaved(false);
+                  dirty.current = true;
                   setP({ ...p, [f.k]: f.numeric ? e.target.value.replace(/[^0-9]/g, "") : e.target.value });
                 }}
               />

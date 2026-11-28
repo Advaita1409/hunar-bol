@@ -203,5 +203,8 @@
   "quickPaidSub": "Record a payment",
   "quickReport": "Monthly report",
   "quickReportSub": "Print or show",
-  "navSpeak": "Speak"
+  "navSpeak": "Speak",
+  "syncSynced": "Saved",
+  "syncPending": "Saving…",
+  "syncOffline": "Offline · saved on phone"
 }

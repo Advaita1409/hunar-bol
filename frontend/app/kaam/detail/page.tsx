@@ -8,6 +8,7 @@ import { Icon, type IconName } from "@/components/Icon";
 import { Badge, Button, ButtonLink, Card, EmptyState, Field } from "@/components/kit";
 import { useI18n } from "@/lib/i18n";
 import { deleteEntry, loadEntries, updateEntry, type Entry } from "@/lib/store";
+import { useDataVersion } from "@/lib/useSync";
 
 function Detail() {
   const { t, money, date } = useI18n();
@@ -19,7 +20,11 @@ function Detail() {
   const [error, setError] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
 
-  useEffect(() => setEntry(loadEntries().find((e) => e.id === id) ?? null), [id]);
+  const version = useDataVersion();
+  useEffect(() => {
+    if (!editing) setEntry(loadEntries().find((e) => e.id === id) ?? null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, version]);
 
   const back = { href: "/kaam", label: t("navWork") };
   if (entry === undefined) return null;

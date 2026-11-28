@@ -1,4 +1,5 @@
-// Prototype storage: entries live in this browser's localStorage. No account yet.
+// Data lives on the phone (localStorage) first and is synced to the API by lib/sync.ts.
+import { enqueue } from "@/lib/sync";
 export type Entry = {
   id: string;
   date: string; // YYYY-MM-DD
@@ -64,30 +65,44 @@ export function loadPayments(): Payment[] {
   }
 }
 
-export function logPayment(employer: string, amount: number) {
+function logPayment(employer: string, amount: number): Payment {
   const p: Payment = { id: crypto.randomUUID(), date: new Date().toISOString().slice(0, 10), employer, amount };
   window.localStorage.setItem(PAY_KEY, JSON.stringify([p, ...loadPayments()]));
+  return p;
+}
+
+/** Saves a new workday on the phone and queues it for the API. */
+export function addEntry(entry: Entry): Entry[] {
+  const next = [entry, ...loadEntries()];
+  saveEntries(next);
+  enqueue({ kind: "addEntry", entry });
+  return next;
 }
 
 /** Applies a payment to the oldest unpaid days, saves it and records it in the log. */
 export function recordPayment(employer: string, amount: number): Entry[] {
   const next = applyPayment(loadEntries(), employer, amount);
   saveEntries(next);
-  logPayment(employer, amount);
+  enqueue({ kind: "payment", payment: logPayment(employer, amount) });
   return next;
 }
 
 export function updateEntry(entry: Entry) {
   saveEntries(loadEntries().map((e) => (e.id === entry.id ? entry : e)));
+  enqueue({ kind: "updateEntry", entry });
 }
 
 export function deleteEntry(id: string) {
   saveEntries(loadEntries().filter((e) => e.id !== id));
+  enqueue({ kind: "deleteEntry", id });
 }
 
+/** Deletes work, payments and profile on the phone and on the API. */
 export function clearAll() {
   window.localStorage.removeItem(KEY);
   window.localStorage.removeItem(PAY_KEY);
+  window.localStorage.removeItem("hunarbol.profile.v1");
+  enqueue({ kind: "clearAll" });
 }
 
 export function newestFirst(entries: Entry[]) {

@@ -110,3 +110,30 @@ def test_voice_calls_sarvam(client, monkeypatch):
     r = client.post("/api/voice/tts", json={"text": "नमस्ते", "lang": "hi-IN"})
     assert r.json() == {"audio_base64": "UklGRg==", "format": "wav"}
     assert seen == {"/speech-to-text": "test-key", "/text-to-speech": "test-key"}
+
+
+def test_client_ids_make_sync_retries_safe(client):
+    eid = "11111111-2222-3333-4444-555555555555"
+    a = add(client, id=eid)
+    b = add(client, id=eid)
+    assert a["id"] == b["id"] == eid
+    assert len(client.get("/api/entries", headers=H).json()) == 1
+    assert client.post("/api/entries", json={"id": eid, "employer": "X", "amount": 1}, headers={"X-Device-Id": "other"}).status_code == 409
+
+    pid = "aaaaaaaa-2222-3333-4444-555555555555"
+    first = client.post("/api/payments", json={"id": pid, "employer": "Sharma ji", "amount": 300}, headers=H).json()
+    again = client.post("/api/payments", json={"id": pid, "employer": "Sharma ji", "amount": 300}, headers=H).json()
+    assert first["applied"] == 300 and again["applied"] == 0
+    assert client.get("/api/entries", headers=H).json()[0]["paid"] == 300
+    assert len(client.get("/api/payments", headers=H).json()) == 1
+
+
+def test_delete_all_data(client):
+    add(client)
+    client.put("/api/profile", json={"name": "Ramesh"}, headers=H)
+    other = {"X-Device-Id": "phone-2"}
+    client.post("/api/entries", json={"employer": "A", "amount": 1}, headers=other)
+    assert client.delete("/api/data", headers=H).status_code == 204
+    assert client.get("/api/entries", headers=H).json() == []
+    assert client.get("/api/profile", headers=H).json()["name"] == ""
+    assert len(client.get("/api/entries", headers=other).json()) == 1

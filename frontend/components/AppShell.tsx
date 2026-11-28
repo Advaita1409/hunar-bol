@@ -5,6 +5,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { useI18n, type Key } from "@/lib/i18n";
 import { loadProfile } from "@/lib/profile";
+import { migrateLocalData, sync } from "@/lib/sync";
+import { useDataVersion, useSyncStatus } from "@/lib/useSync";
 import { cn } from "@/lib/utils";
 import { LanguagePicker } from "@/components/LanguagePicker";
 import { Icon, type IconName } from "@/components/Icon";
@@ -96,6 +98,19 @@ function RailLink({ item, active }: { item: NavItem; active: boolean }) {
   );
 }
 
+function SyncPill({ state }: { state: string }) {
+  const { t } = useI18n();
+  const label = state === "offline" ? t("syncOffline") : state === "synced" ? t("syncSynced") : t("syncPending");
+  const dot = state === "offline" ? "bg-amber-500" : state === "synced" ? "bg-leaf" : "bg-sky-500 animate-pulse";
+  return (
+    <span role="status" title={label} className="flex items-center gap-1.5 rounded-full bg-card px-2.5 py-1 text-xs font-medium text-muted-foreground ring-1 ring-border">
+      <span className={cn("size-2 rounded-full", dot)} aria-hidden />
+      <span className="hidden lg:inline">{label}</span>
+      <span className="sr-only lg:hidden">{label}</span>
+    </span>
+  );
+}
+
 function TabLink({ item, active }: { item: NavItem; active: boolean }) {
   const { t } = useI18n();
   return (
@@ -137,11 +152,28 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [name, setName] = useState("");
 
+  const { state: syncState } = useSyncStatus();
+  const version = useDataVersion();
+
+  // Send anything saved offline and fetch the API's copy: on start, when back online, and on return to the app.
+  useEffect(() => {
+    migrateLocalData();
+    void sync();
+    const again = () => void sync();
+    const onVisible = () => document.visibilityState === "visible" && again();
+    window.addEventListener("online", again);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.removeEventListener("online", again);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, []);
+
   // Close the phone menu after navigating, and refresh the greeting (the profile may have changed).
   useEffect(() => {
     setMenuOpen(false);
     setName(loadProfile().name.trim());
-  }, [pathname]);
+  }, [pathname, version]);
 
   const first = name.split(/\s+/)[0] ?? "";
   const initials = name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
@@ -204,6 +236,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 {first ? t("helloName", { name: first }) : t("helloGuest")}
               </p>
               <div className="flex shrink-0 items-center gap-2">
+                <SyncPill state={syncState} />
                 <LanguagePicker className="hidden sm:flex" />
                 <Button asChild className="hidden h-10 rounded-full px-4 md:inline-flex">
                   <Link href="/">
