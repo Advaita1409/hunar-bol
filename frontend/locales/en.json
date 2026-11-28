@@ -206,5 +206,11 @@
   "navSpeak": "Speak",
   "syncSynced": "Saved",
   "syncPending": "Saving…",
-  "syncOffline": "Offline · saved on phone"
+  "syncOffline": "Offline · saved on phone",
+  "transcribing": "Understanding what you said…",
+  "micBlocked": "The microphone is blocked. Allow it in the browser, or type below.",
+  "voiceNetError": "Could not reach the voice service. Check the internet, or type below.",
+  "voiceEngine": "Voice engine",
+  "voiceEngineSarvam": "Sarvam AI: understands Indian languages, works in any browser",
+  "voiceEngineBrowser": "Browser voice (works best in Chrome). Sarvam key not set."
 }

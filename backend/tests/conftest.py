@@ -1,3 +1,7 @@
+import os
+
+os.environ["HUNARBOL_NO_DOTENV"] = "1"  # tests must not pick up a real key from .env
+
 import pytest
 from fastapi.testclient import TestClient
 

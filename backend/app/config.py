@@ -1,6 +1,27 @@
 """Settings read from the environment. Every value has a safe default, so the API starts with no .env file."""
 import os
 from dataclasses import dataclass
+from pathlib import Path
+
+
+def _load_dotenv() -> None:
+    """Reads KEY=value lines from the project's .env (if any) without overriding real env vars.
+    Lets a local run pick up SARVAM_API_KEY the same way docker compose does."""
+    if os.getenv("HUNARBOL_NO_DOTENV"):
+        return
+    root = Path(__file__).resolve().parents[2]
+    for f in (root / ".env", root / "backend" / ".env"):
+        if not f.is_file():
+            continue
+        for line in f.read_text().splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+
+
+_load_dotenv()
 
 
 @dataclass(frozen=True)

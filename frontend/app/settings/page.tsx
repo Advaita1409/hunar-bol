@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { voiceStatus } from "@/lib/speech";
 import { PageHeader } from "@/components/PageHeader";
 import { ConfirmDialog } from "@/components/Overlay";
 import { Button, Card, ChoiceGrid, Toggle } from "@/components/kit";
@@ -16,6 +17,10 @@ export default function SettingsPage() {
   const { prefs, setPref } = usePrefs();
   const [confirmClear, setConfirmClear] = useState(false);
   const [notice, setNotice] = useState("");
+  const [sarvam, setSarvam] = useState<boolean | null>(null);
+  useEffect(() => {
+    void voiceStatus().then((s) => setSarvam(s.sarvam_configured));
+  }, []);
 
   function exportData() {
     const data = { exportedAt: new Date().toISOString(), profile: loadProfile(), entries: loadEntries(), payments: loadPayments() };
@@ -38,6 +43,14 @@ export default function SettingsPage() {
             <ChoiceGrid options={LANGS.map((l) => ({ value: l.code, label: l.label, sub: l.english }))} value={lang} onChange={setLang} />
           </div>
           <p className="mt-3 text-sm text-muted-foreground">{t("moreLangsSoon")}</p>
+        </Card>
+
+        <Card>
+          <h2 className="text-sm font-semibold text-foreground/80">{t("voiceEngine")}</h2>
+          <p className="mt-2 flex items-center gap-2 text-sm">
+            <span className={`size-2.5 rounded-full ${sarvam ? "bg-leaf" : "bg-amber-500"}`} aria-hidden />
+            {sarvam === null ? "…" : sarvam ? t("voiceEngineSarvam") : t("voiceEngineBrowser")}
+          </p>
         </Card>
 
         <Card>

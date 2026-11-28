@@ -7,6 +7,7 @@ from app.services import sarvam
 router = APIRouter(prefix="/api/voice", tags=["voice"])
 
 KEY_NOT_SET = "Sarvam API key not set. The app uses the browser's speech engine instead."
+MODES = {"transcribe", "translit", "codemix", "verbatim", "translate"}
 LANGS = {"hi-IN", "en-IN", "bn-IN", "mr-IN", "te-IN", "ta-IN", "gu-IN", "kn-IN", "ml-IN", "od-IN", "pa-IN"}
 
 
@@ -34,8 +35,12 @@ def _err(e: Exception):
 async def speech_to_text(
     audio: UploadFile = File(...),
     lang: str | None = Form(default=None),
+    mode: str = Form(default="transcribe"),
     s: Settings = Depends(get_settings),
 ):
+    # translit returns Hindi in Latin letters (Hinglish), which the app's parser reads best.
+    if mode not in MODES:
+        raise HTTPException(status_code=400, detail="unsupported mode")
     if lang and lang not in LANGS:
         raise HTTPException(status_code=400, detail="unsupported language")
     data = await audio.read()
@@ -44,7 +49,7 @@ async def speech_to_text(
     if len(data) > s.max_audio_bytes:
         raise HTTPException(status_code=413, detail="audio too large")
     try:
-        return await sarvam.transcribe(s, data, audio.filename or "audio.webm", audio.content_type or "audio/webm", lang)
+        return await sarvam.transcribe(s, data, audio.filename or "audio.webm", audio.content_type or "audio/webm", lang, mode)
     except Exception as e:  # noqa: BLE001 - mapped to HTTP errors
         _err(e)
 

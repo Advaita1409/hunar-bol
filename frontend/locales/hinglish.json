@@ -206,5 +206,11 @@
   "navSpeak": "Bolein",
   "syncSynced": "Save hai",
   "syncPending": "Save ho raha hai…",
-  "syncOffline": "Offline · phone mein save"
+  "syncOffline": "Offline · phone mein save",
+  "transcribing": "Aapki baat samajh raha hoon…",
+  "micBlocked": "Mic band hai. Browser mein permission dein, ya neeche likhein.",
+  "voiceNetError": "Awaaz service se jud nahi paaye. Internet check karein, ya neeche likhein.",
+  "voiceEngine": "Awaaz engine",
+  "voiceEngineSarvam": "Sarvam AI: Bharatiya bhashayein samajhta hai, har browser mein chalta hai",
+  "voiceEngineBrowser": "Browser ki awaaz (Chrome mein sabse achhi). Sarvam key set nahi hai."
 }

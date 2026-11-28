@@ -12,7 +12,7 @@ const securityHeaders = [
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "Permissions-Policy", value: "microphone=(self), camera=(), geolocation=()" },
-  { key: "Content-Security-Policy", value: `default-src 'self'; ${scriptSrc}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; ${connectSrc}; frame-ancestors 'none'; base-uri 'self'; form-action 'self'` },
+  { key: "Content-Security-Policy", value: `default-src 'self'; ${scriptSrc}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; ${connectSrc}; frame-ancestors 'none'; base-uri 'self'; form-action 'self'` },
 ];
 
 const config: NextConfig = {

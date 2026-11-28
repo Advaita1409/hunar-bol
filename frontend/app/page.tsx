@@ -5,7 +5,7 @@ import { MicButton } from "@/components/MicButton";
 import { Waveform } from "@/components/Waveform";
 import { ConfirmCard, draftToFields, type Fields } from "@/components/ConfirmCard";
 import { EntryList } from "@/components/EntryList";
-import { createRecognizer, speak, type Recognizer } from "@/lib/speech";
+import { createBestRecognizer, speak, type Recognizer } from "@/lib/speech";
 import { parse, readAmount } from "@/lib/parse";
 import { useI18n, type Key } from "@/lib/i18n";
 import { addEntry, loadEntries, owedByEmployer, recordPayment, summarise, type Entry } from "@/lib/store";
@@ -43,6 +43,8 @@ export default function Home() {
   const [supported, setSupported] = useState(true);
   const recRef = useRef<Recognizer | null>(null);
   const transcriptRef = useRef("");
+  const errorRef = useRef<Key | null>(null);
+  const [busy, setBusy] = useState(false);
 
   // Handlers created once (speech callbacks) read the latest translator and language through this ref.
   const tRef = useRef(t);
@@ -65,24 +67,40 @@ export default function Home() {
 
   useEffect(() => {
     setEntries(loadEntries());
-    // Recognition stays hi-IN because the parser expects Hinglish speech, whatever the screen language is.
-    const rec = createRecognizer("hi-IN");
-    if (!rec) {
-      setSupported(false);
-      return;
-    }
-    rec.onresult = (text) => {
-      transcriptRef.current = text;
-      setTranscript(text);
+    let cancelled = false;
+    // Recognition stays Hindi because the parser reads Hinglish. With Sarvam, "translit" mode
+    // returns Hindi in Latin letters, which is the form the parser expects.
+    void createBestRecognizer("hi-IN", "translit").then((rec) => {
+      if (cancelled) return;
+      if (!rec) {
+        setSupported(false);
+        return;
+      }
+      rec.onresult = (text) => {
+        transcriptRef.current = text;
+        setTranscript(text);
+      };
+      rec.onbusy = (b) => {
+        setBusy(b);
+        if (b) setMsg({ key: "transcribing" });
+      };
+      rec.onerror = (reason) => {
+        errorRef.current = reason === "not-allowed" || reason === "service-not-allowed" ? "micBlocked" : "voiceNetError";
+      };
+      rec.onend = () => {
+        setMode("idle");
+        const said = transcriptRef.current.trim();
+        transcriptRef.current = "";
+        const err = errorRef.current;
+        errorRef.current = null;
+        if (said) handleText(said);
+        else setMsg({ key: err ?? "heardNoSpeech" });
+      };
+      recRef.current = rec;
+    });
+    return () => {
+      cancelled = true;
     };
-    rec.onend = () => {
-      setMode("idle");
-      const said = transcriptRef.current.trim();
-      transcriptRef.current = "";
-      if (said) handleText(said);
-      else setMsg({ key: "heardNoSpeech" });
-    };
-    recRef.current = rec;
     // handleText is stable enough for this prototype; it reads state through setters only.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -203,7 +221,7 @@ export default function Home() {
           <div className="mt-6 flex flex-col items-center gap-4">
             {supported ? (
               <>
-                <MicButton listening={mode === "listening"} onPress={toggleMic} startLabel={t("micStartAria")} stopLabel={t("micStopAria")} />
+                <MicButton listening={mode === "listening"} disabled={busy} onPress={toggleMic} startLabel={t("micStartAria")} stopLabel={t("micStopAria")} />
                 <Waveform active={mode === "listening"} />
               </>
             ) : (

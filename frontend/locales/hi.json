@@ -206,5 +206,11 @@
   "navSpeak": "बोलें",
   "syncSynced": "सेव है",
   "syncPending": "सेव हो रहा है…",
-  "syncOffline": "ऑफ़लाइन · फ़ोन में सेव"
+  "syncOffline": "ऑफ़लाइन · फ़ोन में सेव",
+  "transcribing": "आपकी बात समझ रहा हूँ…",
+  "micBlocked": "माइक बंद है। ब्राउज़र में अनुमति दें, या नीचे लिखें।",
+  "voiceNetError": "आवाज़ सेवा से जुड़ नहीं पाए। इंटरनेट जाँचें, या नीचे लिखें।",
+  "voiceEngine": "आवाज़ इंजन",
+  "voiceEngineSarvam": "Sarvam AI: भारतीय भाषाएँ समझता है, हर ब्राउज़र में चलता है",
+  "voiceEngineBrowser": "ब्राउज़र की आवाज़ (Chrome में सबसे अच्छी)। Sarvam key सेट नहीं है।"
 }

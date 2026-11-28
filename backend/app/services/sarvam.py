@@ -26,8 +26,8 @@ def _headers(s: Settings) -> dict[str, str]:
     return {"api-subscription-key": s.sarvam_api_key}
 
 
-async def transcribe(s: Settings, audio: bytes, filename: str, content_type: str, lang: str | None) -> dict:
-    data = {"model": s.sarvam_stt_model, "mode": "transcribe"}
+async def transcribe(s: Settings, audio: bytes, filename: str, content_type: str, lang: str | None, mode: str = "transcribe") -> dict:
+    data = {"model": s.sarvam_stt_model, "mode": mode}
     if lang:
         data["language_code"] = lang
     async with httpx.AsyncClient(base_url=s.sarvam_base_url, timeout=30) as client:

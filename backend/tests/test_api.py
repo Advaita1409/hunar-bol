@@ -95,6 +95,7 @@ def test_voice_calls_sarvam(client, monkeypatch):
     def handler(req: httpx.Request):
         seen[req.url.path] = req.headers.get("api-subscription-key")
         if req.url.path == "/speech-to-text":
+            seen["mode"] = b'name="mode"\r\n\r\ntranslit' in req.content
             return httpx.Response(200, json={"transcript": "aaj aath ghante kaam kiya", "language_code": "hi-IN"})
         return httpx.Response(200, json={"audios": ["UklGRg=="]})
 
@@ -105,11 +106,12 @@ def test_voice_calls_sarvam(client, monkeypatch):
         return real(*a, **kw)
 
     monkeypatch.setattr(httpx, "AsyncClient", fake)
-    r = client.post("/api/voice/stt", files={"audio": ("a.webm", b"xx", "audio/webm")}, data={"lang": "hi-IN"})
+    r = client.post("/api/voice/stt", files={"audio": ("a.webm", b"xx", "audio/webm")}, data={"lang": "hi-IN", "mode": "translit"})
     assert r.status_code == 200 and r.json()["transcript"] == "aaj aath ghante kaam kiya"
     r = client.post("/api/voice/tts", json={"text": "नमस्ते", "lang": "hi-IN"})
     assert r.json() == {"audio_base64": "UklGRg==", "format": "wav"}
-    assert seen == {"/speech-to-text": "test-key", "/text-to-speech": "test-key"}
+    assert seen == {"/speech-to-text": "test-key", "/text-to-speech": "test-key", "mode": True}
+    assert client.post("/api/voice/stt", files={"audio": ("a.webm", b"xx", "audio/webm")}, data={"mode": "shout"}).status_code == 400
 
 
 def test_client_ids_make_sync_retries_safe(client):
