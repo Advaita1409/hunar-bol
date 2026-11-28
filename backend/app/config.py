@@ -1,0 +1,47 @@
+"""Settings read from the environment. Every value has a safe default, so the API starts with no .env file."""
+import os
+from dataclasses import dataclass
+from pathlib import Path
+
+
+def _load_dotenv() -> None:
+    """Reads KEY=value lines from the project's .env (if any) without overriding real env vars.
+    Lets a local run pick up SARVAM_API_KEY the same way docker compose does."""
+    if os.getenv("HUNARBOL_NO_DOTENV"):
+        return
+    root = Path(__file__).resolve().parents[2]
+    for f in (root / ".env", root / "backend" / ".env"):
+        if not f.is_file():
+            continue
+        for line in f.read_text().splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+
+
+_load_dotenv()
+
+
+@dataclass(frozen=True)
+class Settings:
+    db_path: str
+    # Sarvam AI powers speech-to-text and text-to-speech. Without a key the voice endpoints
+    # answer 503 "key not set" and the app keeps using the browser's own speech engine.
+    sarvam_api_key: str
+    sarvam_base_url: str
+    sarvam_stt_model: str
+    sarvam_tts_model: str
+    max_audio_bytes: int
+
+
+def get_settings() -> Settings:
+    return Settings(
+        db_path=os.getenv("DB_PATH", "data/hunarbol.db"),
+        sarvam_api_key=os.getenv("SARVAM_API_KEY", "").strip(),
+        sarvam_base_url=os.getenv("SARVAM_BASE_URL", "https://api.sarvam.ai"),
+        sarvam_stt_model=os.getenv("SARVAM_STT_MODEL", "saaras:v3"),
+        sarvam_tts_model=os.getenv("SARVAM_TTS_MODEL", "bulbul:v3"),
+        max_audio_bytes=int(os.getenv("MAX_AUDIO_BYTES", str(10 * 1024 * 1024))),
+    )

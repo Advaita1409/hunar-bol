@@ -20,7 +20,9 @@ const DEVANAGARI: Record<string, string> = {
   "घंटे": "ghante", "घंटा": "ghanta", "रुपये": "rupaye", "रुपए": "rupaye",
   "जी": "ji", "साइट": "site", "पे": "pe", "में": "mein", "ठेकेदार": "thekedaar",
   "कितना": "kitna", "बाकी": "baaki", "बाकी ": "baaki", "आज": "aaj", "कल": "kal",
-  "दिए": "diye", "दिये": "diye", "काम": "kaam",
+  "कमाया": "kamaya", "कमाई": "kamai", "हिसाब": "hisaab", "दिखाओ": "dikhao", "खोलो": "kholo", "नमस्ते": "namaste",
+  "धन्यवाद": "dhanyavad", "शुक्रिया": "shukriya", "महीने": "mahine", "इस": "is", "बंद": "band", "रिपोर्ट": "report", "अवतार": "avatar",
+  "दिए": "diye", "दिये": "diye", "काम": "kaam", "मिले": "mile", "मिला": "mila", "ने": "ne", "से": "se",
 };
 
 const NUMBERS: Record<string, number> = {
@@ -30,13 +32,22 @@ const NUMBERS: Record<string, number> = {
   sattar: 70, assi: 80, nabbe: 90,
 };
 
+/** Swaps whole Devanagari words only, so "का" is not replaced inside "द्वारका". */
+export function replaceWords(input: string, map: Record<string, string>): string {
+  let out = input;
+  for (const [dev, lat] of Object.entries(map)) {
+    out = out.replace(new RegExp(`(?<![\\p{L}\\p{M}])${dev}(?![\\p{L}\\p{M}])`, "gu"), ` ${lat} `);
+  }
+  return out;
+}
+
 export function normalise(input: string): string {
   let out = input.trim();
-  for (const [dev, lat] of Object.entries(DEVANAGARI)) out = out.split(dev).join(` ${lat} `);
+  out = replaceWords(out, DEVANAGARI);
   return out
     .toLowerCase()
     .replace(/[?!.,।]/g, " ")
-    .replace(/₹|rs\.?/g, " rupaye ")
+    .replace(/₹|\brs\b\.?/g, " rupaye ")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -83,10 +94,10 @@ export function parse(raw: string): Draft {
   }
 
   // Payment: "Sharma ji ne paanch sau diye" -> amount is the number run before "diye".
-  const dIdx = tokens.findIndex((t) => t === "diye" || t === "diya");
+  const dIdx = tokens.findIndex((t) => ["diye", "diya", "mile", "mila", "milay"].includes(t));
   if (dIdx > 0) {
     let start = dIdx;
-    while (start > 0 && isNumberToken(tokens[start - 1])) start--;
+    while (start > 0 && (isNumberToken(tokens[start - 1]) || tokens[start - 1] === "rupaye")) start--;
     const paid = readAmount(tokens.slice(start, dIdx));
     if (paid !== null) {
       draft.intent = "payment";
