@@ -3,7 +3,7 @@
 
 export type ProfessionId = "plumber" | "electrician" | "carpenter" | "mechanic" | "painter" | "technician" | "construction" | (string & {});
 
-export type HairStyle = "crop" | "sidepart" | "curly" | "bun" | "ponytail" | "braid" | "buzz" | "bald";
+export type HairStyle = "crop" | "sidepart" | "curly" | "long" | "bun" | "ponytail" | "braid" | "buzz" | "bald";
 export type FacialHair = "none" | "stubble" | "mustache" | "beard";
 export type EyeShape = "round" | "almond" | "sleepy";
 export type BrowShape = "straight" | "arched" | "thick";

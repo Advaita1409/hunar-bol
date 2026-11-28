@@ -108,7 +108,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   useEffect(() => setMenuOpen(false), [pathname]);
 
   const me = avatar ? (
-    <span className="blueprint grid size-9 shrink-0 place-items-center overflow-hidden rounded-md">
+    <span className="studio grid size-9 shrink-0 place-items-center overflow-hidden rounded-md">
       {avatar.thumbnail ? <img src={avatar.thumbnail} alt="" className="size-full object-cover" /> : <AvatarSilhouette a={avatar} className="h-8" />}
     </span>
   ) : (

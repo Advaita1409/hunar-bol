@@ -57,7 +57,8 @@ export default function AvatarStudio() {
   const [draft, setDraft] = useState<AvatarConfig | null>(null);
   const [savedJson, setSavedJson] = useState("");
   const [tab, setTab] = useState<Tab>("profession");
-  const [angle, setAngle] = useState<Angle>("three");
+  const [angle, setAngle] = useState<Angle>("front");
+  const [framing, setFraming] = useState<"portrait" | "full">("portrait");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const capture = useRef<(() => string | null) | null>(null);
 
@@ -149,7 +150,7 @@ export default function AvatarStudio() {
                     isOpen ? "border-foreground bg-background" : "border-transparent hover:bg-background",
                   )}
                 >
-                  <span className="blueprint grid size-12 shrink-0 place-items-center overflow-hidden rounded">
+                  <span className="studio grid size-12 shrink-0 place-items-center overflow-hidden rounded border border-border">
                     {x.thumbnail ? <img src={x.thumbnail} alt="" className="size-full object-cover" /> : <AvatarSilhouette a={x} className="h-10" />}
                   </span>
                   <span className="min-w-0">
@@ -165,10 +166,10 @@ export default function AvatarStudio() {
       </aside>
 
       {/* ── Stage ── */}
-      <section className="blueprint relative order-1 flex min-h-[56vh] flex-col text-background lg:order-2 lg:min-h-0">
+      <section className="studio relative order-1 flex min-h-[56vh] flex-col lg:order-2 lg:min-h-0">
         <div className="flex items-start justify-between gap-3 p-4 md:p-6">
           <div className="min-w-0 flex-1">
-            <label htmlFor="av-name" className="label-mono text-background/50">
+            <label htmlFor="av-name" className="label-mono text-muted-foreground">
               {t("avName")}
             </label>
             <input
@@ -176,22 +177,22 @@ export default function AvatarStudio() {
               value={a.name}
               onChange={(e) => set({ name: e.target.value.slice(0, 40) })}
               placeholder={t("avNamePh")}
-              className="font-display mt-1 w-full bg-transparent text-3xl font-extrabold tracking-tight text-background outline-none placeholder:text-background/30 focus-visible:underline md:text-4xl"
+              className="font-display mt-1 w-full bg-transparent text-3xl font-extrabold tracking-tight text-foreground outline-none placeholder:text-foreground/25 focus-visible:underline md:text-4xl"
             />
-            <p className="label-mono mt-1 text-saffron">
+            <p className="label-mono mt-1 text-leaf">
               {tk(prof.label)} · {a.traits.map((x) => tk(`trait_${x}`)).join(" · ") || tk(`expr_${a.expression}`)}
             </p>
           </div>
-          {dirty && <span className="label-mono shrink-0 rounded-sm border border-saffron/60 px-2 py-1 text-saffron">{t("avUnsaved")}</span>}
+          {dirty && <span className="label-mono shrink-0 rounded-sm bg-signal px-2 py-1 text-foreground">{t("avUnsaved")}</span>}
         </div>
 
         <div className="relative min-h-[300px] flex-1">
-          <AvatarStage avatar={a} angle={angle} interactive capture={capture} label={describe} className="absolute inset-0" />
-          <span className="label-mono pointer-events-none absolute bottom-2 left-4 text-background/40">{t("avDrag")}</span>
+          <AvatarStage avatar={a} angle={angle} framing={framing} interactive capture={capture} label={describe} className="absolute inset-0" />
+          <span className="label-mono pointer-events-none absolute bottom-2 left-4 text-muted-foreground">{t("avDrag")}</span>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 p-3 md:p-4">
-          <div className="flex rounded-md border border-white/15 p-0.5" role="radiogroup" aria-label={t("avView")}>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-background/70 p-3 md:p-4">
+          <div className="flex flex-wrap gap-2"><div className="flex rounded-md border border-border bg-card p-0.5" role="radiogroup" aria-label={t("avView")}>
             {ANGLES.map((x) => (
               <button
                 key={x}
@@ -199,17 +200,32 @@ export default function AvatarStudio() {
                 role="radio"
                 aria-checked={angle === x}
                 onClick={() => setAngle(x)}
-                className={cn("label-mono h-9 min-w-12 rounded px-3 transition-colors", angle === x ? "bg-saffron text-foreground" : "text-background/70 hover:text-background")}
+                className={cn("label-mono h-9 min-w-12 rounded px-3 transition-colors", angle === x ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground")}
               >
                 {tk(`angle_${x}`)}
               </button>
             ))}
           </div>
+          <div className="flex rounded-md border border-border bg-card p-0.5" role="radiogroup" aria-label={t("avFraming")}>
+            {(["portrait", "full"] as const).map((f) => (
+              <button
+                key={f}
+                type="button"
+                role="radio"
+                aria-checked={framing === f}
+                onClick={() => setFraming(f)}
+                className={cn("label-mono h-9 rounded px-3 transition-colors", framing === f ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground")}
+              >
+                {t(f === "portrait" ? "framePortrait" : "frameFull")}
+              </button>
+            ))}
+          </div>
+          </div>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => setDraft(resetAvatar(a))}
-              className="flex h-10 items-center gap-1.5 rounded-md border border-white/20 px-3 text-sm font-medium text-background hover:bg-white/10"
+              className="flex h-10 items-center gap-1.5 rounded-md border border-border bg-card px-3 text-sm font-medium hover:border-foreground/40"
             >
               <RotateCcw className="size-4" aria-hidden />
               <span className="sr-only sm:not-sr-only">{t("avReset")}</span>
@@ -218,7 +234,7 @@ export default function AvatarStudio() {
               <button
                 type="button"
                 onClick={() => open(duplicateAvatar(a, t("avCopy")))}
-                className="flex h-10 items-center gap-1.5 rounded-md border border-white/20 px-3 text-sm font-medium text-background hover:bg-white/10"
+                className="flex h-10 items-center gap-1.5 rounded-md border border-border bg-card px-3 text-sm font-medium hover:border-foreground/40"
               >
                 <Copy className="size-4" aria-hidden />
                 <span className="sr-only sm:not-sr-only">{t("avDuplicate")}</span>

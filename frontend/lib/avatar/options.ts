@@ -7,7 +7,7 @@ export const HAIR_COLORS = ["#16120F", "#2E2016", "#4A2E1C", "#7A4B2A", "#8E3B1E
 
 export const CLOTH_COLORS = ["#1F4E8C", "#2E6B4F", "#C2471F", "#E0A11B", "#3A3D44", "#F1EEE4", "#7A2E3B", "#5A6E2B", "#2B7A8C", "#D9F84A"];
 
-export const HAIR_STYLES: HairStyle[] = ["crop", "sidepart", "curly", "buzz", "bun", "ponytail", "braid", "bald"];
+export const HAIR_STYLES: HairStyle[] = ["crop", "sidepart", "curly", "long", "buzz", "bun", "ponytail", "braid", "bald"];
 export const EYES: EyeShape[] = ["round", "almond", "sleepy"];
 export const BROWS: BrowShape[] = ["straight", "arched", "thick"];
 export const FACIAL_HAIR: FacialHair[] = ["none", "stubble", "mustache", "beard"];

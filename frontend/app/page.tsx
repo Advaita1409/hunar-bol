@@ -293,27 +293,27 @@ export default function Home() {
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-10">
       {/* ── Identity: the worker's avatar is the heart of Home ── */}
-      <section className="blueprint relative overflow-hidden rounded-xl text-background lg:sticky lg:top-24" aria-label={t("navAvatar")}>
+      <section className="studio relative overflow-hidden rounded-xl border border-border lg:sticky lg:top-24" aria-label={t("navAvatar")}>
         {avatar ? (
           <>
             <div className="flex items-start justify-between p-4 pb-0 md:p-5 md:pb-0">
               <div className="min-w-0">
-                <p className="label-mono text-background/50">{t(prof!.label as Key)}</p>
+                <p className="label-mono text-muted-foreground">{t(prof!.label as Key)}</p>
                 <h1 className="font-display mt-0.5 truncate text-3xl font-extrabold md:text-4xl">{avatar.name || t("helloGuest")}</h1>
                 {avatar.traits.length > 0 && (
-                  <p className="label-mono mt-1 text-saffron">{avatar.traits.map((x) => t(`trait_${x}` as Key)).join(" · ")}</p>
+                  <p className="label-mono mt-1 text-leaf">{avatar.traits.map((x) => t(`trait_${x}` as Key)).join(" · ")}</p>
                 )}
               </div>
             </div>
             <div className="h-[36vh] min-h-[260px] lg:h-[52vh]">
-              <AvatarStage avatar={avatar} angle="three" label={`${avatar.name}, ${t(prof!.label as Key)}`} />
+              <AvatarStage avatar={avatar} angle="front" framing="portrait" label={`${avatar.name}, ${t(prof!.label as Key)}`} />
             </div>
-            <div className="grid grid-cols-2 border-t border-white/10">
-              <Link href="/avatar" className="flex h-12 items-center justify-center gap-2 text-sm font-semibold hover:bg-white/5">
+            <div className="grid grid-cols-2 border-t border-border bg-background/70">
+              <Link href="/avatar" className="flex h-12 items-center justify-center gap-2 text-sm font-semibold hover:bg-muted">
                 <Icon name="edit" className="size-4" />
                 {t("avEdit")}
               </Link>
-              <Link href="/profile" className="flex h-12 items-center justify-center gap-2 border-l border-white/10 text-sm font-semibold hover:bg-white/5">
+              <Link href="/profile" className="flex h-12 items-center justify-center gap-2 border-l border-border text-sm font-semibold hover:bg-muted">
                 <Icon name="profile" className="size-4" />
                 {t("navProfile")}
               </Link>
@@ -321,9 +321,9 @@ export default function Home() {
           </>
         ) : (
           <div className="flex flex-col items-start gap-4 p-6 md:p-8">
-            <p className="label-mono text-saffron">{t("navAvatar")}</p>
+            <p className="label-mono text-leaf">{t("navAvatar")}</p>
             <h1 className="font-display text-3xl font-extrabold md:text-4xl">{t("avNoneYet")}</h1>
-            <p className="max-w-sm text-background/70">{t("avNoneYetSub")}</p>
+            <p className="max-w-sm text-muted-foreground">{t("avNoneYetSub")}</p>
             <Link href={ready && !prefs.onboarded ? "/welcome" : "/avatar"} className="key-3d mt-2 inline-flex h-12 items-center gap-2 rounded-md bg-saffron px-5 font-bold text-foreground [--key-edge:oklch(0.55_0.12_122)]">
               <Icon name="spark" className="size-4" />
               {t("avNoneYet")}

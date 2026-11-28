@@ -46,7 +46,9 @@ export function AvatarStage({
   className,
   capture,
   label,
+  framing = "portrait",
 }: {
+  framing?: "portrait" | "full";
   avatar: AvatarConfig;
   angle?: Angle;
   interactive?: boolean;
@@ -77,7 +79,7 @@ export function AvatarStage({
       )}
       {gl && (
         <div className={cn("absolute inset-0 transition-opacity duration-300", ready ? "opacity-100" : "opacity-0")}>
-          <AvatarScene avatar={avatar} angle={angle} interactive={interactive} motion={motion} onReady={() => setReady(true)} capture={capture} />
+          <AvatarScene avatar={avatar} angle={angle} framing={framing} interactive={interactive} motion={motion} onReady={() => setReady(true)} capture={capture} />
         </div>
       )}
     </div>

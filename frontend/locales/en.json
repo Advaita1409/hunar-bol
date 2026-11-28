@@ -419,5 +419,9 @@
   "engineBrowser": "Phone's own voice",
   "engineBrowserSub": "No key, works offline in Chrome",
   "engineSarvamReady": "Indian languages, needs internet",
-  "engineSarvamNoKey": "Key not set on the server"
+  "engineSarvamNoKey": "Key not set on the server",
+  "hair_long": "Long",
+  "avFraming": "Framing",
+  "framePortrait": "Portrait",
+  "frameFull": "Full body"
 }

@@ -11,24 +11,31 @@ import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { AvatarModel } from "@/components/avatar/AvatarModel";
 import type { Angle, AvatarConfig } from "@/lib/avatar/types";
 
-const TARGET = new THREE.Vector3(0, 1.08, 0);
-const DIST = 6.4;
+// Two framings: a head-and-shoulders portrait (the character's "photo") and the full figure.
+export type Framing = "portrait" | "full";
+const FRAMES: Record<Framing, { target: THREE.Vector3; dist: number; height: number }> = {
+  portrait: { target: new THREE.Vector3(0, 1.58, 0), dist: 3.7, height: 1.66 },
+  full: { target: new THREE.Vector3(0, 1.08, 0), dist: 6.4, height: 1.55 },
+};
 const ANGLES: Record<Angle, number> = { front: 0, three: Math.PI / 4.2, side: Math.PI / 2, back: Math.PI };
 
-function CameraRig({ angle, controls }: { angle: Angle; controls: MutableRefObject<OrbitControlsImpl | null> }) {
+function CameraRig({ angle, framing, controls }: { angle: Angle; framing: Framing; controls: MutableRefObject<OrbitControlsImpl | null> }) {
   const { camera } = useThree();
   const goal = useRef(new THREE.Vector3());
+  const look = useRef(FRAMES[framing].target.clone());
   const moving = useRef(true);
   useEffect(() => {
     const a = ANGLES[angle];
-    goal.current.set(Math.sin(a) * DIST, 1.55, Math.cos(a) * DIST);
+    const f = FRAMES[framing];
+    goal.current.set(Math.sin(a) * f.dist, f.height, Math.cos(a) * f.dist);
     moving.current = true;
-  }, [angle]);
+  }, [angle, framing]);
   useFrame(() => {
     if (!moving.current) return;
     camera.position.lerp(goal.current, 0.14);
-    camera.lookAt(TARGET);
-    controls.current?.target.copy(TARGET);
+    look.current.lerp(FRAMES[framing].target, 0.14);
+    camera.lookAt(look.current);
+    controls.current?.target.copy(look.current);
     if (camera.position.distanceTo(goal.current) < 0.01) moving.current = false;
   });
   return null;
@@ -41,7 +48,9 @@ export default function AvatarScene({
   motion = true,
   onReady,
   capture,
+  framing = "portrait",
 }: {
+  framing?: Framing;
   avatar: AvatarConfig;
   angle?: Angle;
   interactive?: boolean;
@@ -55,13 +64,13 @@ export default function AvatarScene({
     <Canvas
       shadows
       dpr={[1, 2]}
-      camera={{ fov: 26, position: [0, 1.55, DIST], near: 0.1, far: 50 }}
+      camera={{ fov: 26, position: [0, FRAMES[framing].height, FRAMES[framing].dist], near: 0.1, far: 50 }}
       gl={{ antialias: true, alpha: true, preserveDrawingBuffer: Boolean(capture) }}
       frameloop={motion ? "always" : "demand"}
       onCreated={({ gl, scene, camera }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping;
-        gl.toneMappingExposure = 1.05;
-        camera.lookAt(TARGET);
+        gl.toneMappingExposure = 1.12;
+        camera.lookAt(FRAMES[framing].target);
         if (capture)
           capture.current = () => {
             gl.render(scene, camera);
@@ -80,10 +89,12 @@ export default function AvatarScene({
         onReady?.();
       }}
     >
-      <hemisphereLight args={["#FFF6E5", "#2B2E24", 0.75]} />
+      {/* Soft photo-studio light for a matte clay look: big warm key, cool fill, gentle rim */}
+      <hemisphereLight args={["#FFF8EE", "#B9AFA4", 1.05]} />
       <directionalLight
-        position={[3.5, 6, 4.5]}
-        intensity={2.3}
+        position={[2.5, 4.5, 5]}
+        intensity={1.9}
+        color="#FFF1E0"
         castShadow
         shadow-mapSize={[1024, 1024]}
         shadow-camera-left={-2}
@@ -91,19 +102,18 @@ export default function AvatarScene({
         shadow-camera-top={3}
         shadow-camera-bottom={-1}
       />
-      <directionalLight position={[-4, 2.5, 2]} intensity={0.55} color="#DDE8FF" />
-      {/* rim light in the signal colour so the figure separates from the dark grid */}
-      <directionalLight position={[0, 3, -5]} intensity={1.4} color="#E6FF7A" />
+      <directionalLight position={[-4, 2.5, 3]} intensity={0.7} color="#E8EEFF" />
+      <directionalLight position={[0, 3.5, -4]} intensity={0.9} color="#FFFFFF" />
       <AvatarModel a={avatar} motion={motion} />
-      <ContactShadows position={[0, 0, 0]} opacity={0.5} scale={4} blur={2.4} far={2} color="#000000" />
-      <CameraRig angle={angle} controls={controls} />
+      {framing === "full" && <ContactShadows position={[0, 0, 0]} opacity={0.35} scale={4} blur={2.6} far={2} color="#3B2F25" />}
+      <CameraRig angle={angle} framing={framing} controls={controls} />
       {interactive && (
         <OrbitControls
           ref={controls}
-          target={TARGET}
+          target={FRAMES[framing].target}
           enablePan={false}
-          minDistance={4}
-          maxDistance={9}
+          minDistance={framing === "portrait" ? 2.6 : 4}
+          maxDistance={framing === "portrait" ? 5 : 9}
           minPolarAngle={Math.PI / 4}
           maxPolarAngle={Math.PI / 1.85}
         />

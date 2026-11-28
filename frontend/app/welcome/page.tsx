@@ -50,11 +50,11 @@ export default function WelcomePage() {
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-stretch">
       {/* Live character */}
-      <section className="blueprint relative order-1 h-[38vh] min-h-[260px] overflow-hidden rounded-xl lg:order-2 lg:h-[72vh]" aria-label={t("navAvatar")}>
-        <AvatarStage avatar={a} angle="three" capture={capture} label={`${a.name || ""} ${tk(getProfession(a.profession).label)}`} />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between p-4 text-background">
+      <section className="studio relative order-1 h-[38vh] min-h-[260px] overflow-hidden rounded-xl border border-border lg:order-2 lg:h-[72vh]" aria-label={t("navAvatar")}>
+        <AvatarStage avatar={a} angle="front" framing="portrait" capture={capture} label={`${a.name || ""} ${tk(getProfession(a.profession).label)}`} />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between p-4">
           <span className="font-display text-2xl font-extrabold">{a.name || " "}</span>
-          <span className="label-mono text-saffron">{tk(getProfession(a.profession).label)}</span>
+          <span className="label-mono text-leaf">{tk(getProfession(a.profession).label)}</span>
         </div>
       </section>
 

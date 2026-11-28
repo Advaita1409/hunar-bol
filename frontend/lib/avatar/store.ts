@@ -38,7 +38,7 @@ export function newAvatar(profession: ProfessionId = "construction", name = ""):
     equipment: p.defaults.equipment,
     accessories: [...p.defaults.accessories],
     traits: [],
-    expression: "smile",
+    expression: "grin",
     pose: "hold",
     createdAt: now(),
     updatedAt: now(),
