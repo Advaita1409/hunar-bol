@@ -35,6 +35,7 @@ const MAIN: NavItem[] = [
 
 const MORE: NavItem[] = [
   { href: "/report", label: "navReport", icon: "report" },
+  { href: "/welfare", label: "navWelfare", icon: "welfare" },
   { href: "/help", label: "navHelp", icon: "help" },
   { href: "/settings", label: "navSettings", icon: "settings" },
 ];

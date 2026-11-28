@@ -243,5 +243,16 @@
   "complaintHelp": "Print and sign it, then give it at your district Labour Office, or share it with a union or helper. The app keeps a note of when you made it.",
   "makeComplaint": "Make a complaint letter",
   "makeComplaintSub": "{amount} is unpaid. Turn your records into a letter for the Labour Office.",
-  "complaintLast": "Last complaint made on {date}"
+  "complaintLast": "Last complaint made on {date}",
+  "navWelfare": "Proof of work days",
+  "welfareTitle": "Proof of work days",
+  "welfareSub": "For registering with a workers' welfare board and getting its benefits",
+  "welfareDaysLabel": "Days worked in the last 12 months",
+  "welfareLeft": "{n} more days to reach the usual requirement",
+  "welfareDone": "You have enough days to apply.",
+  "welfareGoalNote": "Construction workers' welfare boards usually ask for about {n} days of work in the last 12 months. Check your state board's rule.",
+  "welfareEmployers": "Employers",
+  "welfareByMonth": "Days worked each month",
+  "welfareFor": "Statement for",
+  "welfareHelp": "Print this, sign it, and ask your contractor to sign and stamp it. Take it with your ID to the welfare board office or a registration camp."
 }

@@ -8,6 +8,7 @@ import {
   ChevronRight,
   CircleHelp,
   Clock,
+  BadgeCheck,
   Copy,
   FileWarning,
   Send,
@@ -63,6 +64,7 @@ const ICONS = {
   send: Send,
   copy: Copy,
   complaint: FileWarning,
+  welfare: BadgeCheck,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;

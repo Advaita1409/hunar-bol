@@ -243,5 +243,16 @@
   "complaintHelp": "Print karke sign karein, phir zila shram karyalay mein dein, ya union/madadgaar ko bhejein. App yaad rakhta hai ki aapne kab banaya.",
   "makeComplaint": "Shikayat patra banayein",
   "makeComplaintSub": "{amount} nahi mila. Apne record se shram karyalay ke liye patra banayein.",
-  "complaintLast": "Pichhli shikayat {date} ko bani"
+  "complaintLast": "Pichhli shikayat {date} ko bani",
+  "navWelfare": "Kaam ke dinon ka praman",
+  "welfareTitle": "Kaam ke dinon ka praman",
+  "welfareSub": "Mazdoor kalyan board mein registration aur uske laabh paane ke liye",
+  "welfareDaysLabel": "Pichhle 12 mahinon mein kaam ke din",
+  "welfareLeft": "Aam zaroorat tak pahunchne ke liye {n} din aur",
+  "welfareDone": "Aavedan ke liye aapke paas kaafi din hain.",
+  "welfareGoalNote": "Nirmaan mazdoor kalyan board aamtaur par pichhle 12 mahinon mein lagbhag {n} din ka kaam maangte hain. Apne rajya board ka niyam jaanch lein.",
+  "welfareEmployers": "Thekedaar",
+  "welfareByMonth": "Har mahine kaam ke din",
+  "welfareFor": "Kiske liye vivaran",
+  "welfareHelp": "Ise print karein, sign karein, aur thekedaar se sign aur mohar lagwayein. Apne ID ke saath kalyan board daftar ya registration camp mein le jaayein."
 }
