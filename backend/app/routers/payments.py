@@ -2,7 +2,7 @@ import uuid
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from app.db import connect
+from app.db import connect, now_iso
 from app.deps import device_id
 from app.schemas import Payment, PaymentIn, PaymentResult
 
@@ -44,8 +44,8 @@ def record_payment(body: PaymentIn, dev: str = Depends(device_id)):
             c.execute("UPDATE entries SET paid = paid + ? WHERE id = ?", (take, r["id"]))
             left -= take
         c.execute(
-            "INSERT INTO payments (id, device_id, date, employer, amount) VALUES (?,?,?,?,?)",
-            (pid, dev, body.date, body.employer, body.amount),
+            "INSERT INTO payments (id, device_id, date, employer, amount, created_at) VALUES (?,?,?,?,?,?)",
+            (pid, dev, body.date, body.employer, body.amount, now_iso()),
         )
     return PaymentResult(
         payment=Payment(id=pid, date=body.date, employer=body.employer, amount=body.amount),

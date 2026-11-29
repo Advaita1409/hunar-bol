@@ -2,7 +2,7 @@ import uuid
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from app.db import connect
+from app.db import connect, now_iso
 from app.deps import device_id
 from app.schemas import Complaint, ComplaintIn
 
@@ -32,7 +32,7 @@ def record_complaint(body: ComplaintIn, dev: str = Depends(device_id)):
                 raise HTTPException(status_code=409, detail="id already used")
             return Complaint(**{k: dup[k] for k in Complaint.model_fields})
         c.execute(
-            "INSERT INTO complaints (id, device_id, employer, amount_due, days, channel) VALUES (?,?,?,?,?,?)",
-            (cid, dev, body.employer.strip(), body.amount_due, body.days, body.channel),
+            "INSERT INTO complaints (id, device_id, employer, amount_due, days, channel, created_at) VALUES (?,?,?,?,?,?,?)",
+            (cid, dev, body.employer.strip(), body.amount_due, body.days, body.channel, now_iso()),
         )
         return Complaint(**dict(c.execute(f"SELECT {COLS} FROM complaints WHERE id = ?", (cid,)).fetchone()))

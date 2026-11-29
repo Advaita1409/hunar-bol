@@ -27,6 +27,13 @@ _load_dotenv()
 @dataclass(frozen=True)
 class Settings:
     db_path: str
+    database_url: str
+    session_secret: str
+    cookie_secure: bool
+    ai_api_key: str
+    ai_base_url: str
+    ai_model: str
+    ai_api_version: str
     # Sarvam AI powers speech-to-text and text-to-speech. Without a key the voice endpoints
     # answer 503 "key not set" and the app keeps using the browser's own speech engine.
     sarvam_api_key: str
@@ -39,6 +46,15 @@ class Settings:
 def get_settings() -> Settings:
     return Settings(
         db_path=os.getenv("DB_PATH", "data/hunarbol.db"),
+        # PostgreSQL on Railway; empty means SQLite at DB_PATH.
+        database_url=os.getenv("DATABASE_URL", "").strip(),
+        session_secret=os.getenv("SESSION_SECRET", ""),
+        cookie_secure=os.getenv("COOKIE_SECURE", "").lower() in ("1", "true", "yes"),
+        # Optional language model for understanding speech (OpenAI or Azure OpenAI compatible).
+        ai_api_key=os.getenv("AI_API_KEY", "").strip(),
+        ai_base_url=os.getenv("AI_BASE_URL", "https://api.openai.com/v1").rstrip("/"),
+        ai_model=os.getenv("AI_MODEL", "gpt-4o-mini"),
+        ai_api_version=os.getenv("AI_API_VERSION", ""),
         sarvam_api_key=os.getenv("SARVAM_API_KEY", "").strip(),
         sarvam_base_url=os.getenv("SARVAM_BASE_URL", "https://api.sarvam.ai"),
         sarvam_stt_model=os.getenv("SARVAM_STT_MODEL", "saaras:v3"),

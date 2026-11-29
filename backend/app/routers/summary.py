@@ -19,7 +19,7 @@ def summary(dev: str = Depends(device_id), month: str | None = None):
             f"FROM entries WHERE {where} GROUP BY employer ORDER BY SUM(amount) - SUM(paid) DESC, employer",
             args,
         ).fetchall()
-        hours = c.execute(f"SELECT COALESCE(SUM(hours), 0) FROM entries WHERE {where}", args).fetchone()[0]
+        hours = c.execute(f"SELECT COALESCE(SUM(hours), 0) AS h FROM entries WHERE {where}", args).fetchone()["h"]
     emps = [EmployerDue(employer=r["employer"], days=r["days"], earned=r["earned"], paid=r["paid"], due=r["earned"] - r["paid"]) for r in rows]
     earned = sum(e.earned for e in emps)
     paid = sum(e.paid for e in emps)
