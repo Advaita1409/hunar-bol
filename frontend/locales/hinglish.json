@@ -535,5 +535,10 @@
   "trade_driver": "Driver",
   "chooseTrade": "Chuno",
   "loading": "Load ho raha hai…",
-  "footerNoteAccount": "Aapka data aapke khaate mein surakshit hai, aapke PIN se."
+  "footerNoteAccount": "Aapka data aapke khaate mein surakshit hai, aapke PIN se.",
+  "assistJobGo": "Chaliye kaam daalte hain. Kuch chhoota to main pooch loonga.",
+  "assistSignInJobs": "Kaam dekhne ke liye log in karo.",
+  "sayYesNo": "\"Haan\" ya \"nahi\" bolo",
+  "sayDone": "Kaam poora hone par \"kaam ho gaya\" bolo",
+  "didntCatch": "Samajh nahi aaya, phir se bolo."
 }

@@ -9,6 +9,7 @@ import { Mic, Send, Square } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/kit";
 import { api, TRADES } from "@/lib/auth";
+import { PENDING_JOB_KEY } from "@/components/assistant/Assistant";
 import { useI18n, type Key } from "@/lib/i18n";
 import { createBestRecognizer, speak, stopSpeaking, type Recognizer } from "@/lib/speech";
 import { cn } from "@/lib/utils";
@@ -102,6 +103,19 @@ export function VoiceJobComposer({ onPosted }: { onPosted: (job: Job & { matches
   );
   const understandRef = useRef(understand);
   understandRef.current = understand;
+
+  // A job spoken to Saathi on any screen lands here.
+  useEffect(() => {
+    const take = () => {
+      const text = window.sessionStorage.getItem(PENDING_JOB_KEY);
+      if (!text) return;
+      window.sessionStorage.removeItem(PENDING_JOB_KEY);
+      void understandRef.current(text);
+    };
+    take();
+    window.addEventListener("hunarbol:job", take);
+    return () => window.removeEventListener("hunarbol:job", take);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;

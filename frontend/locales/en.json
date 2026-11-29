@@ -535,5 +535,10 @@
   "trade_driver": "Driver",
   "chooseTrade": "Choose",
   "loading": "Loading…",
-  "footerNoteAccount": "Your data is saved to your account and protected by your PIN."
+  "footerNoteAccount": "Your data is saved to your account and protected by your PIN.",
+  "assistJobGo": "Let's post it. I'll ask if anything is missing.",
+  "assistSignInJobs": "Sign in to see jobs.",
+  "sayYesNo": "Say \"haan\" or \"nahi\"",
+  "sayDone": "Say \"kaam ho gaya\" when finished",
+  "didntCatch": "Didn't catch that. Try again."
 }

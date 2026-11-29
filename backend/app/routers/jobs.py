@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 
 from app.db import connect, now_iso
 from app.deps import client_ip, current_user
-from app.services.matching import job_matches_provider, rank_providers
+from app.services.matching import avatars_for, job_matches_provider, rank_providers
 from app.services.nlu import understand_job
 from app.services.records import audit, event, notify
 
@@ -160,7 +160,11 @@ def get_job(jid: str, user: dict = Depends(current_user)):
                     (jid,),
                 ).fetchall()
             ]
-            out["matches"] = rank_providers(c, j, limit=10) if j["status"] == "open" else []
+            av = avatars_for(c, [r["provider_id"] for r in out["responses"]])
+            for r in out["responses"]:
+                r["avatar"] = av.get(r["provider_id"])
+            responded = {r["provider_id"] for r in out["responses"]}
+            out["matches"] = [m for m in rank_providers(c, j, limit=10) if m["provider_id"] not in responded] if j["status"] == "open" else []
         elif j["status"] == "open" or j["assigned_provider_id"] == user["id"]:
             r = c.execute("SELECT status FROM job_responses WHERE job_id = ? AND provider_id = ?", (jid, user["id"])).fetchone()
             out["my_response"] = r["status"] if r else None

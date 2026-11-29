@@ -70,12 +70,17 @@ def test_full_job_flow(client):
     client.put("/api/auth/profiles/provider", json={"name": "Ramesh", "trade": "electrician", "areas": "Janakpuri", "experience_years": 8}, headers=worker)
     client.put("/api/auth/profiles/provider", json={"name": "Suresh", "trade": "plumber"}, headers=other)
 
+    # The worker's avatar travels with the match so the customer sees who they are choosing.
+    aid = "11111111-2222-3333-4444-555555555555"
+    client.put(f"/api/avatars/{aid}?active=true", json={"id": aid, "profession": "electrician", "name": "Ramesh"}, headers=worker)
+
     # Seeker posts by voice: fields come from the transcript.
     r = client.post("/api/jobs", json={"transcript": "Kal subah Janakpuri mein electrician chahiye, paanch sau tak"}, headers=seeker)
     assert r.status_code == 201, r.text
     job = r.json()
     assert job["trade"] == "electrician" and job["area"] == "Janakpuri" and job["budget"] == 500
     assert [m["name"] for m in job["matches"]] == ["Ramesh"]
+    assert job["matches"][0]["avatar"]["profession"] == "electrician"
     jid = job["id"]
 
     # Worker sees it in the feed and gets a notification; the plumber does not.

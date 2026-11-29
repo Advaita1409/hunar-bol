@@ -9,13 +9,22 @@ import { toast } from "sonner";
 import { Button, Card, SectionTitle } from "@/components/kit";
 import { Icon } from "@/components/Icon";
 import { PageHeader } from "@/components/PageHeader";
+import { VoiceAnswer } from "@/components/jobs/VoiceAnswer";
 import { SignInGate, StatusPill, Stars, useJobTitle, useTrade, type Job, type Match } from "@/components/jobs/shared";
 import { api, useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { speak } from "@/lib/speech";
 import { cn } from "@/lib/utils";
+import { AvatarSilhouette } from "@/components/avatar/AvatarStage";
+import { normaliseAvatar } from "@/lib/avatar/store";
+import type { AvatarConfig } from "@/lib/avatar/types";
 
-type Response = { provider_id: string; status: string; note: string; name: string; trade: string; experience_years: number; daily_rate: number; rating_sum: number; rating_count: number; jobs_done: number };
+/** A worker's avatar from the API, filled out with defaults so older saves still draw. */
+function workerAvatar(cfg: unknown): AvatarConfig | null {
+  return cfg && typeof cfg === "object" && "profession" in cfg ? normaliseAvatar(cfg) : null;
+}
+
+type Response = { avatar?: unknown; provider_id: string; status: string; note: string; name: string; trade: string; experience_years: number; daily_rate: number; rating_sum: number; rating_count: number; jobs_done: number };
 type Detail = Job & { responses?: Response[]; matches?: Match[]; seeker?: { name: string; area: string; city: string } | null };
 type Msg = { id: string; sender_id: string; body: string; created_at: string; mine: boolean };
 
@@ -96,6 +105,13 @@ export default function JobPage() {
               {t("youSaidYes")}
             </p>
           ) : (
+            <div className="grid gap-4">
+            <VoiceAnswer
+              expect={["yes", "no"]}
+              prompt={t("sayYesNo")}
+              disabled={busy}
+              onAnswer={(a) => void act("responses", { status: a === "yes" ? "interested" : "declined" }, a === "yes" ? t("youSaidYes") : undefined)}
+            />
             <div className="flex flex-wrap gap-2">
               <Button variant="success" icon="check" disabled={busy} onClick={() => void act("responses", { status: "interested" }, t("youSaidYes"))}>
                 {t("iCanDoIt")}
@@ -104,13 +120,19 @@ export default function JobPage() {
                 {t("notForMe")}
               </Button>
             </div>
+            </div>
           )}
         </Card>
       )}
       {!mine && iAmAssigned && job.status === "assigned" && (
-        <Button variant="success" icon="check" disabled={busy} onClick={() => void act("complete", {}, t("statusDone"))}>
-          {t("markDone")}
-        </Button>
+        <Card>
+          <div className="grid gap-4">
+            <VoiceAnswer expect={["done"]} prompt={t("sayDone")} disabled={busy} onAnswer={() => void act("complete", {}, t("statusDone"))} />
+            <Button variant="success" icon="check" disabled={busy} onClick={() => void act("complete", {}, t("statusDone"))}>
+              {t("markDone")}
+            </Button>
+          </div>
+        </Card>
       )}
       {!mine && job.status === "closed" && iAmAssigned && (
         <Card>
@@ -196,13 +218,15 @@ export default function JobPage() {
   );
 }
 
-function WorkerCard({ w, onAssign, onChat, active, busy }: { w: Omit<Match, "score" | "reasons" | "areas"> & { areas?: string }; onAssign: () => void; onChat?: () => void; active?: boolean; busy: boolean }) {
+function WorkerCard({ w, onAssign, onChat, active, busy }: { w: Omit<Match, "score" | "reasons" | "areas"> & { areas?: string; avatar?: unknown }; onAssign: () => void; onChat?: () => void; active?: boolean; busy: boolean }) {
   const { t, money } = useI18n();
   const trade = useTrade();
   return (
     <div className={cn("surface-3d rounded-2xl border bg-card p-4", active && "border-foreground")}>
       <div className="flex items-start gap-3">
-        <span className="studio grid size-12 shrink-0 place-items-center rounded-xl font-display text-xl font-extrabold">{(w.name || "?").slice(0, 1).toUpperCase()}</span>
+        <span className="studio grid size-14 shrink-0 place-items-end justify-center overflow-hidden rounded-xl font-display text-xl font-extrabold">
+          {workerAvatar(w.avatar) ? <AvatarSilhouette a={workerAvatar(w.avatar)!} className="h-12" /> : <span className="self-center">{(w.name || "?").slice(0, 1).toUpperCase()}</span>}
+        </span>
         <div className="min-w-0 flex-1">
           <p className="font-display truncate text-lg font-bold">{w.name || trade(w.trade)}</p>
           <p className="text-sm text-muted-foreground">

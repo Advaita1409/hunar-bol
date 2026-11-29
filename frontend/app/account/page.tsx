@@ -60,7 +60,7 @@ export default function AccountPage() {
         <PersonaSwitch large />
       </section>
 
-      <section className={cn("grid gap-4", me.user.active_role === "provider" ? "order-first md:order-none" : "")}>
+      <section className={cn("grid gap-4", me.user.active_role === "seeker" && "order-last")}>
         <SectionTitle>{t("providerProfile")}</SectionTitle>
         <Card>
           <div className="grid gap-4 sm:grid-cols-2">

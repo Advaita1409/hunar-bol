@@ -46,6 +46,7 @@ Update this list with every architecture, schema, API, deployment or feature cha
 
 | Date | Change | Type |
 |---|---|---|
+| 2026-11-29 | Voice: worker answers "haan / nahi / kaam ho gaya" on the job page; Saathi takes job requests from any screen (customer → composer, worker → matched jobs); worker avatars on customer cards; customers land on their jobs | feature |
 | 2026-11-29 | Frontend: sign-in/sign-up, persona switch, voice job posting with clarifying questions, worker job feed, job detail with chat, inbox, account | feature |
 | 2026-11-29 | API: change PIN takes the new PIN in the body; analytics restricted to `ADMIN_PHONES`; client IP from proxy-resolved address | security, API |
 | 2026-11-29 | Backend: accounts with two personas, sessions, lockout, rate limit; jobs, matching, responses, chat, notifications, events, audit; `/api/ai/understand` | feature, API |

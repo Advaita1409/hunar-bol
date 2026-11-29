@@ -1,3 +1,5 @@
+import json
+
 """Ranks providers for a job. Transparent score so a worker can be told why they were matched."""
 
 
@@ -18,6 +20,17 @@ def score(job: dict, p: dict) -> dict:
     return {"score": round(s, 1), "reasons": reasons}
 
 
+def avatars_for(c, user_ids: list[str]) -> dict[str, dict]:
+    """Each user's active avatar (the small JSON description; images are drawn on the phone)."""
+    if not user_ids:
+        return {}
+    keys = [f"u:{u}" for u in user_ids]
+    rows = c.execute(
+        f"SELECT device_id, config FROM avatars WHERE is_active = 1 AND device_id IN ({','.join('?' * len(keys))})", keys
+    ).fetchall()
+    return {r["device_id"][2:]: json.loads(r["config"]) for r in rows}
+
+
 def rank_providers(c, job: dict, limit: int = 10) -> list[dict]:
     rows = c.execute(
         "SELECT user_id, name, trade, skills, areas, city, experience_years, daily_rate, rating_sum, rating_count, jobs_done "
@@ -34,7 +47,11 @@ def rank_providers(c, job: dict, limit: int = 10) -> list[dict]:
             **score(job, p),
         })
     out.sort(key=lambda m: m["score"], reverse=True)
-    return out[:limit]
+    out = out[:limit]
+    av = avatars_for(c, [m["provider_id"] for m in out])
+    for m in out:
+        m["avatar"] = av.get(m["provider_id"])
+    return out
 
 
 def job_matches_provider(job: dict, p: dict) -> dict:

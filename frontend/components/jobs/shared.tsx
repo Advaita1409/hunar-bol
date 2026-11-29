@@ -41,6 +41,7 @@ export type Match = {
   rating: number | null;
   score: number;
   reasons: string[];
+  avatar?: unknown;
 };
 
 const STATUS: Record<JobStatus, { key: Key; cls: string }> = {

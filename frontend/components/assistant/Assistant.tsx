@@ -14,6 +14,7 @@ import { AvatarSilhouette } from "@/components/avatar/AvatarStage";
 import { getBrain } from "@/lib/assistant/brain";
 import { getProfession } from "@/lib/avatar/professions";
 import { useActiveAvatar } from "@/lib/avatar/useAvatar";
+import { useAuth } from "@/lib/auth";
 import { useI18n, type Key } from "@/lib/i18n";
 import { usePrefs } from "@/lib/prefs";
 import { createBestRecognizer, speak, stopSpeaking, type Recognizer } from "@/lib/speech";
@@ -23,11 +24,13 @@ type Msg = { from: "me" | "saathi"; text: string };
 type Phase = "idle" | "listening" | "thinking" | "speaking";
 
 export const PENDING_COMMAND_KEY = "hunarbol.pendingCommand";
+export const PENDING_JOB_KEY = "hunarbol.pendingJob";
 
 export function Assistant() {
   const { t, money, speechLang } = useI18n();
   const { prefs, setPref } = usePrefs();
   const { avatar } = useActiveAvatar();
+  const { state: authState, role } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -81,19 +84,24 @@ export function Assistant() {
         money,
         avatarName: avatar?.name ?? "",
         profession: avatar ? t(getProfession(avatar.profession).label as Key) : "",
+        role: authState === "signed-in" ? role : undefined,
       });
       setMsgs((m) => [...m, { from: "saathi", text: reply.text }]);
       if (reply.command) window.sessionStorage.setItem(PENDING_COMMAND_KEY, reply.command);
+      if (reply.job) {
+        window.sessionStorage.setItem(PENDING_JOB_KEY, reply.job);
+        window.dispatchEvent(new Event("hunarbol:job"));
+      }
       if (reply.navigate && reply.navigate !== pathname) router.push(reply.navigate);
       else if (reply.command) window.dispatchEvent(new Event("hunarbol:command"));
-      if (reply.command || reply.navigate) setOpen(false);
+      if (reply.command || reply.navigate || reply.job) setOpen(false);
       setPhase("speaking");
       if (prefs.speakBack) await speak(reply.text, speechLang);
       setPhase("idle");
       // Hands-free: listen again unless the worker said stop or the panel was closed.
       if (prefs.handsFree && !reply.stop && openRef.current && !reply.navigate) listen();
     },
-    [t, money, avatar, pathname, router, prefs.speakBack, prefs.handsFree, speechLang, listen],
+    [t, money, avatar, authState, role, pathname, router, prefs.speakBack, prefs.handsFree, speechLang, listen],
   );
 
   const respondRef = useRef(respond);

@@ -79,8 +79,9 @@ function isActive(pathname: string, href: string) {
 
 function Wordmark({ dark }: { dark?: boolean }) {
   const { t } = useI18n();
+  const { state, role } = useAuth();
   return (
-    <Link href="/" className="group flex items-baseline gap-2" aria-label={t("appName")}>
+    <Link href={state === "signed-in" && role === "seeker" ? "/jobs" : "/"} className="group flex items-baseline gap-2" aria-label={t("appName")}>
       <span className={cn("font-display text-2xl font-extrabold tracking-tight", dark ? "text-background" : "text-foreground")}>
         Hunar<span className={dark ? "text-saffron" : "text-leaf"}>.</span>Bol
       </span>
