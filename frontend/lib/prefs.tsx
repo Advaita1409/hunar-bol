@@ -12,8 +12,9 @@ export type Prefs = {
   voiceGender: "female" | "male";
   /** Keep listening after each reply, so the assistant can be used without touching the phone. */
   handsFree: boolean;
-  /** Speech engine. "browser" needs no key; "sarvam" is used only if chosen and the server has a key. */
-  voiceProvider: "browser" | "sarvam";
+  /** Speech engine. "auto": the server's cloud voice (Gemini) when it has a key, else the browser.
+   *  "cloud": always try the server first. "browser": never leave the phone. */
+  voiceProvider: "auto" | "browser" | "cloud";
 };
 
 const DEFAULTS: Prefs = {
@@ -23,14 +24,20 @@ const DEFAULTS: Prefs = {
   onboarded: false,
   voiceGender: "female",
   handsFree: false,
-  voiceProvider: "browser",
+  voiceProvider: "auto",
 };
 
 /** Read prefs outside React (speech helpers run in callbacks). */
+/** Older saves used "sarvam" for the cloud engine. */
+function fixPrefs(p: Prefs): Prefs {
+  const v = p.voiceProvider as string;
+  return v === "sarvam" ? { ...p, voiceProvider: "cloud" } : v === "auto" || v === "browser" || v === "cloud" ? p : { ...p, voiceProvider: "auto" };
+}
+
 export function readPrefs(): Prefs {
   if (typeof window === "undefined") return DEFAULTS;
   try {
-    return { ...DEFAULTS, ...(JSON.parse(window.localStorage.getItem("hunarbol.prefs.v1") ?? "{}") as Partial<Prefs>) };
+    return fixPrefs({ ...DEFAULTS, ...(JSON.parse(window.localStorage.getItem("hunarbol.prefs.v1") ?? "{}") as Partial<Prefs>) });
   } catch {
     return DEFAULTS;
   }
@@ -46,7 +53,7 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     try {
-      setPrefs({ ...DEFAULTS, ...(JSON.parse(window.localStorage.getItem(KEY) ?? "{}") as Partial<Prefs>) });
+      setPrefs(fixPrefs({ ...DEFAULTS, ...(JSON.parse(window.localStorage.getItem(KEY) ?? "{}") as Partial<Prefs>) }));
     } catch {
       /* keep defaults */
     }

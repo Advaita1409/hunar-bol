@@ -557,5 +557,8 @@
   "report_other": "Kuch aur",
   "deleteAccount": "Mera khaata mitao",
   "deleteAccountBody": "Aapka hisaab, profile, avatar aur suchnayein mit jayengi aur number khaali ho jayega. Yeh wapas nahi hoga.",
-  "deleteForever": "Hamesha ke liye mitao"
+  "deleteForever": "Hamesha ke liye mitao",
+  "engineAuto": "Apne aap (suggested)",
+  "engineCloud": "Google Gemini awaaz",
+  "engineCloudReady": "Sabhi Bharatiya bhashaon ke liye behtar, internet chahiye"
 }

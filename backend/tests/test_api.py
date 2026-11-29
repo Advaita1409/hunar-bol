@@ -169,3 +169,42 @@ def test_avatars(client):
     assert client.put("/api/avatars/not-a-uuid", json={"profession": "x"}, headers=H).status_code == 422
     assert client.delete(f"/api/avatars/{bid}", headers=H).status_code == 204
     assert len(client.get("/api/avatars", headers=H).json()["avatars"]) == 1
+
+
+def test_voice_uses_gemini_when_key_set(client, monkeypatch):
+    import base64
+
+    from app.services import gemini
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+
+    async def fake_generate(s, models, payload, timeout=30):
+        if models == (gemini.TTS_MODEL,):
+            assert payload["generationConfig"]["speechConfig"]["voiceConfig"]["prebuiltVoiceConfig"]["voiceName"] == "Charon"
+            return {"candidates": [{"content": {"parts": [{"inlineData": {"data": base64.b64encode(b"\0\0" * 10).decode()}}]}}]}
+        assert "Latin letters" in payload["contents"][0]["parts"][0]["text"]
+        return {"candidates": [{"content": {"parts": [{"text": "kal Rohini mein plumber chahiye"}]}}]}
+
+    monkeypatch.setattr(gemini, "_generate", fake_generate)
+    st = client.get("/api/voice/status").json()
+    assert st["provider"] == "gemini" and st["cloud_configured"] is True
+    r = client.post("/api/voice/stt", files={"audio": ("a.webm", b"xx", "audio/webm")}, data={"lang": "hi-IN", "mode": "translit"})
+    assert r.json()["transcript"] == "kal Rohini mein plumber chahiye"
+    audio = base64.b64decode(client.post("/api/voice/tts", json={"text": "namaste", "lang": "hi-IN", "voice": "male"}).json()["audio_base64"])
+    assert audio[:4] == b"RIFF" and audio[8:12] == b"WAVE"
+
+
+def test_ai_understand_uses_gemini_and_falls_back(client, monkeypatch):
+    from app.services import gemini
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(gemini, "extract_json", lambda s, sys, user: {"trade": "electrician", "area": "Dwarka", "when": "today", "budget": 300})
+    r = client.post("/api/ai/understand", json={"text": "aaj Dwarka mein bijli wala, teen sau"}).json()
+    assert r["engine"] == "llm" and r["fields"]["area"] == "Dwarka" and r["complete"]
+
+    def boom(*a):
+        raise gemini.GeminiError(503, "busy")
+
+    monkeypatch.setattr(gemini, "extract_json", boom)
+    r = client.post("/api/ai/understand", json={"text": "plumber chahiye"}).json()
+    assert r["engine"] == "rules" and r["fields"]["trade"] == "plumber"

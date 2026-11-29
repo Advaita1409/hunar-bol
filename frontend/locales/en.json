@@ -557,5 +557,8 @@
   "report_other": "Something else",
   "deleteAccount": "Delete my account",
   "deleteAccountBody": "Removes your wage record, profiles, avatars and notifications, and frees your number. This cannot be undone.",
-  "deleteForever": "Delete forever"
+  "deleteForever": "Delete forever",
+  "engineAuto": "Automatic (recommended)",
+  "engineCloud": "Google Gemini voice",
+  "engineCloudReady": "Better for all Indian languages, needs internet"
 }

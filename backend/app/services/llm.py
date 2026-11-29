@@ -17,11 +17,20 @@ SYSTEM = (
 
 
 def enabled() -> bool:
-    return bool(get_settings().ai_api_key)
+    s = get_settings()
+    return bool(s.gemini_api_key or s.ai_api_key)
 
 
 def extract_job(text: str, lang: str, context: dict) -> dict:
     settings = get_settings()
+    if settings.gemini_api_key:
+        from app.services import gemini
+
+        data = gemini.extract_json(settings, SYSTEM, json.dumps({"lang": lang, "known": context, "said": text}, ensure_ascii=False))
+        out = {k: data.get(k) for k in ("trade", "area", "when", "part_of_day", "budget")}
+        if out["trade"] not in TRADES.split(", "):
+            out["trade"] = None
+        return out
     base = settings.ai_base_url.rstrip("/")
     azure = bool(settings.ai_api_version)
     url = f"{base}/openai/deployments/{settings.ai_model}/chat/completions?api-version={settings.ai_api_version}" if azure else f"{base}/chat/completions"

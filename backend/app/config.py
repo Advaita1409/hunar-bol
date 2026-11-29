@@ -50,6 +50,7 @@ class Settings:
     ai_api_version: str
     # Sarvam AI powers speech-to-text and text-to-speech. Without a key the voice endpoints
     # answer 503 "key not set" and the app keeps using the browser's own speech engine.
+    gemini_api_key: str
     sarvam_api_key: str
     sarvam_base_url: str
     sarvam_stt_model: str
@@ -74,6 +75,8 @@ def get_settings() -> Settings:
         ai_base_url=os.getenv("AI_BASE_URL", "https://api.openai.com/v1").rstrip("/"),
         ai_model=os.getenv("AI_MODEL", "gpt-4o-mini"),
         ai_api_version=os.getenv("AI_API_VERSION", ""),
+        # Google AI Studio key: speech to text, text to speech and understanding. Preferred over Sarvam.
+        gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),
         sarvam_api_key=os.getenv("SARVAM_API_KEY", "").strip(),
         sarvam_base_url=os.getenv("SARVAM_BASE_URL", "https://api.sarvam.ai"),
         sarvam_stt_model=os.getenv("SARVAM_STT_MODEL", "saaras:v3"),

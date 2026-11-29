@@ -20,9 +20,15 @@ export type Recognizer = {
   engine: "sarvam" | "browser";
 };
 
-export type VoiceStatus = { provider: "sarvam" | "browser"; sarvam_configured: boolean };
+export type VoiceStatus = { provider: "gemini" | "sarvam" | "browser"; sarvam_configured: boolean; cloud_configured?: boolean };
 
 let statusPromise: Promise<VoiceStatus> | null = null;
+// When the cloud voice fails (busy, offline, no credits), use the phone's own engine for a while.
+let cloudDownUntil = 0;
+export function markCloudDown(ms = 5 * 60_000) {
+  cloudDownUntil = Date.now() + ms;
+}
+const cloudUsable = () => Date.now() > cloudDownUntil;
 
 /** Asks the API once per page load whether Sarvam is set up. */
 export function voiceStatus(): Promise<VoiceStatus> {
@@ -46,7 +52,8 @@ export function canRecord(): boolean {
 
 /** Picks Sarvam when the server has a key and the browser can record; otherwise the browser engine. */
 export async function createBestRecognizer(lang: string, mode = "transcribe"): Promise<Recognizer | null> {
-  if (readPrefs().voiceProvider === "sarvam") {
+  const pref = readPrefs().voiceProvider;
+  if (pref !== "browser" && (pref === "cloud" || cloudUsable())) {
     const st = await voiceStatus();
     if (st.sarvam_configured && canRecord()) return createSarvamRecognizer(lang, mode);
   }
@@ -152,7 +159,10 @@ export function createSarvamRecognizer(lang: string, mode = "transcribe"): Recog
         form.append("lang", lang);
         form.append("mode", mode);
         const r = await fetch("/api/voice/stt", { method: "POST", body: form });
-        if (!r.ok) throw new Error(String(r.status));
+        if (!r.ok) {
+          if (r.status >= 500) markCloudDown();
+          throw new Error(String(r.status));
+        }
         const { transcript } = (await r.json()) as { transcript: string };
         if (transcript?.trim()) wrapper.onresult?.(transcript.trim(), true);
       } catch {
@@ -248,16 +258,19 @@ export async function speak(text: string, lang = "hi-IN"): Promise<void> {
   if (typeof window === "undefined") return;
   stopSpeaking();
   const prefs = readPrefs();
-  if (prefs.voiceProvider === "sarvam") {
+  if (prefs.voiceProvider !== "browser" && cloudUsable()) {
     const st = await voiceStatus();
     if (st.sarvam_configured) {
       try {
         const r = await fetch("/api/voice/tts", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: text.slice(0, 500), lang }),
+          body: JSON.stringify({ text: text.slice(0, 500), lang, voice: prefs.voiceGender }),
         });
-        if (!r.ok) throw new Error(String(r.status));
+        if (!r.ok) {
+          if (r.status >= 500) markCloudDown();
+          throw new Error(String(r.status));
+        }
         const { audio_base64 } = (await r.json()) as { audio_base64: string };
         if (!audio_base64) throw new Error("empty audio");
         const bytes = Uint8Array.from(atob(audio_base64), (c) => c.charCodeAt(0));

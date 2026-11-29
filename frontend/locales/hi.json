@@ -557,5 +557,8 @@
   "report_other": "कुछ और",
   "deleteAccount": "मेरा खाता मिटाएँ",
   "deleteAccountBody": "आपका हिसाब, प्रोफ़ाइल, अवतार और सूचनाएँ मिट जाएँगी और नंबर खाली हो जाएगा। यह वापस नहीं होगा।",
-  "deleteForever": "हमेशा के लिए मिटाएँ"
+  "deleteForever": "हमेशा के लिए मिटाएँ",
+  "engineAuto": "अपने आप (सुझाया गया)",
+  "engineCloud": "Google Gemini आवाज़",
+  "engineCloudReady": "सभी भारतीय भाषाओं के लिए बेहतर, इंटरनेट चाहिए"
 }
