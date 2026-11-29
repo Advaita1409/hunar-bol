@@ -109,9 +109,13 @@ export default function AccountPage() {
 
 function DeleteAccount() {
   const { t } = useI18n();
+  const { me } = useAuth();
+  const hasPin = me?.user.has_pin !== false;
   const [open, setOpen] = useState(false);
   const [pin, setPin] = useState("");
   const [error, setError] = useState("");
+  const [demo, setDemo] = useState("");
+  const [codeSent, setCodeSent] = useState(false);
   return (
     <section className="order-last grid gap-3 rounded-2xl border border-destructive/30 p-4">
       <p className="font-semibold">{t("deleteAccount")}</p>
@@ -126,7 +130,7 @@ function DeleteAccount() {
           onSubmit={async (e) => {
             e.preventDefault();
             try {
-              await api("/api/auth/delete-account", { method: "POST", json: { pin } });
+              await api("/api/auth/delete-account", { method: "POST", json: hasPin ? { pin } : { code: pin } });
               for (const k of Object.keys(window.localStorage)) if (k.startsWith("hunarbol.") && k !== "hunarbol.lang.v1") window.localStorage.removeItem(k);
               window.location.replace("/login");
             } catch (err) {
@@ -134,7 +138,28 @@ function DeleteAccount() {
             }
           }}
         >
-          <Field label={t("pinLabel")} type="password" inputMode="numeric" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))} />
+          {!hasPin && !codeSent && (
+            <Button
+              variant="ghost"
+              type="button"
+              className="justify-self-start"
+              onClick={async () => {
+                try {
+                  const r = await api<{ demo_code?: string }>("/api/auth/otp/request", { method: "POST", json: { phone: me?.user.phone, purpose: "delete" } });
+                  setDemo(r.demo_code ?? "");
+                  setCodeSent(true);
+                } catch (err) {
+                  setError(err instanceof Error ? err.message : t("apiOffline"));
+                }
+              }}
+            >
+              {t("otpSend")}
+            </Button>
+          )}
+          {demo && <p className="text-sm">{t("otpDemoNote")} <span className="font-mono font-bold tracking-[0.3em]">{demo}</span></p>}
+          {(hasPin || codeSent) && (
+            <Field label={t(hasPin ? "pinLabel" : "otpLabel")} type="password" inputMode="numeric" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))} />
+          )}
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           <div className="flex gap-2">
             <Button variant="danger" type="submit" disabled={pin.length !== 6}>

@@ -560,5 +560,20 @@
   "deleteForever": "हमेशा के लिए मिटाएँ",
   "engineAuto": "अपने आप (सुझाया गया)",
   "engineCloud": "Google Gemini आवाज़",
-  "engineCloudReady": "सभी भारतीय भाषाओं के लिए बेहतर, इंटरनेट चाहिए"
+  "engineCloudReady": "सभी भारतीय भाषाओं के लिए बेहतर, इंटरनेट चाहिए",
+  "otpTitle": "मोबाइल नंबर से लॉग इन करें",
+  "otpBody": "हम SMS से 6 अंकों का कोड भेजेंगे। नए हैं? इसी कोड से खाता बन जाएगा।",
+  "otpSend": "कोड भेजें",
+  "otpEnter": "{phone} पर भेजा गया कोड डालें",
+  "otpLabel": "6 अंकों का कोड",
+  "otpVerify": "जाँचें और आगे बढ़ें",
+  "otpResend": "फिर से भेजें",
+  "otpResendIn": "{s} सेकंड में फिर भेजें",
+  "otpChangeNumber": "नंबर बदलें",
+  "otpSent": "SMS से कोड भेज दिया",
+  "otpDemo": "डेमो मोड: कोड स्क्रीन पर दिखाया गया",
+  "otpDemoNote": "डेमो मोड (SMS अभी चालू नहीं)। आपका कोड:",
+  "otpNeedPin": "इस नंबर का PIN है। वह भी डालें।",
+  "usePinInstead": "PIN से लॉग इन करें",
+  "useOtpInstead": "SMS कोड से लॉग इन करें"
 }

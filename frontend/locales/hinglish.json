@@ -560,5 +560,20 @@
   "deleteForever": "Hamesha ke liye mitao",
   "engineAuto": "Apne aap (suggested)",
   "engineCloud": "Google Gemini awaaz",
-  "engineCloudReady": "Sabhi Bharatiya bhashaon ke liye behtar, internet chahiye"
+  "engineCloudReady": "Sabhi Bharatiya bhashaon ke liye behtar, internet chahiye",
+  "otpTitle": "Mobile number se log in karo",
+  "otpBody": "Hum SMS se 6 ankon ka code bhejenge. Naye ho? Isi code se khaata ban jayega.",
+  "otpSend": "Code bhejo",
+  "otpEnter": "{phone} par bheja gaya code daalo",
+  "otpLabel": "6 ankon ka code",
+  "otpVerify": "Jaancho aur aage badho",
+  "otpResend": "Phir se bhejo",
+  "otpResendIn": "{s} second mein phir bhejo",
+  "otpChangeNumber": "Number badlo",
+  "otpSent": "SMS se code bhej diya",
+  "otpDemo": "Demo mode: code screen par dikhaya gaya",
+  "otpDemoNote": "Demo mode (SMS abhi chaalu nahi). Aapka code:",
+  "otpNeedPin": "Is number ka PIN hai. Woh bhi daalo.",
+  "usePinInstead": "PIN se log in karo",
+  "useOtpInstead": "SMS code se log in karo"
 }

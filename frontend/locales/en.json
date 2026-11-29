@@ -560,5 +560,20 @@
   "deleteForever": "Delete forever",
   "engineAuto": "Automatic (recommended)",
   "engineCloud": "Google Gemini voice",
-  "engineCloudReady": "Better for all Indian languages, needs internet"
+  "engineCloudReady": "Better for all Indian languages, needs internet",
+  "otpTitle": "Log in with your mobile",
+  "otpBody": "We'll send a 6-digit code by SMS. New here? The same code creates your account.",
+  "otpSend": "Send code",
+  "otpEnter": "Enter the code sent to {phone}",
+  "otpLabel": "6-digit code",
+  "otpVerify": "Verify and continue",
+  "otpResend": "Send again",
+  "otpResendIn": "Send again in {s}s",
+  "otpChangeNumber": "Change number",
+  "otpSent": "Code sent by SMS",
+  "otpDemo": "Demo mode: code shown on screen",
+  "otpDemoNote": "Demo mode (SMS not set up yet). Your code:",
+  "otpNeedPin": "This number has a PIN. Enter it too.",
+  "usePinInstead": "Use PIN instead",
+  "useOtpInstead": "Log in with SMS code instead"
 }

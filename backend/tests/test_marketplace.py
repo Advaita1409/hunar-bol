@@ -18,7 +18,7 @@ def test_register_login_me_logout(client):
     h = signup(client, "9876543210")
     me = client.get("/api/auth/me", headers=h).json()
     assert me["user"]["active_role"] == "provider" and me["profiles"]["provider"] is not None
-    assert "pin" not in str(me).lower().replace("pin_", "")  # no hashes leak
+    assert "pin_hash" not in str(me) and "pin_salt" not in str(me)  # no hashes leak
     assert client.post("/api/auth/register", json={"phone": "9876543210", "pin": "111111"}).status_code == 409
     assert client.post("/api/auth/login", json={"phone": "9876543210", "pin": "000000"}).status_code == 401
     r = client.post("/api/auth/login", json={"phone": "+91 98765 43210", "pin": "123456"})
@@ -135,7 +135,7 @@ def test_ai_understand_asks_clarifying_questions(client):
 
 
 def test_ops_endpoints(client):
-    assert client.get("/api/ready").json()["schema"] == "0004"
+    assert client.get("/api/ready").json()["schema"] == "0006"
     r = client.get("/api/health")
     assert r.headers["x-content-type-options"] == "nosniff" and r.headers["x-request-id"]
     assert "requests" in client.get("/api/metrics").json()
@@ -202,3 +202,53 @@ def test_delete_account_removes_personal_data_and_frees_phone(client):
     assert client.get(f"/api/jobs/{jid}", headers=seeker).json()["status"] == "open"
     client.cookies.clear()
     assert client.post("/api/auth/register", json={"phone": "9700000002", "pin": "222222"}).status_code == 201
+
+
+def test_otp_signup_login_and_limits(client):
+    r = client.post("/api/auth/otp/request", json={"phone": "9800000001"}).json()
+    assert r["sent"] is False and len(r["demo_code"]) == 6  # demo mode: no SMS provider
+    assert client.post("/api/auth/otp/request", json={"phone": "9800000001"}).status_code == 429  # resend wait
+    assert client.post("/api/auth/otp/verify", json={"phone": "9800000001", "code": "000000" if r["demo_code"] != "000000" else "111111"}).status_code == 401
+    v = client.post("/api/auth/otp/verify", json={"phone": "9800000001", "code": r["demo_code"]}).json()
+    assert v["status"] == "new_user"
+    assert client.post("/api/auth/otp/verify", json={"phone": "9800000001", "code": r["demo_code"]}).status_code == 400  # used
+    me = client.post("/api/auth/otp/complete", json={"signup_token": v["signup_token"], "name": "Sita", "role": "seeker"})
+    assert me.status_code == 201 and me.json()["user"]["active_role"] == "seeker"
+    assert client.post("/api/auth/otp/complete", json={"signup_token": v["signup_token"], "name": "X"}).status_code == 400
+    # An OTP-only account can't be entered with a PIN, and a later OTP signs it in.
+    client.cookies.clear()
+    assert client.post("/api/auth/login", json={"phone": "9800000001", "pin": "123456"}).status_code == 401
+
+
+def test_otp_cannot_bypass_pin_in_demo_mode(client, monkeypatch):
+    import app.routers.otp as otp
+
+    signup(client, "9800000002")  # account with PIN 123456
+    client.cookies.clear()
+    monkeypatch.setattr(otp, "RESEND_S", 0)
+    code = client.post("/api/auth/otp/request", json={"phone": "9800000002"}).json()["demo_code"]
+    assert client.post("/api/auth/otp/verify", json={"phone": "9800000002", "code": code}).json()["detail"] == "pin required"
+    assert client.post("/api/auth/otp/verify", json={"phone": "9800000002", "code": code, "pin": "999999"}).status_code == 401
+    ok = client.post("/api/auth/otp/verify", json={"phone": "9800000002", "code": code, "pin": "123456"}).json()
+    assert ok["status"] == "signed_in"
+
+
+def test_otp_wrong_code_locks_after_five(client):
+    code = client.post("/api/auth/otp/request", json={"phone": "9800000003"}).json()["demo_code"]
+    wrong = "000000" if code != "000000" else "111111"
+    for _ in range(5):
+        client.post("/api/auth/otp/verify", json={"phone": "9800000003", "code": wrong})
+    assert client.post("/api/auth/otp/verify", json={"phone": "9800000003", "code": code}).status_code == 429
+
+
+def test_otp_only_account_deletes_with_code(client, monkeypatch):
+    import app.routers.otp as otp
+
+    monkeypatch.setattr(otp, "RESEND_S", 0)
+    code = client.post("/api/auth/otp/request", json={"phone": "9800000004"}).json()["demo_code"]
+    tok = client.post("/api/auth/otp/verify", json={"phone": "9800000004", "code": code}).json()["signup_token"]
+    me = client.post("/api/auth/otp/complete", json={"signup_token": tok, "name": "Ravi"}).json()
+    assert me["user"]["has_pin"] is False
+    assert client.post("/api/auth/delete-account", json={}).status_code == 401
+    dcode = client.post("/api/auth/otp/request", json={"phone": "9800000004", "purpose": "delete"}).json()["demo_code"]
+    assert client.post("/api/auth/delete-account", json={"code": dcode}).status_code == 204

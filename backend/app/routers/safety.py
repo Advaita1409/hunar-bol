@@ -75,7 +75,8 @@ def report(uid: str, body: ReportIn, request: Request, user: dict = Depends(curr
 
 
 class DeleteIn(BaseModel):
-    pin: str = Field(pattern=r"^\d{6}$")
+    pin: str | None = Field(default=None, pattern=r"^\d{6}$")
+    code: str | None = Field(default=None, pattern=r"^\d{6}$")  # for accounts without a PIN (OTP sign-up)
 
 
 @router.post("/auth/delete-account", status_code=204)
@@ -85,9 +86,16 @@ def delete_account(body: DeleteIn, request: Request, response: Response, user: d
     side. The phone number is freed. Needs the PIN again so a borrowed phone can't do it."""
     uid, owner = user["id"], f"u:{user['id']}"
     with connect() as c:
-        u = c.execute("SELECT pin_hash, pin_salt FROM users WHERE id = ?", (uid,)).fetchone()
-        if not verify_pin(body.pin, u["pin_hash"], u["pin_salt"]):
-            raise HTTPException(status_code=401, detail="wrong PIN")
+        u = c.execute("SELECT phone, pin_hash, pin_salt FROM users WHERE id = ?", (uid,)).fetchone()
+        if u["pin_hash"]:
+            if not body.pin or not verify_pin(body.pin, u["pin_hash"], u["pin_salt"]):
+                raise HTTPException(status_code=401, detail="wrong PIN")
+        else:
+            from app.routers.otp import check_code
+
+            if not body.code:
+                raise HTTPException(status_code=401, detail="code required")
+            check_code(c, u["phone"], body.code, "delete")
         for table in ("entries", "payments", "profiles", "complaints", "avatars"):
             c.execute(f"DELETE FROM {table} WHERE device_id = ?", (owner,))
         for table in ("seeker_profiles", "provider_profiles", "notifications", "sessions"):

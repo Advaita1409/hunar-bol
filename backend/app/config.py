@@ -51,6 +51,10 @@ class Settings:
     # Sarvam AI powers speech-to-text and text-to-speech. Without a key the voice endpoints
     # answer 503 "key not set" and the app keeps using the browser's own speech engine.
     gemini_api_key: str
+    sms_provider: str
+    twilio_sid: str
+    twilio_token: str
+    twilio_from: str
     sarvam_api_key: str
     sarvam_base_url: str
     sarvam_stt_model: str
@@ -77,6 +81,11 @@ def get_settings() -> Settings:
         ai_api_version=os.getenv("AI_API_VERSION", ""),
         # Google AI Studio key: speech to text, text to speech and understanding. Preferred over Sarvam.
         gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),
+        # OTP delivery. Empty = demo mode (the code is shown on screen).
+        sms_provider=os.getenv("SMS_PROVIDER", "").strip().lower(),
+        twilio_sid=os.getenv("TWILIO_ACCOUNT_SID", "").strip(),
+        twilio_token=os.getenv("TWILIO_AUTH_TOKEN", "").strip(),
+        twilio_from=os.getenv("TWILIO_FROM", "").strip(),
         sarvam_api_key=os.getenv("SARVAM_API_KEY", "").strip(),
         sarvam_base_url=os.getenv("SARVAM_BASE_URL", "https://api.sarvam.ai"),
         sarvam_stt_model=os.getenv("SARVAM_STT_MODEL", "saaras:v3"),

@@ -29,7 +29,7 @@ export type ProviderProfile = {
   jobs_done: number;
 };
 export type Me = {
-  user: { id: string; phone: string; name: string; language: string; active_role: Role };
+  user: { id: string; phone: string; name: string; language: string; active_role: Role; has_pin?: boolean };
   profiles: { seeker: SeekerProfile | null; provider: ProviderProfile | null };
 };
 
@@ -77,6 +77,8 @@ type Ctx = {
   login: (phone: string, pin: string) => Promise<Me>;
   register: (body: { phone: string; pin: string; name: string; role: Role; language: string }) => Promise<Me>;
   logout: () => Promise<void>;
+  /** Adopt a session the API just started (OTP verify / complete). */
+  acceptSession: (m: Me) => Me;
   switchRole: (role: Role) => Promise<Me>;
   saveProfile: (role: Role, body: Partial<SeekerProfile & ProviderProfile>) => Promise<Me>;
   refresh: () => Promise<void>;
@@ -126,6 +128,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       refresh,
       login: async (phone, pin) => signedIn(await api<Me>("/api/auth/login", { method: "POST", json: { phone, pin } })),
       register: async (body) => signedIn(await api<Me>("/api/auth/register", { method: "POST", json: body })),
+      acceptSession: signedIn,
       logout: async () => {
         await api("/api/auth/logout", { method: "POST" }).catch(() => undefined);
         for (const k of [...LEDGER_KEYS, KNOWN_KEY]) window.localStorage.removeItem(k);

@@ -52,7 +52,7 @@ class Login(BaseModel):
 
 
 class ChangePin(BaseModel):
-    pin: str = Field(pattern=r"^\d{6}$")
+    pin: str | None = Field(default=None, pattern=r"^\d{6}$")  # not needed to set a first PIN
     new_pin: str = Field(pattern=r"^\d{6}$")
 
 
@@ -111,7 +111,7 @@ def _claim_device(c, user_id: str, device: str | None) -> int:
 
 
 def me_payload(c, user_id: str) -> dict:
-    u = c.execute("SELECT id, phone, display_name, language, active_role FROM users WHERE id = ?", (user_id,)).fetchone()
+    u = c.execute("SELECT id, phone, display_name, language, active_role, pin_hash FROM users WHERE id = ?", (user_id,)).fetchone()
     s = c.execute("SELECT name, city, area, address_note FROM seeker_profiles WHERE user_id = ?", (user_id,)).fetchone()
     p = c.execute(
         "SELECT name, trade, skills, areas, city, experience_years, daily_rate, languages, available, rating_sum, rating_count, jobs_done "
@@ -123,7 +123,7 @@ def me_payload(c, user_id: str) -> dict:
         prov["available"] = bool(prov["available"])
         prov["rating"] = round(prov["rating_sum"] / prov["rating_count"], 1) if prov["rating_count"] else None
     return {
-        "user": {"id": u["id"], "phone": u["phone"], "name": u["display_name"], "language": u["language"], "active_role": u["active_role"]},
+        "user": {"id": u["id"], "phone": u["phone"], "name": u["display_name"], "language": u["language"], "active_role": u["active_role"], "has_pin": bool(u["pin_hash"])},
         "profiles": {"seeker": dict(s) if s else None, "provider": prov},
     }
 
@@ -165,7 +165,7 @@ def login(body: Login, request: Request, response: Response, x_device_id: str | 
         if fails >= MAX_FAILS:
             raise HTTPException(status_code=429, detail=f"too many wrong PINs, try again in {LOCK_MIN} minutes")
         u = c.execute("SELECT id, pin_hash, pin_salt, status FROM users WHERE phone = ?", (body.phone,)).fetchone()
-        ok = bool(u) and verify_pin(body.pin, u["pin_hash"], u["pin_salt"]) and u["status"] == "active"
+        ok = bool(u) and bool(u["pin_hash"]) and verify_pin(body.pin, u["pin_hash"], u["pin_salt"]) and u["status"] == "active"
         c.execute(
             "INSERT INTO login_attempts (id, phone, ip, success, created_at) VALUES (?,?,?,?,?)",
             (str(uuid.uuid4()), body.phone, ip, 1 if ok else 0, now_iso()),
@@ -237,7 +237,7 @@ def change_pin(body: ChangePin, request: Request, user: dict = Depends(current_u
     """Change PIN with the current one. Every other session of this account is signed out."""
     with connect() as c:
         u = c.execute("SELECT pin_hash, pin_salt FROM users WHERE id = ?", (user["id"],)).fetchone()
-        if not verify_pin(body.pin, u["pin_hash"], u["pin_salt"]):
+        if u["pin_hash"] and (not body.pin or not verify_pin(body.pin, u["pin_hash"], u["pin_salt"])):
             raise HTTPException(status_code=401, detail="wrong PIN")
         h, salt = hash_pin(body.new_pin)
         c.execute("UPDATE users SET pin_hash=?, pin_salt=?, updated_at=? WHERE id=?", (h, salt, now_iso(), user["id"]))
