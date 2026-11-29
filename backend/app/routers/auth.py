@@ -51,6 +51,11 @@ class Login(BaseModel):
         return _phone(v)
 
 
+class ChangePin(BaseModel):
+    pin: str = Field(pattern=r"^\d{6}$")
+    new_pin: str = Field(pattern=r"^\d{6}$")
+
+
 class Switch(BaseModel):
     role: Role = Field(pattern=r"^(seeker|provider)$")
 
@@ -228,13 +233,13 @@ def put_provider(body: ProviderProfile, user: dict = Depends(current_user)):
 
 
 @router.post("/pin", status_code=204)
-def change_pin(body: Login, request: Request, new_pin: str = Header(alias="X-New-Pin", pattern=r"^\d{6}$"), user: dict = Depends(current_user)):
-    """Change PIN: body carries the current phone+PIN; X-New-Pin the new one. Other sessions are revoked."""
+def change_pin(body: ChangePin, request: Request, user: dict = Depends(current_user)):
+    """Change PIN with the current one. Every other session of this account is signed out."""
     with connect() as c:
-        u = c.execute("SELECT pin_hash, pin_salt, phone FROM users WHERE id = ?", (user["id"],)).fetchone()
-        if u["phone"] != body.phone or not verify_pin(body.pin, u["pin_hash"], u["pin_salt"]):
+        u = c.execute("SELECT pin_hash, pin_salt FROM users WHERE id = ?", (user["id"],)).fetchone()
+        if not verify_pin(body.pin, u["pin_hash"], u["pin_salt"]):
             raise HTTPException(status_code=401, detail="wrong PIN")
-        h, salt = hash_pin(new_pin)
+        h, salt = hash_pin(body.new_pin)
         c.execute("UPDATE users SET pin_hash=?, pin_salt=?, updated_at=? WHERE id=?", (h, salt, now_iso(), user["id"]))
         c.execute("UPDATE sessions SET revoked_at=? WHERE user_id=? AND id <> ? AND revoked_at IS NULL", (now_iso(), user["id"], user["session_id"]))
         audit(c, user["id"], "change_pin", "user", user["id"], {}, client_ip(request))

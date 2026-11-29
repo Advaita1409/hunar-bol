@@ -50,5 +50,6 @@ def device_id(x_device_id: str = Header(default="local"), user: dict | None = De
 
 
 def client_ip(request: Request) -> str:
-    fwd = request.headers.get("x-forwarded-for", "")
-    return (fwd.split(",")[0].strip() if fwd else (request.client.host if request.client else ""))[:64]
+    """Caller's IP. Behind Railway/Vercel, uvicorn --proxy-headers has already resolved
+    X-Forwarded-For into request.client, so a client cannot spoof it to dodge rate limits."""
+    return (request.client.host if request.client else "")[:64]

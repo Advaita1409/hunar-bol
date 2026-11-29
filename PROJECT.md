@@ -1,0 +1,58 @@
+# Hunar Bol: project overview
+
+Voice-first work platform for India's tradespeople. One account, two personas:
+**Main kaam karta hoon** (worker / service provider) and **Kaam karwana hai** (customer / job seeker).
+Built for the Build for Bharat hackathon (Round 2: 27–30 Nov 2026; theme: Livelihoods and small business).
+
+## Run it
+
+```bash
+docker compose up --build     # http://localhost:3000 (no keys, no .env)
+```
+
+## Documents
+
+| Doc | What |
+|---|---|
+| [HLD](docs/HLD.md) | product, context, building blocks, flows, quality attributes, risks |
+| [LLD](docs/LLD.md) | modules, state machine, authorisation, matching, error model |
+| [Database design](docs/DATABASE_DESIGN.md) | flat tables, indexes, migration strategy |
+| [API spec](docs/API_SPEC.md) | every endpoint |
+| [AI architecture](docs/AI_ARCHITECTURE.md) | voice + NLU pipeline, provider comparison and recommendation |
+| [Security](docs/SECURITY.md) | controls and known gaps |
+| [Deployment](docs/DEPLOYMENT.md) | local, Railway, Vercel |
+| [CI/CD](docs/CI_CD.md) | workflows, approval gate, secrets |
+| [Testing](docs/TESTING.md) | what is tested and how |
+| [Gap analysis](docs/GAP_ANALYSIS.md) | Round 2 compliance, functional/NFR/security/deploy/monitoring/AI gaps |
+| [UI/UX guidelines](docs/UI_UX_GUIDELINES.md) | design principles and patterns |
+| [Concept](docs/concept.md), [TRD](docs/TRD.md), [Pitch](docs/pitch-deck.md), [Demo script](docs/demo-script.md) | product and submission material |
+
+## Architecture at a glance
+
+Next.js 15 web app (Vercel) → same-origin `/api` → FastAPI (Railway) → PostgreSQL (Railway;
+SQLite locally). Optional providers: Sarvam (Indic speech), OpenAI/Azure OpenAI (understanding).
+Everything optional has a free fallback.
+
+## Assumptions
+
+- A1: "Job Seeker" = the person who needs work done; "Service Provider / Job Completer" = the worker.
+- A2: "Falcon Dev URL" = the stable URL of the dev deployment (Vercel preview alias pointing at the
+  Railway dev API); the pipeline smoke-tests it before the production approval.
+- A3: Phone + 6-digit PIN is acceptable for the prototype; OTP comes in Round 3.
+
+## Changelog
+
+Update this list with every architecture, schema, API, deployment or feature change.
+
+| Date | Change | Type |
+|---|---|---|
+| 2026-11-29 | Frontend: sign-in/sign-up, persona switch, voice job posting with clarifying questions, worker job feed, job detail with chat, inbox, account | feature |
+| 2026-11-29 | API: change PIN takes the new PIN in the body; analytics restricted to `ADMIN_PHONES`; client IP from proxy-resolved address | security, API |
+| 2026-11-29 | Backend: accounts with two personas, sessions, lockout, rate limit; jobs, matching, responses, chat, notifications, events, audit; `/api/ai/understand` | feature, API |
+| 2026-11-29 | Schema: migration 0002 (users, sessions, login_attempts, seeker/provider profiles, jobs, job_responses, messages, notifications, events, audit_log, entries.job_id) | schema |
+| 2026-11-29 | Database layer: SQLite or PostgreSQL via `DATABASE_URL`; forward-only SQL migrations (0001 baseline) | architecture |
+| 2026-11-29 | Observability: request ids, JSON logs, security headers, `/api/ready`, `/api/metrics`, optional Sentry | architecture |
+| 2026-11-29 | Deployment: `railway.json`, `vercel.json`, CI (SQLite + Postgres + compose smoke), deploy pipeline with manual approval | deployment |
+| 2026-11-28 | Clay-portrait avatars on a light studio backdrop | feature |
+| 2026-11-27 | Avatars API, Docker `BACKEND_URL` fix, docs | feature |
+| 2026-11-27 | Workshop redesign, 3D Avatar Studio, Saathi voice assistant | feature |

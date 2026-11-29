@@ -134,3 +134,13 @@ def test_ops_endpoints(client):
     r = client.get("/api/health")
     assert r.headers["x-content-type-options"] == "nosniff" and r.headers["x-request-id"]
     assert "requests" in client.get("/api/metrics").json()
+
+
+def test_change_pin_and_admin_only_analytics(client, monkeypatch):
+    h = signup(client, "9666666666")
+    assert client.post("/api/auth/pin", json={"pin": "000000", "new_pin": "654321"}, headers=h).status_code == 401
+    assert client.post("/api/auth/pin", json={"pin": "123456", "new_pin": "654321"}, headers=h).status_code == 204
+    assert client.post("/api/auth/login", json={"phone": "9666666666", "pin": "654321"}).status_code == 200
+    assert client.get("/api/analytics/summary", headers=h).status_code == 403
+    monkeypatch.setenv("ADMIN_PHONES", "9666666666")
+    assert client.get("/api/analytics/summary", headers=h).json()["events"]["signup"] == 1

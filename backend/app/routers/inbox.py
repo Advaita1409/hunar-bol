@@ -1,7 +1,8 @@
 """Notifications inbox, analytics summary and the AI understanding gateway."""
 import logging
+import os
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from app.db import connect, now_iso
@@ -45,7 +46,10 @@ def track(body: EventIn, user: dict | None = Depends(optional_user)):
 
 @router.get("/analytics/summary")
 def analytics(user: dict = Depends(current_user)):
-    """Funnel counts for the team dashboard (signups → jobs → responses → closed)."""
+    """Funnel counts for the team dashboard (signups → jobs → responses → closed). Admins only."""
+    admins = {p.strip()[-10:] for p in os.getenv("ADMIN_PHONES", "").split(",") if p.strip()}
+    if user["phone"] not in admins:
+        raise HTTPException(status_code=403, detail="admins only")
     with connect() as c:
         rows = c.execute("SELECT name, COUNT(*) AS n FROM events GROUP BY name ORDER BY n DESC").fetchall()
         jobs = c.execute("SELECT status, COUNT(*) AS n FROM jobs GROUP BY status").fetchall()
