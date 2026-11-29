@@ -1,0 +1,78 @@
+name: Deploy
+# Hosting: Vercel (web + FastAPI as Python functions); database: Supabase PostgreSQL.
+# One Vercel project per app per environment, each with its own URL and its own Supabase database:
+#   Dev:  hunar-bol-api-dev, hunar-bol-web-dev   (https://hunar-bol-web-dev.vercel.app)
+#   Prod: hunar-bol-api,     hunar-bol-web
+# dev  branch → CI → deploy Dev → smoke test Dev
+# main branch → CI → smoke test Dev (UAT gate) → manual approval ("production" environment) → deploy Prod → smoke Prod
+# Migrations: applied by the API on its first database connection (same files on both environments).
+on:
+  push:
+    branches: [dev, main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref_name }}
+  cancel-in-progress: false
+permissions:
+  contents: read
+
+env:
+  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  deploy-dev:
+    if: github.ref_name == 'dev' && vars.DEV_WEB_URL != ''
+    needs: ci
+    runs-on: ubuntu-latest
+    environment:
+      name: dev
+      url: ${{ vars.DEV_WEB_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy API (Dev)
+        working-directory: backend
+        env: { VERCEL_PROJECT_ID: "${{ vars.DEV_API_PROJECT_ID }}" }
+        run: npx -y vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN"
+      - name: Deploy web (Dev)
+        working-directory: frontend
+        env: { VERCEL_PROJECT_ID: "${{ vars.DEV_WEB_PROJECT_ID }}" }
+        run: npx -y vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN"
+      - name: Smoke test Dev
+        run: scripts/smoke.sh "${{ vars.DEV_WEB_URL }}"
+        env: { API_URL: "${{ vars.DEV_API_URL }}" }
+
+  uat-dev:
+    if: github.ref_name == 'main' && vars.DEV_WEB_URL != ''
+    needs: ci
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Smoke test Dev before promoting
+        run: scripts/smoke.sh "${{ vars.DEV_WEB_URL }}"
+        env: { API_URL: "${{ vars.DEV_API_URL }}" }
+
+  deploy-prod:
+    if: github.ref_name == 'main'
+    needs: uat-dev
+    runs-on: ubuntu-latest
+    environment:
+      name: production   # required reviewers = the approval gate
+      url: ${{ vars.PROD_WEB_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy API (Prod)
+        working-directory: backend
+        env: { VERCEL_PROJECT_ID: "${{ vars.PROD_API_PROJECT_ID }}" }
+        run: npx -y vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN"
+      - name: Deploy web (Prod)
+        working-directory: frontend
+        env: { VERCEL_PROJECT_ID: "${{ vars.PROD_WEB_PROJECT_ID }}" }
+        run: npx -y vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN"
+      - name: Smoke test Prod
+        run: scripts/smoke.sh "${{ vars.PROD_WEB_URL }}"
+        env: { API_URL: "${{ vars.PROD_API_URL }}" }

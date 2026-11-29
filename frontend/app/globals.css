@@ -1,0 +1,280 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  /* Workshop palette. "saffron" is the historical utility name for the signal colour:
+     an acid chalk-line lime used only as a fill (with ink text) or on ink panels. */
+  --color-saffron: oklch(0.91 0.19 120);
+  --color-saffron-deep: oklch(0.84 0.2 122);
+  --color-leaf: oklch(0.58 0.14 152);
+  --color-ink: oklch(0.19 0.012 120);
+  --color-mist: oklch(0.95 0.012 95);
+  --color-brick: oklch(0.6 0.16 38);
+  --color-signal: oklch(0.86 0.16 88); /* safety yellow */
+  --font-display: var(--font-bricolage), var(--font-sans);
+}
+
+body {
+  min-height: 100dvh;
+  font-feature-settings: "ss01", "cv11";
+}
+
+/* Display type: tight, heavy, confident. Body stays in the sans for long reading. */
+h1, h2, .font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+h1 { font-weight: 800; }
+
+/* Small mono labels, like measurements on a drawing. */
+.label-mono {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Blueprint grid used behind the avatar. */
+.blueprint {
+  background-color: var(--color-ink);
+  background-image:
+    linear-gradient(oklch(1 0 0 / 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, oklch(1 0 0 / 0.06) 1px, transparent 1px),
+    linear-gradient(oklch(1 0 0 / 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, oklch(1 0 0 / 0.025) 1px, transparent 1px);
+  background-size: 48px 48px, 48px 48px, 12px 12px, 12px 12px;
+}
+
+@keyframes ring {
+  0% { transform: scale(0.9); opacity: 0.55; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+@keyframes bar {
+  0%, 100% { transform: scaleY(0.25); }
+  50% { transform: scaleY(1); }
+}
+@keyframes rise {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.animate-ring { animation: ring 1.6s ease-out infinite; }
+.animate-rise { animation: rise 0.18s ease-out both; }
+.wave-bar { animation: bar 0.9s ease-in-out infinite; transform-origin: center; }
+@keyframes slide {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+.animate-slide { animation: slide 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+/* Display preferences from Settings */
+html[data-text="large"] { font-size: 118%; }
+html[data-contrast="high"] {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0 0 0);
+  --muted-foreground: oklch(0.25 0 0);
+  --border: oklch(0.45 0 0);
+  --input: oklch(0.45 0 0);
+  --primary: oklch(0.5 0.2 40);
+}
+html[data-contrast="high"] body { background-image: none; }
+html[data-contrast="high"] :focus-visible { outline: 3px solid #000; outline-offset: 2px; }
+
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ring, .animate-rise, .animate-slide, .wave-bar { animation: none; }
+}
+
+/* Printing the wage report hides the app chrome */
+@media print {
+  body { background: #fff; }
+  .no-print { display: none !important; }
+  main { max-width: none !important; padding: 0 !important; }
+}
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --font-sans: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --background: oklch(0.955 0.012 95);
+  --foreground: oklch(0.19 0.012 120);
+  --card: oklch(0.985 0.006 95);
+  --card-foreground: oklch(0.19 0.012 120);
+  --popover: oklch(0.985 0.006 95);
+  --popover-foreground: oklch(0.19 0.012 120);
+  --primary: oklch(0.19 0.012 120);
+  --primary-foreground: oklch(0.97 0.01 95);
+  --secondary: oklch(0.94 0.07 118);
+  --secondary-foreground: oklch(0.3 0.06 125);
+  --muted: oklch(0.925 0.012 95);
+  --muted-foreground: oklch(0.44 0.015 110);
+  --accent: oklch(0.92 0.02 100);
+  --accent-foreground: oklch(0.19 0.012 120);
+  --destructive: oklch(0.55 0.17 35);
+  --border: oklch(0.86 0.012 100);
+  --input: oklch(0.8 0.012 100);
+  --ring: oklch(0.62 0.17 125);
+  --chart-1: oklch(0.84 0.2 122);
+  --chart-2: oklch(0.68 0.15 160);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.19 0.012 120);
+  --sidebar-foreground: oklch(0.95 0.01 95);
+  --sidebar-primary: oklch(0.2 0.015 60);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.27 0.012 120);
+  --sidebar-accent-foreground: oklch(0.97 0.01 95);
+  --sidebar-border: oklch(0.3 0.012 120);
+  --sidebar-ring: oklch(0.708 0 0);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  button:not(:disabled), [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+/* ---------- Surfaces ----------
+   Flat paper surfaces with hairline rules. Depth is reserved for the avatar itself. */
+
+.surface-3d {
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 0 oklch(0.19 0.012 120 / 0.04);
+}
+.surface-3d-dark {
+  background-color: var(--color-ink);
+  color: oklch(0.97 0.01 95);
+}
+
+/* Kept as a no-op so older markup stays valid; nothing tilts any more. */
+.tilt { position: relative; }
+.tilt-shine { display: none; }
+.lift { transform: none; }
+
+/* Pressable keys: a 2px ink edge that the button sinks into when pressed. */
+.key-3d {
+  box-shadow: 0 2px 0 var(--key-edge, var(--color-ink));
+  transform: translateY(0);
+  transition: transform 0.06s ease-out, box-shadow 0.06s ease-out;
+}
+.key-3d:active { transform: translateY(2px); box-shadow: 0 0 0 var(--key-edge, var(--color-ink)); }
+
+/* Icon tile: a solid swatch with an ink glyph. Tone comes from --tile-a. */
+.tile-3d {
+  background: var(--tile-a, var(--color-saffron));
+  color: var(--color-ink);
+  border: 1px solid oklch(0.19 0.012 120 / 0.12);
+}
+
+/* The talk button: a solid signal-coloured disc with an ink ring. It is the main control, not decoration. */
+.orb {
+  background: var(--color-saffron);
+  color: var(--color-ink);
+  box-shadow: inset 0 0 0 3px var(--color-ink);
+  transition: transform 0.08s ease-out, background-color 0.15s;
+}
+.orb:hover { background: var(--color-saffron-deep); }
+.orb:active { transform: scale(0.97); }
+.orb-floor { display: none; }
+.animate-float { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ring, .wave-bar { animation: none; }
+}
+
+/* Portrait studio: warm photo-backdrop grey with hairline cells and "+" registration marks,
+   the setting the avatars are shown in (light, like a clay-figure photo shoot). */
+.studio {
+  background-color: oklch(0.962 0.005 60);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cpath d='M0 .5h160M.5 0v160' stroke='%23000' stroke-opacity='.07'/%3E%3Cpath d='M154 0v6M0 154h6M160 154h-6M154 160v-6' stroke='%23000' stroke-opacity='.25'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+  background-position: -1px -1px;
+  color: var(--color-ink);
+}

@@ -1,0 +1,24 @@
+FROM node:20-alpine AS deps
+WORKDIR /app
+COPY package.json ./
+RUN npm install --no-audit --no-fund
+
+FROM node:20-alpine AS build
+WORKDIR /app
+# Next.js fixes the /api proxy target at build time, so it must point at the api service here.
+ARG BACKEND_URL=http://api:8080
+ENV BACKEND_URL=$BACKEND_URL
+COPY --from=deps /app/node_modules ./node_modules
+COPY . .
+RUN npm run build
+
+FROM node:20-alpine AS run
+WORKDIR /app
+ENV NODE_ENV=production
+RUN addgroup -S app && adduser -S app -G app
+COPY --from=build /app/.next/standalone ./
+COPY --from=build /app/.next/static ./.next/static
+COPY --from=build /app/public ./public
+USER app
+EXPOSE 3000
+CMD ["node", "server.js"]
