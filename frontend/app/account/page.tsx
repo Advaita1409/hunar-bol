@@ -9,7 +9,7 @@ import { Button, Card, Field, SectionTitle, Toggle } from "@/components/kit";
 import { PageHeader } from "@/components/PageHeader";
 import { SignInGate } from "@/components/jobs/shared";
 import { PersonaSwitch } from "@/components/PersonaSwitch";
-import { TRADES, useAuth, type ProviderProfile, type SeekerProfile } from "@/lib/auth";
+import { api, TRADES, useAuth, type ProviderProfile, type SeekerProfile } from "@/lib/auth";
 import { useI18n, type Key } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -88,6 +88,8 @@ export default function AccountPage() {
         </Card>
       </section>
 
+      <DeleteAccount />
+
       <section className="grid gap-4">
         <SectionTitle>{t("seekerProfile")}</SectionTitle>
         <Card>
@@ -102,5 +104,48 @@ export default function AccountPage() {
         </Card>
       </section>
     </div>
+  );
+}
+
+function DeleteAccount() {
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const [pin, setPin] = useState("");
+  const [error, setError] = useState("");
+  return (
+    <section className="order-last grid gap-3 rounded-2xl border border-destructive/30 p-4">
+      <p className="font-semibold">{t("deleteAccount")}</p>
+      <p className="text-sm text-muted-foreground">{t("deleteAccountBody")}</p>
+      {!open ? (
+        <Button variant="danger" icon="trash" className="justify-self-start" onClick={() => setOpen(true)}>
+          {t("deleteAccount")}
+        </Button>
+      ) : (
+        <form
+          className="grid gap-3"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            try {
+              await api("/api/auth/delete-account", { method: "POST", json: { pin } });
+              for (const k of Object.keys(window.localStorage)) if (k.startsWith("hunarbol.") && k !== "hunarbol.lang.v1") window.localStorage.removeItem(k);
+              window.location.replace("/login");
+            } catch (err) {
+              setError(err instanceof Error ? err.message : t("apiOffline"));
+            }
+          }}
+        >
+          <Field label={t("pinLabel")} type="password" inputMode="numeric" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))} />
+          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+          <div className="flex gap-2">
+            <Button variant="danger" type="submit" disabled={pin.length !== 6}>
+              {t("deleteForever")}
+            </Button>
+            <Button variant="ghost" type="button" onClick={() => setOpen(false)}>
+              {t("cancel")}
+            </Button>
+          </div>
+        </form>
+      )}
+    </section>
   );
 }

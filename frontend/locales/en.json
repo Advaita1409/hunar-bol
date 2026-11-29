@@ -541,5 +541,21 @@
   "sayYesNo": "Say \"haan\" or \"nahi\"",
   "sayDone": "Say \"kaam ho gaya\" when finished",
   "didntCatch": "Didn't catch that. Try again.",
-  "retry": "Try again"
+  "retry": "Try again",
+  "payTitle": "Record payment to the worker",
+  "paidSoFar": "Paid so far: {amount}",
+  "markPaid": "Paid",
+  "paidDone": "{amount} paid",
+  "reportBlock": "Report or block this person",
+  "reportWhy": "What happened? They will be blocked for you.",
+  "reportDone": "Reported and blocked. Thank you.",
+  "report_no_show": "Didn't show up",
+  "report_fraud": "Fraud",
+  "report_abuse": "Abusive",
+  "report_unsafe": "Felt unsafe",
+  "report_unpaid": "Didn't pay",
+  "report_other": "Something else",
+  "deleteAccount": "Delete my account",
+  "deleteAccountBody": "Removes your wage record, profiles, avatars and notifications, and frees your number. This cannot be undone.",
+  "deleteForever": "Delete forever"
 }

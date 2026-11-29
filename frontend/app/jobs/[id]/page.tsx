@@ -40,6 +40,7 @@ export default function JobPage() {
   const [rating, setRating] = useState(0);
   const [review, setReview] = useState("");
   const [busy, setBusy] = useState(false);
+  const [payAmt, setPayAmt] = useState("");
 
   const load = useCallback(async () => {
     try {
@@ -213,8 +214,90 @@ export default function JobPage() {
         </Card>
       )}
 
+      {/* Job Provider records payment; it lands in the worker's wage record */}
+      {mine && (job.status === "done" || job.status === "closed") && (
+        <Card>
+          <p className="font-semibold">{t("payTitle")}</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {t("paidSoFar", { amount: money(job.paid_amount ?? 0) })}
+            {job.budget > 0 && ` · ${t("jobBudget")} ${money(job.budget)}`}
+          </p>
+          {!(job.budget > 0 && (job.paid_amount ?? 0) >= job.budget) && <form
+            className="mt-3 flex gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const amount = Number(payAmt.replace(/\D/g, ""));
+              if (amount > 0) void act("pay", { amount }, t("paidDone", { amount: money(amount) })).then(() => setPayAmt(""));
+            }}
+          >
+            <input
+              inputMode="numeric"
+              value={payAmt}
+              onChange={(e) => setPayAmt(e.target.value.replace(/\D/g, "").slice(0, 7))}
+              placeholder={money(Math.max(0, job.budget - (job.paid_amount ?? 0)) || 500)}
+              aria-label={t("payTitle")}
+              className="h-12 min-w-0 flex-1 rounded-xl border bg-background px-3 text-base"
+            />
+            <Button variant="success" icon="rupee" type="submit" disabled={busy || !payAmt}>
+              {t("markPaid")}
+            </Button>
+          </form>}
+        </Card>
+      )}
+      {!mine && iAmAssigned && (job.paid_amount ?? 0) > 0 && (
+        <Card>
+          <p className="font-semibold text-emerald-800">{t("paidDone", { amount: money(job.paid_amount ?? 0) })}</p>
+        </Card>
+      )}
+
+      {/* Report and block the other side */}
+      {(mine ? chatWith : job.seeker_id) && (
+        <ReportButton userId={(mine ? chatWith : job.seeker_id)!} jobId={job.id} />
+      )}
+
       {chatWith && job.status !== "cancelled" && (mine || job.status === "open" || iAmAssigned) && <Chat jobId={job.id} providerId={chatWith} />}
     </div>
+  );
+}
+
+function ReportButton({ userId, jobId }: { userId: string; jobId: string }) {
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const [done, setDone] = useState(false);
+  const reasons = ["no_show", "fraud", "abuse", "unsafe", "unpaid", "other"] as const;
+  if (done) return <p className="text-sm text-muted-foreground">{t("reportDone")}</p>;
+  if (!open)
+    return (
+      <button type="button" onClick={() => setOpen(true)} className="justify-self-start text-sm font-semibold text-destructive underline underline-offset-4">
+        {t("reportBlock")}
+      </button>
+    );
+  return (
+    <Card>
+      <p className="font-semibold">{t("reportWhy")}</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {reasons.map((r) => (
+          <button
+            key={r}
+            type="button"
+            onClick={async () => {
+              try {
+                await api(`/api/users/${userId}/report`, { method: "POST", json: { reason: r, job_id: jobId, block: true } });
+                setDone(true);
+              } catch (e) {
+                toast.error(e instanceof Error ? e.message : t("apiOffline"));
+              }
+            }}
+            className="h-10 rounded-lg border px-3 text-sm font-medium hover:border-destructive"
+          >
+            {t(`report_${r}` as "report_other")}
+          </button>
+        ))}
+        <button type="button" onClick={() => setOpen(false)} className="h-10 px-3 text-sm text-muted-foreground">
+          {t("cancel")}
+        </button>
+      </div>
+    </Card>
   );
 }
 

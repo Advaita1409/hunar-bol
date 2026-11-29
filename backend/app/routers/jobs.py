@@ -14,12 +14,13 @@ from app.deps import client_ip, current_user
 from app.services.matching import avatars_for, job_matches_provider, rank_providers
 from app.services.nlu import understand_job
 from app.services.records import audit, event, notify
+from app.routers.safety import blocked_ids, is_blocked
 
 router = APIRouter(prefix="/api/jobs", tags=["jobs"])
 
 JOB_COLS = (
     "id, seeker_id, trade, title, description, area, city, budget, scheduled_for, status, "
-    "assigned_provider_id, transcript, seeker_rating, seeker_review, created_at, updated_at"
+    "assigned_provider_id, transcript, seeker_rating, seeker_review, paid_amount, created_at, updated_at"
 )
 
 
@@ -134,10 +135,11 @@ def list_jobs(
             f"SELECT {JOB_COLS} FROM jobs WHERE assigned_provider_id = ? ORDER BY updated_at DESC LIMIT 50", (user["id"],)
         ).fetchall()
         responded = {r["job_id"]: r["status"] for r in c.execute("SELECT job_id, status FROM job_responses WHERE provider_id = ?", (user["id"],)).fetchall()}
+        hidden = blocked_ids(c, user["id"])
         feed = []
         for r in open_rows:
             j = dict(r)
-            if responded.get(j["id"]) == "declined":
+            if responded.get(j["id"]) == "declined" or j["seeker_id"] in hidden:
                 continue
             j.update(job_matches_provider(j, p))
             j["my_response"] = responded.get(j["id"])
@@ -185,6 +187,8 @@ def respond(jid: str, body: RespondIn, request: Request, user: dict = Depends(cu
             raise HTTPException(status_code=400, detail="you posted this job")
         if j["status"] != "open":
             raise HTTPException(status_code=409, detail="job is no longer open")
+        if is_blocked(c, user["id"], j["seeker_id"]):
+            raise HTTPException(status_code=404, detail="job not found")
         c.execute(
             "INSERT INTO job_responses (id, job_id, provider_id, status, note, created_at) VALUES (?,?,?,?,?,?) "
             "ON CONFLICT (job_id, provider_id) DO UPDATE SET status = excluded.status, note = excluded.note",
@@ -212,6 +216,8 @@ def assign(jid: str, body: AssignIn, request: Request, user: dict = Depends(curr
             raise HTTPException(status_code=409, detail="job is not open")
         if not c.execute("SELECT 1 FROM provider_profiles WHERE user_id = ?", (body.provider_id,)).fetchone():
             raise HTTPException(status_code=404, detail="worker not found")
+        if is_blocked(c, user["id"], body.provider_id):
+            raise HTTPException(status_code=409, detail="you have blocked this worker")
         c.execute("UPDATE jobs SET status='assigned', assigned_provider_id=?, updated_at=? WHERE id=?", (body.provider_id, now_iso(), jid))
         notify(c, body.provider_id, "job_assigned", "You got the job", j["title"], f"/jobs/{jid}")
         audit(c, user["id"], "assign", "job", jid, {"provider_id": body.provider_id}, client_ip(request))
@@ -260,6 +266,35 @@ def rate(jid: str, body: RateIn, request: Request, user: dict = Depends(current_
         return _job(c, jid)
 
 
+class PayIn(BaseModel):
+    amount: int = Field(gt=0, le=1_000_000)
+
+
+@router.post("/{jid}/pay")
+def pay(jid: str, body: PayIn, request: Request, user: dict = Depends(current_user)):
+    """The Job Provider records money paid for a finished job. It is written into the worker's wage
+    record as a payment against this job, so both sides see the same balance."""
+    with connect() as c:
+        j = _seeker_job(c, jid, user)
+        if j["status"] not in ("done", "closed") or not j["assigned_provider_id"]:
+            raise HTTPException(status_code=409, detail="you can record payment once the work is done")
+        pid = j["assigned_provider_id"]
+        seeker = c.execute("SELECT name FROM seeker_profiles WHERE user_id = ?", (user["id"],)).fetchone()
+        employer = ((seeker["name"] if seeker and seeker["name"] else "") or user["display_name"] or "Customer")[:80]
+        c.execute(
+            "INSERT INTO payments (id, device_id, date, employer, amount, created_at) VALUES (?,?,?,?,?,?)",
+            (str(uuid.uuid4()), f"u:{pid}", date.today().isoformat(), employer, body.amount, now_iso()),
+        )
+        entry = c.execute("SELECT id, amount, paid FROM entries WHERE job_id = ?", (jid,)).fetchone()
+        if entry:
+            c.execute("UPDATE entries SET paid = ? WHERE id = ?", (min(entry["amount"], entry["paid"] + body.amount), entry["id"]))
+        c.execute("UPDATE jobs SET paid_amount = paid_amount + ?, updated_at = ? WHERE id = ?", (body.amount, now_iso(), jid))
+        notify(c, pid, "job_paid", f"₹{body.amount} received", j["title"], f"/jobs/{jid}")
+        audit(c, user["id"], "pay", "job", jid, {"amount": body.amount}, client_ip(request))
+        event(c, "job_paid", user["id"], props={"amount": body.amount})
+        return _job(c, jid)
+
+
 @router.post("/{jid}/cancel")
 def cancel(jid: str, request: Request, user: dict = Depends(current_user)):
     with connect() as c:
@@ -304,6 +339,8 @@ def list_messages(jid: str, provider_id: str | None = None, since: str | None = 
 def send_message(jid: str, body: MessageIn, user: dict = Depends(current_user)):
     with connect() as c:
         j, pid = _thread(c, jid, user, body.provider_id)
+        if is_blocked(c, j["seeker_id"], pid):
+            raise HTTPException(status_code=403, detail="you can't message this person")
         mid = str(uuid.uuid4())
         c.execute("INSERT INTO messages (id, job_id, provider_id, sender_id, body, created_at) VALUES (?,?,?,?,?,?)", (mid, jid, pid, user["id"], body.body.strip(), now_iso()))
         other = pid if user["id"] == j["seeker_id"] else j["seeker_id"]

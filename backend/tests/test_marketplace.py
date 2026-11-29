@@ -135,7 +135,7 @@ def test_ai_understand_asks_clarifying_questions(client):
 
 
 def test_ops_endpoints(client):
-    assert client.get("/api/ready").json()["schema"] == "0002"
+    assert client.get("/api/ready").json()["schema"] == "0003"
     r = client.get("/api/health")
     assert r.headers["x-content-type-options"] == "nosniff" and r.headers["x-request-id"]
     assert "requests" in client.get("/api/metrics").json()
@@ -149,3 +149,56 @@ def test_change_pin_and_admin_only_analytics(client, monkeypatch):
     assert client.get("/api/analytics/summary", headers=h).status_code == 403
     monkeypatch.setenv("ADMIN_PHONES", "9666666666")
     assert client.get("/api/analytics/summary", headers=h).json()["events"]["signup"] == 1
+
+
+def _closed_job(client):
+    seeker = signup(client, "9700000001", role="seeker", name="Meena")
+    worker = signup(client, "9700000002", role="provider", name="Ramesh")
+    client.put("/api/auth/profiles/provider", json={"name": "Ramesh", "trade": "plumber"}, headers=worker)
+    jid = client.post("/api/jobs", json={"trade": "plumber", "area": "Rohini", "budget": 600}, headers=seeker).json()["id"]
+    wid = client.get("/api/auth/me", headers=worker).json()["user"]["id"]
+    client.post(f"/api/jobs/{jid}/responses", json={"status": "interested"}, headers=worker)
+    client.post(f"/api/jobs/{jid}/assign", json={"provider_id": wid}, headers=seeker)
+    return seeker, worker, jid, wid
+
+
+def test_provider_pays_for_job_and_worker_ledger_updates(client):
+    seeker, worker, jid, _ = _closed_job(client)
+    assert client.post(f"/api/jobs/{jid}/pay", json={"amount": 400}, headers=seeker).status_code == 409  # not done yet
+    client.post(f"/api/jobs/{jid}/complete", headers=worker)
+    client.post(f"/api/jobs/{jid}/rate", json={"rating": 4}, headers=seeker)
+    assert client.post(f"/api/jobs/{jid}/pay", json={"amount": 400}, headers=worker).status_code == 403
+    assert client.post(f"/api/jobs/{jid}/pay", json={"amount": 400}, headers=seeker).json()["paid_amount"] == 400
+    entry = client.get("/api/entries", headers=worker).json()[0]
+    assert entry["amount"] == 600 and entry["paid"] == 400
+    assert client.get("/api/payments", headers=worker).json()[0]["amount"] == 400
+    assert client.get("/api/summary", headers=worker).json()["due"] == 200
+
+
+def test_block_hides_jobs_and_stops_messages(client):
+    seeker = signup(client, "9700000011", role="seeker", name="Meena")
+    worker = signup(client, "9700000012", role="provider", name="Ramesh")
+    client.put("/api/auth/profiles/provider", json={"trade": "painter"}, headers=worker)
+    sid = client.get("/api/auth/me", headers=seeker).json()["user"]["id"]
+    wid = client.get("/api/auth/me", headers=worker).json()["user"]["id"]
+    jid = client.post("/api/jobs", json={"trade": "painter", "area": "Saket"}, headers=seeker).json()["id"]
+    assert client.post(f"/api/users/{sid}/report", json={"reason": "abuse"}, headers=worker).status_code == 201
+    assert client.get("/api/jobs", headers=worker).json()["jobs"] == []
+    assert client.post(f"/api/jobs/{jid}/responses", json={"status": "interested"}, headers=worker).status_code == 404
+    assert client.get(f"/api/jobs/{jid}", headers=seeker).json()["matches"] == []
+    assert client.post(f"/api/jobs/{jid}/messages", json={"body": "hi", "provider_id": wid}, headers=seeker).status_code == 403
+    assert client.delete(f"/api/users/{sid}/block", headers=worker).status_code == 204
+    assert len(client.get("/api/jobs", headers=worker).json()["jobs"]) == 1
+
+
+def test_delete_account_removes_personal_data_and_frees_phone(client):
+    seeker, worker, jid, wid = _closed_job(client)
+    client.post("/api/entries", json={"employer": "Sharma ji", "amount": 700}, headers=worker)
+    assert client.post("/api/auth/delete-account", json={"pin": "000000"}, headers=worker).status_code == 401
+    assert client.post("/api/auth/delete-account", json={"pin": "123456"}, headers=worker).status_code == 204
+    assert client.get("/api/auth/me", headers=worker).status_code == 401
+    assert client.post("/api/auth/login", json={"phone": "9700000002", "pin": "123456"}).status_code == 401
+    # The job goes back to open for the Job Provider; the number can register again.
+    assert client.get(f"/api/jobs/{jid}", headers=seeker).json()["status"] == "open"
+    client.cookies.clear()
+    assert client.post("/api/auth/register", json={"phone": "9700000002", "pin": "222222"}).status_code == 201

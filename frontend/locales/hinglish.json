@@ -541,5 +541,21 @@
   "sayYesNo": "\"Haan\" ya \"nahi\" bolo",
   "sayDone": "Kaam poora hone par \"kaam ho gaya\" bolo",
   "didntCatch": "Samajh nahi aaya, phir se bolo.",
-  "retry": "Phir se koshish karo"
+  "retry": "Phir se koshish karo",
+  "payTitle": "Karigar ko diya paisa darj karo",
+  "paidSoFar": "Ab tak diya: {amount}",
+  "markPaid": "De diya",
+  "paidDone": "{amount} diya gaya",
+  "reportBlock": "Shikayat karo ya block karo",
+  "reportWhy": "Kya hua? Woh aapke liye block ho jayenge.",
+  "reportDone": "Shikayat darj, block kar diya. Dhanyavaad.",
+  "report_no_show": "Nahi aaye",
+  "report_fraud": "Dhokha",
+  "report_abuse": "Badtameezi",
+  "report_unsafe": "Asurakshit laga",
+  "report_unpaid": "Paise nahi diye",
+  "report_other": "Kuch aur",
+  "deleteAccount": "Mera khaata mitao",
+  "deleteAccountBody": "Aapka hisaab, profile, avatar aur suchnayein mit jayengi aur number khaali ho jayega. Yeh wapas nahi hoga.",
+  "deleteForever": "Hamesha ke liye mitao"
 }

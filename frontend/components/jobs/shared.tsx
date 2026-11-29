@@ -23,6 +23,7 @@ export type Job = {
   transcript: string;
   seeker_rating: number | null;
   seeker_review: string;
+  paid_amount?: number;
   created_at: string;
   updated_at: string;
   responses?: number;

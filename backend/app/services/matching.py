@@ -34,8 +34,9 @@ def avatars_for(c, user_ids: list[str]) -> dict[str, dict]:
 def rank_providers(c, job: dict, limit: int = 10) -> list[dict]:
     rows = c.execute(
         "SELECT user_id, name, trade, skills, areas, city, experience_years, daily_rate, rating_sum, rating_count, jobs_done "
-        "FROM provider_profiles WHERE trade = ? AND available = 1 AND user_id <> ?",
-        (job["trade"], job["seeker_id"]),
+        "FROM provider_profiles WHERE trade = ? AND available = 1 AND user_id <> ? "
+        "AND user_id NOT IN (SELECT blocked_id FROM blocks WHERE user_id = ? UNION SELECT user_id FROM blocks WHERE blocked_id = ?)",
+        (job["trade"], job["seeker_id"], job["seeker_id"], job["seeker_id"]),
     ).fetchall()
     out = []
     for r in rows:
