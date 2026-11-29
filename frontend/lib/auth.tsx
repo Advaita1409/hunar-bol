@@ -68,7 +68,7 @@ type Ctx = {
   me: Me | null;
   ready: boolean;
   /** "signed-out" when the API answered 401, "offline" when it could not be reached. */
-  state: "loading" | "signed-in" | "signed-out" | "offline";
+  state: "loading" | "signed-in" | "signed-out" | "offline" | "offline-known";
   role: Role;
   login: (phone: string, pin: string) => Promise<Me>;
   register: (body: { phone: string; pin: string; name: string; role: Role; language: string }) => Promise<Me>;
@@ -79,6 +79,8 @@ type Ctx = {
 };
 
 const AuthContext = createContext<Ctx | null>(null);
+// Set while this phone has a signed-in session, so the offline-first ledger still opens without network.
+const KNOWN_KEY = "hunarbol.session.v1";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [me, setMe] = useState<Me | null>(null);
@@ -88,9 +90,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       setMe(await api<Me>("/api/auth/me"));
       setState("signed-in");
+      window.localStorage.setItem(KNOWN_KEY, "1");
     } catch (e) {
       setMe(null);
-      setState(e instanceof ApiError && e.status === 401 ? "signed-out" : "offline");
+      if (e instanceof ApiError && e.status === 401) {
+        window.localStorage.removeItem(KNOWN_KEY);
+        setState("signed-out");
+      } else setState(window.localStorage.getItem(KNOWN_KEY) ? "offline-known" : "offline");
     }
   }, []);
 
@@ -101,6 +107,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signedIn = useCallback((m: Me) => {
     setMe(m);
     setState("signed-in");
+    window.localStorage.setItem(KNOWN_KEY, "1");
     window.dispatchEvent(new Event("hunarbol:auth"));
     void sync(); // pull the account's ledger (including anything this phone had as a guest)
     return m;
@@ -117,11 +124,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       register: async (body) => signedIn(await api<Me>("/api/auth/register", { method: "POST", json: body })),
       logout: async () => {
         await api("/api/auth/logout", { method: "POST" }).catch(() => undefined);
-        for (const k of LEDGER_KEYS) window.localStorage.removeItem(k);
-        setMe(null);
-        setState("signed-out");
-        window.dispatchEvent(new Event("hunarbol:auth"));
-        window.dispatchEvent(new Event("hunarbol:avatars"));
+        for (const k of [...LEDGER_KEYS, KNOWN_KEY]) window.localStorage.removeItem(k);
+        // A full reload to a plain login: nothing of the last person stays in memory, and the
+        // next person doesn't land on the page the last one was on.
+        window.location.replace("/login");
       },
       switchRole: async (role) => {
         const m = await api<Me>("/api/auth/switch", { method: "POST", json: { role } });

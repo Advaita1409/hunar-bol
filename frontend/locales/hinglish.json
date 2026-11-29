@@ -451,7 +451,7 @@
   "iWantTo": "Mujhe",
   "haveAccount": "Pehle se khaata hai? Log in karo",
   "noAccount": "Naye ho? Khaata banao",
-  "guestNote": "Bina khaate ke bhi hisaab rakh sakte ho. Kaam paane aur kisi bhi phone par data surakshit rakhne ke liye log in karo.",
+  "guestNote": "Aapka hisaab, kaam aur baatcheet sirf aapke khaate mein hain, aapke PIN se surakshit.",
   "signInToContinue": "Kaam dekhne ke liye log in karo",
   "apiOffline": "Server se jud nahi paaye. Internet dekho aur phir koshish karo.",
   "postJob": "Kaam daalo",
@@ -540,5 +540,6 @@
   "assistSignInJobs": "Kaam dekhne ke liye log in karo.",
   "sayYesNo": "\"Haan\" ya \"nahi\" bolo",
   "sayDone": "Kaam poora hone par \"kaam ho gaya\" bolo",
-  "didntCatch": "Samajh nahi aaya, phir se bolo."
+  "didntCatch": "Samajh nahi aaya, phir se bolo.",
+  "retry": "Phir se koshish karo"
 }

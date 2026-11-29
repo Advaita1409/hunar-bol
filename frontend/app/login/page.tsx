@@ -3,7 +3,7 @@
 // Sign in / create account. Phone + 6-digit PIN, and on sign-up the persona to start with.
 // Either way the person can hold both personas later and switch from the header.
 
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { toast } from "sonner";
 import { Button, Card, Field } from "@/components/kit";
@@ -23,7 +23,6 @@ export default function LoginPage() {
 function Login() {
   const { t, lang } = useI18n();
   const { login, register } = useAuth();
-  const router = useRouter();
   const params = useSearchParams();
   const [mode, setMode] = useState<"in" | "up">(params.get("mode") === "up" ? "up" : "in");
   const [phone, setPhone] = useState("");
@@ -32,7 +31,6 @@ function Login() {
   const [role, setRole] = useState<Role>((params.get("role") as Role) || "provider");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const next = params.get("next") || "";
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -40,7 +38,7 @@ function Login() {
     setError("");
     try {
       const me = mode === "in" ? await login(phone, pin) : await register({ phone, pin, name, role, language: lang });
-      router.push(next || (me.user.active_role === "seeker" ? "/jobs" : "/"));
+      // The app shell's routing guard now sends them on to `next` or their home.
       toast.success(t("switched", { role: t(me.user.active_role === "seeker" ? "roleSeekerShort" : "roleProviderShort") }));
     } catch (err) {
       setError(err instanceof Error ? err.message : t("apiOffline"));

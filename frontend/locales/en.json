@@ -451,7 +451,7 @@
   "iWantTo": "I want to",
   "haveAccount": "Already have an account? Sign in",
   "noAccount": "New here? Create an account",
-  "guestNote": "You can keep your wage record without an account. Sign in to find jobs and keep your data safe on any phone.",
+  "guestNote": "Your wage record, jobs and chats are private to your account, protected by your PIN.",
   "signInToContinue": "Sign in to use jobs",
   "apiOffline": "Can't reach the server. Check the internet and try again.",
   "postJob": "Post a job",
@@ -540,5 +540,6 @@
   "assistSignInJobs": "Sign in to see jobs.",
   "sayYesNo": "Say \"haan\" or \"nahi\"",
   "sayDone": "Say \"kaam ho gaya\" when finished",
-  "didntCatch": "Didn't catch that. Try again."
+  "didntCatch": "Didn't catch that. Try again.",
+  "retry": "Try again"
 }

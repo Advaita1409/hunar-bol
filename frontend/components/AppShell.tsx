@@ -5,7 +5,7 @@
 // The Avatar Studio gets the full width; every other page sits in a readable column.
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Mic } from "lucide-react";
 import { useI18n, type Key } from "@/lib/i18n";
@@ -121,7 +121,87 @@ function SyncDot() {
   );
 }
 
+// Pages anyone can open. Everything else needs a signed-in account.
+const PUBLIC_PATHS = ["/login"];
+
+/** Routing guard: signed out → /login (remembering where they were going); signed in on /login →
+ *  their home (worker: "/", customer: "/jobs"). Nothing private renders until the session is known. */
 export function AppShell({ children }: { children: ReactNode }) {
+  const { state, role } = useAuth();
+  const pathname = usePathname();
+  const router = useRouter();
+  const isPublic = PUBLIC_PATHS.includes(pathname);
+  const home = role === "seeker" ? "/jobs" : "/";
+
+  useEffect(() => {
+    if (state === "signed-out" && !isPublic) {
+      const next = pathname !== "/" ? `?next=${encodeURIComponent(pathname)}` : "";
+      router.replace(`/login${next}`);
+    }
+    if (state === "signed-in" && isPublic) {
+      const n = new URLSearchParams(window.location.search).get("next") ?? "";
+      router.replace(n.startsWith("/") && !n.startsWith("//") && n !== "/login" ? n : home);
+    }
+  }, [state, isPublic, pathname, home, router]);
+
+  if (isPublic) return state === "signed-in" ? <Splash /> : <PublicShell>{children}</PublicShell>;
+  if (state === "signed-in" || state === "offline-known") return <MainShell>{children}</MainShell>;
+  if (state === "offline") return <OfflineScreen />;
+  return <Splash />;
+}
+
+function Splash() {
+  return (
+    <div className="grid min-h-dvh place-items-center" aria-busy="true">
+      <span className="orb grid size-16 animate-pulse place-items-center rounded-full">
+        <Mic className="size-7" aria-hidden />
+      </span>
+    </div>
+  );
+}
+
+function OfflineScreen() {
+  const { t } = useI18n();
+  const { refresh } = useAuth();
+  return (
+    <div className="grid min-h-dvh place-items-center p-6 text-center">
+      <div className="grid max-w-sm justify-items-center gap-4">
+        <span className="orb grid size-16 place-items-center rounded-full">
+          <Icon name="shield" className="size-7" />
+        </span>
+        <p className="font-display text-2xl font-extrabold">{t("apiOffline")}</p>
+        <button type="button" onClick={() => void refresh()} className="key-3d h-12 rounded-md bg-saffron px-6 font-bold text-foreground">
+          {t("retry")}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** Before sign-in: just the wordmark, the language and the form. No navigation, no assistant. */
+function PublicShell({ children }: { children: ReactNode }) {
+  const { t } = useI18n();
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <header className="border-b border-border">
+        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+          <span className="font-display text-2xl font-extrabold tracking-tight">
+            Hunar<span className="text-leaf">.</span>Bol
+          </span>
+          <LanguagePicker />
+        </div>
+      </header>
+      <main id="main" className="mx-auto w-full max-w-xl flex-1 px-4 py-8 sm:px-6">
+        {children}
+      </main>
+      <footer className="border-t border-border px-4 py-5 text-center text-sm text-muted-foreground">
+        © {new Date().getFullYear()} {t("appName")}
+      </footer>
+    </div>
+  );
+}
+
+function MainShell({ children }: { children: ReactNode }) {
   const { t } = useI18n();
   const pathname = usePathname();
   const { avatar } = useActiveAvatar();
