@@ -16,6 +16,8 @@ jobs:
 
   deploy-dev:
     needs: ci
+    # Skips (green) until the dev environment is configured; see docs/CI_CD.md.
+    if: vars.FALCON_DEV_URL != ''
     runs-on: ubuntu-latest
     environment:
       name: dev
