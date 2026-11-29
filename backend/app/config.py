@@ -24,6 +24,19 @@ def _load_dotenv() -> None:
 _load_dotenv()
 
 
+def _database_url() -> str:
+    """DATABASE_URL, else the pooled URL from Vercel's Supabase integration: POSTGRES_URL, or
+    <PREFIX>_POSTGRES_URL when a custom prefix was chosen during setup."""
+    if os.getenv("DATABASE_URL"):
+        return os.environ["DATABASE_URL"].strip()
+    if os.getenv("POSTGRES_URL"):
+        return os.environ["POSTGRES_URL"].strip()
+    for k, v in sorted(os.environ.items()):
+        if k.endswith("_POSTGRES_URL") and v.startswith("postgres"):
+            return v.strip()
+    return ""
+
+
 @dataclass(frozen=True)
 class Settings:
     db_path: str
@@ -49,7 +62,7 @@ def get_settings() -> Settings:
         db_path=os.getenv("DB_PATH") or ("/tmp/hunarbol.db" if os.getenv("VERCEL") else "data/hunarbol.db"),
         # PostgreSQL (Supabase in Dev/Prod); empty means SQLite at DB_PATH.
         # DATABASE_URL, or the POSTGRES_URL that Vercel's Supabase integration injects (pooled).
-        database_url=(os.getenv("DATABASE_URL") or os.getenv("POSTGRES_URL") or "").strip(),
+        database_url=_database_url(),
         session_secret=os.getenv("SESSION_SECRET", ""),
         cookie_secure=os.getenv("COOKIE_SECURE", "").lower() in ("1", "true", "yes"),
         # Optional language model for understanding speech (OpenAI or Azure OpenAI compatible).
