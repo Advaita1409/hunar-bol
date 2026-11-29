@@ -1,8 +1,11 @@
 name: Deploy
-# Branch → environment:
-#   dev  branch → CI → deploy DEV (Railway "dev" + Vercel preview, aliased to the Dev URL) → smoke test on Dev
-#   main branch → CI → smoke test Dev again (UAT gate) → manual approval ("production" environment) → deploy PROD → smoke Prod
-# Both environments run the same image, the same migrations (pre-deploy) and the same config keys.
+# Hosting: Vercel (web + FastAPI as Python functions); database: Supabase PostgreSQL.
+# One Vercel project per app per environment, each with its own URL and its own Supabase database:
+#   Dev:  hunar-bol-api-dev, hunar-bol-web-dev   (https://hunar-bol-web-dev.vercel.app)
+#   Prod: hunar-bol-api,     hunar-bol-web
+# dev  branch → CI → deploy Dev → smoke test Dev
+# main branch → CI → smoke test Dev (UAT gate) → manual approval ("production" environment) → deploy Prod → smoke Prod
+# Migrations: applied by the API on its first database connection (same files on both environments).
 on:
   push:
     branches: [dev, main]
@@ -14,76 +17,62 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+
 jobs:
   ci:
     uses: ./.github/workflows/ci.yml
 
   deploy-dev:
-    if: github.ref_name == 'dev' && vars.FALCON_DEV_URL != ''
+    if: github.ref_name == 'dev' && vars.DEV_WEB_URL != ''
     needs: ci
     runs-on: ubuntu-latest
     environment:
       name: dev
-      url: ${{ vars.FALCON_DEV_URL }}
-    env:
-      RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN_DEV }}
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      url: ${{ vars.DEV_WEB_URL }}
     steps:
       - uses: actions/checkout@v4
-      - name: Deploy API to Railway (dev; migrations run pre-deploy)
+      - name: Deploy API (Dev)
         working-directory: backend
-        run: npx -y @railway/cli@latest up --ci --service "${{ vars.RAILWAY_SERVICE }}" --environment dev
-      - name: Deploy web to Vercel (preview → Dev URL)
+        env: { VERCEL_PROJECT_ID: "${{ vars.DEV_API_PROJECT_ID }}" }
+        run: npx -y vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN"
+      - name: Deploy web (Dev)
         working-directory: frontend
-        run: |
-          npx -y vercel@latest pull --yes --environment=preview --git-branch=dev --token "$VERCEL_TOKEN"
-          npx -y vercel@latest build --token "$VERCEL_TOKEN"
-          url=$(npx -y vercel@latest deploy --prebuilt --token "$VERCEL_TOKEN")
-          echo "Preview: $url" >> "$GITHUB_STEP_SUMMARY"
-          if [ -n "${{ vars.FALCON_DEV_ALIAS }}" ]; then
-            npx -y vercel@latest alias set "$url" "${{ vars.FALCON_DEV_ALIAS }}" --token "$VERCEL_TOKEN"
-          fi
+        env: { VERCEL_PROJECT_ID: "${{ vars.DEV_WEB_PROJECT_ID }}" }
+        run: npx -y vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN"
       - name: Smoke test Dev
-        run: scripts/smoke.sh "${{ vars.FALCON_DEV_URL }}"
+        run: scripts/smoke.sh "${{ vars.DEV_WEB_URL }}"
         env: { API_URL: "${{ vars.DEV_API_URL }}" }
 
   uat-dev:
-    # Production is promoted only from code that passes on Dev.
-    if: github.ref_name == 'main' && vars.FALCON_DEV_URL != ''
+    if: github.ref_name == 'main' && vars.DEV_WEB_URL != ''
     needs: ci
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Smoke test Dev before promoting
-        run: scripts/smoke.sh "${{ vars.FALCON_DEV_URL }}"
+        run: scripts/smoke.sh "${{ vars.DEV_WEB_URL }}"
         env: { API_URL: "${{ vars.DEV_API_URL }}" }
 
   deploy-prod:
     if: github.ref_name == 'main'
     needs: uat-dev
     runs-on: ubuntu-latest
-    # Required reviewers on this environment = the manual approval gate.
     environment:
-      name: production
-      url: ${{ vars.PROD_URL }}
-    env:
-      RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN_PROD }}
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      name: production   # required reviewers = the approval gate
+      url: ${{ vars.PROD_WEB_URL }}
     steps:
       - uses: actions/checkout@v4
-      - name: Deploy API to Railway (production; migrations run pre-deploy)
+      - name: Deploy API (Prod)
         working-directory: backend
-        run: npx -y @railway/cli@latest up --ci --service "${{ vars.RAILWAY_SERVICE }}" --environment production
-      - name: Deploy web to Vercel (production)
+        env: { VERCEL_PROJECT_ID: "${{ vars.PROD_API_PROJECT_ID }}" }
+        run: npx -y vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN"
+      - name: Deploy web (Prod)
         working-directory: frontend
-        run: |
-          npx -y vercel@latest pull --yes --environment=production --token "$VERCEL_TOKEN"
-          npx -y vercel@latest build --prod --token "$VERCEL_TOKEN"
-          npx -y vercel@latest deploy --prebuilt --prod --token "$VERCEL_TOKEN"
+        env: { VERCEL_PROJECT_ID: "${{ vars.PROD_WEB_PROJECT_ID }}" }
+        run: npx -y vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN"
       - name: Smoke test Prod
-        run: scripts/smoke.sh "${{ vars.PROD_URL }}"
+        run: scripts/smoke.sh "${{ vars.PROD_WEB_URL }}"
         env: { API_URL: "${{ vars.PROD_API_URL }}" }

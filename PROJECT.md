@@ -41,7 +41,8 @@ Everything optional has a free fallback.
 | D2 | Every page requires sign-in. Before login only `/login` (sign-in / create account) renders, with no navigation, routes or data. After login: the app shell and the role's home (Job Seeker → `/`, Job Provider → `/jobs`), or the page originally requested. |
 | D3 | Header-first navigation: main destinations in the top bar; a secondary sidebar (menu button) holds every page, the role switch and the language. Phone keeps the bottom bar with the mic. |
 | D4 | Branches → environments: `dev` → Dev (Railway `dev` + Vercel preview/Dev URL); `main` → Production, deployed only after CI, a Dev smoke test and manual approval (GitHub Environment `production`). |
-| D5 | Dev and Prod run the same image, the same migrations (Railway pre-deploy) and the same config keys; only values differ. |
+| D5 | Dev and Prod run the same code, the same migrations and the same config keys; only values differ. |
+| D6 | Hosting (29 Nov, Railway trial ended): **Vercel** for the web app and the FastAPI API (Python functions), **Supabase PostgreSQL** for data. One Vercel project per app per environment: `hunar-bol-api-dev` / `hunar-bol-web-dev` (Dev, https://hunar-bol-web-dev.vercel.app) and `hunar-bol-api` / `hunar-bol-web` (Prod). Each API project gets its own Supabase database via `DATABASE_URL` or the integration's `POSTGRES_URL` (pooler; prepared statements off). Migrations run on the API's first connection. Docker Compose (SQLite) stays the one-command local path. |
 
 ## Assumptions
 
@@ -55,6 +56,8 @@ Update this list with every architecture, schema, API, deployment or feature cha
 
 | Date | Change | Type |
 |---|---|---|
+| 2026-11-29 | Moved hosting to Vercel + Supabase (D6); Dev live; pipeline rewritten for Vercel projects | deployment |
+| 2026-11-29 | Job payments, block/report, delete account; migration 0003 | feature, schema, security |
 | 2026-11-29 | Roles renamed Job Seeker / Job Provider (D1); header-first navigation (D3); dev→Dev, main→Prod pipeline with UAT smoke + approval (D4) | feature, deployment |
 | 2026-11-29 | Sign-in required for every page (D2) | security |
 | 2026-11-29 | Voice: worker answers "haan / nahi / kaam ho gaya" on the job page; Saathi takes job requests from any screen (customer → composer, worker → matched jobs); worker avatars on customer cards; customers land on their jobs | feature |

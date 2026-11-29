@@ -47,13 +47,44 @@ class Conn:
             self.raw.executescript(sql)
 
 
+def _clean_url(url: str) -> str:
+    """psycopg rejects unknown query keys (Vercel's Supabase integration adds e.g. `supa=`)."""
+    from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+
+    url = url.replace("postgres://", "postgresql://", 1)
+    parts = urlsplit(url)
+    keep = {"sslmode", "connect_timeout", "application_name", "options", "target_session_attrs"}
+    q = [(k, v) for k, v in parse_qsl(parts.query) if k in keep]
+    if not any(k == "sslmode" for k, _ in q) and "localhost" not in parts.netloc and "127.0.0.1" not in parts.netloc:
+        q.append(("sslmode", "require"))
+    return urlunsplit(parts._replace(query=urlencode(q)))
+
+
+_migrated = False
+
+
+def ensure_migrated() -> None:
+    """Serverless hosts (Vercel) may not run start-up hooks, so the first connection in each
+    process applies pending migrations. Cheap when up to date: one SELECT."""
+    global _migrated
+    if _migrated:
+        return
+    _migrated = True
+    from app.migrate import migrate
+
+    migrate()
+
+
 def _open() -> Conn:
     s = get_settings()
     if is_postgres():
         import psycopg  # imported only when PostgreSQL is used
         from psycopg.rows import dict_row
 
-        return Conn(psycopg.connect(s.database_url, row_factory=dict_row), True)
+        # prepare_threshold=None: Supabase's pooler (transaction mode, port 6543) does not keep
+        # server-side prepared statements between transactions.
+        url = _clean_url(s.database_url)
+        return Conn(psycopg.connect(url, row_factory=dict_row, prepare_threshold=None, connect_timeout=10), True)
     path = s.db_path
     if path != ":memory:":
         os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
@@ -66,6 +97,7 @@ def _open() -> Conn:
 
 @contextmanager
 def connect() -> Iterator[Conn]:
+    ensure_migrated()
     conn = _open()
     try:
         yield conn

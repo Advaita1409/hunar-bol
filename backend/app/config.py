@@ -45,9 +45,11 @@ class Settings:
 
 def get_settings() -> Settings:
     return Settings(
-        db_path=os.getenv("DB_PATH", "data/hunarbol.db"),
-        # PostgreSQL on Railway; empty means SQLite at DB_PATH.
-        database_url=os.getenv("DATABASE_URL", "").strip(),
+        # On Vercel only /tmp is writable; without a database URL the API still starts (data is temporary).
+        db_path=os.getenv("DB_PATH") or ("/tmp/hunarbol.db" if os.getenv("VERCEL") else "data/hunarbol.db"),
+        # PostgreSQL (Supabase in Dev/Prod); empty means SQLite at DB_PATH.
+        # DATABASE_URL, or the POSTGRES_URL that Vercel's Supabase integration injects (pooled).
+        database_url=(os.getenv("DATABASE_URL") or os.getenv("POSTGRES_URL") or "").strip(),
         session_secret=os.getenv("SESSION_SECRET", ""),
         cookie_secure=os.getenv("COOKIE_SECURE", "").lower() in ("1", "true", "yes"),
         # Optional language model for understanding speech (OpenAI or Azure OpenAI compatible).
