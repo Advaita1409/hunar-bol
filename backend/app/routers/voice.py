@@ -27,7 +27,10 @@ def _err(e: Exception):
     if isinstance(e, sarvam.SarvamNotConfigured):
         raise HTTPException(status_code=503, detail=KEY_NOT_SET)
     if isinstance(e, sarvam.SarvamError):
-        raise HTTPException(status_code=502, detail=f"Sarvam error {e.status}")
+        # Say what went wrong in words; the app falls back to the browser's voice either way.
+        reason = {401: "Sarvam key is invalid", 403: "Sarvam key is not allowed to use this API",
+                  402: "Sarvam account has no credits", 429: "Sarvam rate limit reached, try again shortly"}.get(e.status)
+        raise HTTPException(status_code=503 if e.status in (401, 402, 403, 429) else 502, detail=reason or f"Sarvam error {e.status}")
     raise e
 
 
