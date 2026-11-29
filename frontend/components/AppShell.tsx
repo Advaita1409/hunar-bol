@@ -89,24 +89,6 @@ function Wordmark({ dark }: { dark?: boolean }) {
   );
 }
 
-function SideLink({ item, active, count = 0 }: { item: NavItem; active: boolean; count?: number }) {
-  const { t } = useI18n();
-  return (
-    <Link
-      href={item.href}
-      aria-current={active ? "page" : undefined}
-      className={cn(
-        "relative flex h-10 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors",
-        active ? "bg-sidebar-accent text-background" : "text-background/60 hover:text-background",
-      )}
-    >
-      {active && <span className="absolute inset-y-2 left-0 w-1 rounded-r bg-saffron" aria-hidden />}
-      <Icon name={item.icon} className="size-[18px]" />
-      {t(item.label)}
-      {count > 0 && <span className="ml-auto rounded-full bg-saffron px-1.5 text-xs font-bold text-foreground">{count}</span>}
-    </Link>
-  );
-}
 
 function SyncDot() {
   const { t } = useI18n();
@@ -243,7 +225,7 @@ function MainShell({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="flex min-h-dvh flex-col md:flex-row">
+    <div className="flex min-h-dvh flex-col">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-foreground focus:px-4 focus:py-2 focus:text-background"
@@ -251,68 +233,59 @@ function MainShell({ children }: { children: ReactNode }) {
         {t("skipToContent")}
       </a>
 
-      {/* Sidebar (tablet and up) */}
-      <aside className="no-print hidden w-60 shrink-0 flex-col bg-sidebar text-sidebar-foreground md:sticky md:top-0 md:flex md:h-dvh">
-        <div className="px-5 pb-6 pt-6">
-          <Wordmark dark />
-          <p className="label-mono mt-1 text-background/40">{t("appTagline")}</p>
-        </div>
-        <nav aria-label={t("navMain")} className="flex flex-col gap-0.5 px-3">
-          {MAIN.map((item) => (
-            <SideLink key={item.href} item={item} active={isActive(pathname, item.href)} count={countFor(item.href)} />
-          ))}
-        </nav>
-        <p className="label-mono mt-6 px-6 pb-1 text-background/35">{t("navMore")}</p>
-        <nav aria-label={t("navMore")} className="flex flex-col gap-0.5 px-3">
-          {MORE.map((item) => (
-            <SideLink key={item.href} item={item} active={isActive(pathname, item.href)} count={countFor(item.href)} />
-          ))}
-        </nav>
-        <div className="mt-auto px-4 pb-3">
-          {signedIn ? (
-            <PersonaSwitch dark />
-          ) : (
-            <Link href="/login" className="key-3d flex h-10 items-center justify-center gap-2 rounded-md bg-saffron text-sm font-bold text-foreground">
-              <Icon name="user" className="size-4" />
-              {t("signIn")}
-            </Link>
-          )}
-        </div>
-        {/* The worker's identity, always within reach */}
-        <Link href={signedIn ? "/account" : "/avatar"} className="flex items-center gap-3 border-t border-sidebar-border px-5 py-4 hover:bg-sidebar-accent">
-          {me}
-          <span className="min-w-0">
-            <span className="block truncate text-sm font-semibold text-background">{account?.user.name || avatar?.name || t("avNoneYet")}</span>
-            <span className="label-mono block truncate text-saffron">{signedIn ? t(role === "seeker" ? "roleSeekerShort" : "roleProviderShort") : avatar ? t(getProfession(avatar.profession).label as Key) : t("navAvatar")}</span>
-          </span>
-        </Link>
-      </aside>
-
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="no-print sticky top-0 z-30 border-b border-border bg-background">
-          <div className={cn("flex h-16 w-full items-center justify-between gap-3 px-4 sm:px-6", !fullBleed && "mx-auto max-w-6xl md:px-8")}>
-            <div className="min-w-0 md:hidden">
-              <Wordmark />
-            </div>
-            <div className="hidden min-w-0 md:block">
-              <SyncDot />
-            </div>
-            <div className="flex shrink-0 items-center gap-2">
-              <span className="md:hidden">
+        {/* Header-first navigation: the main destinations live in the top bar; the menu button opens
+            a secondary sidebar with every page, the role switch and the language. */}
+        <header className="no-print sticky top-0 z-30 bg-sidebar text-sidebar-foreground shadow-[0_1px_0_0_var(--sidebar-border)]">
+          <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-2 px-3 sm:px-5 lg:gap-4">
+            <button
+              type="button"
+              onClick={() => setMenuOpen(true)}
+              aria-label={t("openMenu")}
+              className="grid size-10 shrink-0 place-items-center rounded-md text-background/80 hover:bg-sidebar-accent hover:text-background"
+            >
+              <Icon name="menu" />
+            </button>
+            <Wordmark dark />
+            <nav aria-label={t("navMain")} className="ml-2 hidden h-full items-stretch md:flex">
+              {MAIN.map((item) => {
+                const active = isActive(pathname, item.href);
+                const n = countFor(item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "relative flex items-center gap-2 px-3 text-sm font-semibold transition-colors",
+                      active ? "text-background" : "text-background/60 hover:text-background",
+                    )}
+                  >
+                    <Icon name={item.icon} className="size-[18px]" />
+                    <span className="hidden lg:inline">{t(item.label)}</span>
+                    <span className="sr-only lg:hidden">{t(item.label)}</span>
+                    {n > 0 && <span className="rounded-full bg-saffron px-1.5 text-xs font-bold text-foreground">{n}</span>}
+                    {active && <span className="absolute inset-x-2 bottom-0 h-1 rounded-t bg-saffron" aria-hidden />}
+                  </Link>
+                );
+              })}
+            </nav>
+            <div className="ml-auto flex shrink-0 items-center gap-2">
+              <span className="hidden sm:block">
                 <SyncDot />
               </span>
-              <span className="hidden sm:block md:hidden">
-                <PersonaSwitch />
+              <span className="hidden md:block">
+                <PersonaSwitch dark />
               </span>
-              <LanguagePicker className="hidden sm:flex" />
-              {signedIn ? (
-                <Link href="/inbox" aria-label={`${t("navInbox")}${unread ? ` (${unread})` : ""}`} className="relative grid size-10 place-items-center rounded-md border border-border">
+              <LanguagePicker className="hidden xl:flex" />
+              {signedIn && (
+                <Link
+                  href="/inbox"
+                  aria-label={`${t("navInbox")}${unread ? ` (${unread})` : ""}`}
+                  className="relative grid size-10 place-items-center rounded-md text-background/80 hover:bg-sidebar-accent hover:text-background"
+                >
                   <Icon name="bell" className="size-[18px]" />
-                  {unread > 0 && <span className="absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-full bg-saffron-deep px-1 text-[11px] font-bold text-white">{unread}</span>}
-                </Link>
-              ) : (
-                <Link href="/login" className="hidden h-10 items-center rounded-md border border-border px-3 text-sm font-semibold sm:flex">
-                  {t("signIn")}
+                  {unread > 0 && <span className="absolute -right-0.5 -top-0.5 grid min-w-5 place-items-center rounded-full bg-saffron px-1 text-[11px] font-bold text-foreground">{unread}</span>}
                 </Link>
               )}
               <button
@@ -323,17 +296,9 @@ function MainShell({ children }: { children: ReactNode }) {
                 <Mic className="size-4" aria-hidden />
                 {t("assistName")}
               </button>
-              <Link href="/avatar" className="md:hidden" aria-label={t("navAvatar")}>
+              <Link href="/account" aria-label={t("navAccount")} className="rounded-md ring-saffron hover:ring-2">
                 {me}
               </Link>
-              <button
-                type="button"
-                onClick={() => setMenuOpen(true)}
-                aria-label={t("openMenu")}
-                className="grid size-10 place-items-center rounded-md border border-border md:hidden"
-              >
-                <Icon name="menu" />
-              </button>
             </div>
           </div>
         </header>
@@ -390,7 +355,7 @@ function MainShell({ children }: { children: ReactNode }) {
       <Assistant />
 
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-        <SheetContent side="right" className="w-[85%] gap-0 p-0 sm:max-w-xs">
+        <SheetContent side="left" className="w-[85%] gap-0 overflow-y-auto p-0 sm:max-w-xs">
           <SheetHeader className="border-b border-border p-5">
             <SheetTitle>
               <Wordmark />

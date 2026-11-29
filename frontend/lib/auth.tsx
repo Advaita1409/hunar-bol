@@ -8,6 +8,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { deviceId, sync } from "@/lib/sync";
 
+/** API role ids (stable, stored in the database) and what the product calls them:
+ *  "provider" = Job Seeker (the worker who does the job)
+ *  "seeker"   = Job Provider / Hiring User (the person who needs the job done)
+ *  The ids predate the naming decision; labels live in locales (roleProvider*, roleSeeker*). */
 export type Role = "seeker" | "provider";
 export type SeekerProfile = { name: string; city: string; area: string; address_note: string };
 export type ProviderProfile = {

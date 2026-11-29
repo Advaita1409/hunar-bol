@@ -32,7 +32,7 @@ export function PersonaSwitch({ large, dark }: { large?: boolean; dark?: boolean
   ];
 
   return (
-    <div role="radiogroup" aria-label={t("activeRole")} className={cn("flex rounded-lg p-0.5", dark ? "bg-background/10" : "border border-border bg-card", large && "rounded-xl p-1")}>
+    <div role="radiogroup" aria-label={t("activeRole")} className={cn("flex rounded-lg p-0.5", dark ? "bg-background/10" : "border border-border bg-card", large && "flex-col gap-1 rounded-xl p-1")}>
       {opts.map((o) => {
         const on = role === o.id;
         return (
@@ -43,8 +43,8 @@ export function PersonaSwitch({ large, dark }: { large?: boolean; dark?: boolean
             aria-checked={on}
             onClick={() => void go(o.id)}
             className={cn(
-              "flex flex-1 items-center justify-center gap-1.5 rounded-md font-semibold transition-colors",
-              large ? "h-14 rounded-lg text-base" : "h-8 px-2.5 text-xs",
+              "flex flex-1 items-center gap-1.5 rounded-md font-semibold transition-colors",
+              large ? "min-h-12 justify-start rounded-lg px-3 py-2 text-left text-sm" : "h-8 justify-center whitespace-nowrap px-2.5 text-xs",
               on ? (dark ? "bg-saffron text-foreground" : "bg-foreground text-background") : dark ? "text-background/60" : "text-muted-foreground",
             )}
           >
