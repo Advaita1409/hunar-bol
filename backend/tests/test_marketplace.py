@@ -135,7 +135,7 @@ def test_ai_understand_asks_clarifying_questions(client):
 
 
 def test_ops_endpoints(client):
-    assert client.get("/api/ready").json()["schema"] == "0003"
+    assert client.get("/api/ready").json()["schema"] == "0004"
     r = client.get("/api/health")
     assert r.headers["x-content-type-options"] == "nosniff" and r.headers["x-request-id"]
     assert "requests" in client.get("/api/metrics").json()

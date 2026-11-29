@@ -111,6 +111,8 @@ def connect() -> Iterator[Conn]:
 
 def init_db() -> None:
     """Applies pending migrations. Safe to call on every start."""
+    global _migrated
     from app.migrate import migrate
 
+    _migrated = True  # this call is the migration; don't let connect() start a nested one
     migrate()

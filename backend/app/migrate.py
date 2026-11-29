@@ -20,8 +20,13 @@ def _statements(sql: str) -> list[str]:
 
 
 def migrate() -> list[str]:
+    import app.db as db
+
+    db._migrated = True  # we are the migration; connect() must not start a nested one
     applied_now: list[str] = []
     with connect() as c:
+        if c.pg:
+            c.execute("SELECT pg_advisory_xact_lock(727274)")
         c.execute("CREATE TABLE IF NOT EXISTS schema_migrations (version TEXT PRIMARY KEY, name TEXT NOT NULL, applied_at TEXT NOT NULL)")
         done = {r["version"] for r in c.execute("SELECT version FROM schema_migrations")}
     for f in sorted(DIR.glob("*.sql")):
@@ -29,7 +34,16 @@ def migrate() -> list[str]:
         if not m or m.group(1) in done:
             continue
         with connect() as c:
-            for stmt in _statements(f.read_text()):
+            if c.pg:
+                # Several serverless instances may start at once: one applies, the others wait and skip.
+                c.execute("SELECT pg_advisory_xact_lock(727274)")
+            if c.execute("SELECT 1 FROM schema_migrations WHERE version = ?", (m.group(1),)).fetchone():
+                continue
+            # "-- postgres-only" files (e.g. row-level security) are recorded but skipped on SQLite,
+            # so both engines keep the same version numbers.
+            text = f.read_text()
+            stmts = [] if (not c.pg and text.lstrip().startswith("-- postgres-only")) else _statements(text)
+            for stmt in stmts:
                 try:
                     c.execute(stmt)
                 except Exception as e:
