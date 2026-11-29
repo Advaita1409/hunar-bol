@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Hunar Bol – Round 2 pitch deck</title>
+<style>
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Helvetica Neue", Arial, "Noto Sans Devanagari", sans-serif; color: #1b1d17; }
+.s { width: 1280px; height: 720px; padding: 56px 72px; page-break-after: always; position: relative; background: #f3f1ea; overflow: hidden; }
+.s.dark { background: #1b1d17; color: #f3f1ea; }
+.k { font: 600 15px/1 ui-monospace, Menlo, monospace; letter-spacing: .12em; text-transform: uppercase; color: #6b7d1f; }
+.dark .k { color: #d7f06a; }
+h1 { font-size: 64px; line-height: 1.02; margin: 14px 0 18px; letter-spacing: -.02em; }
+h2 { font-size: 44px; line-height: 1.08; margin: 12px 0 26px; letter-spacing: -.015em; }
+p, li { font-size: 23px; line-height: 1.42; }
+ul { margin: 0; padding-left: 26px; } li { margin: 0 0 10px; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; }
+.tag { display: inline-block; background: #d7f06a; color: #1b1d17; font-weight: 700; padding: 6px 14px; border-radius: 8px; font-size: 20px; }
+table { border-collapse: collapse; width: 100%; font-size: 19px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid #c9c5b8; vertical-align: top; }
+th { font-size: 15px; text-transform: uppercase; letter-spacing: .06em; color: #555; }
+.foot { position: absolute; bottom: 26px; left: 72px; right: 72px; display: flex; justify-content: space-between; font-size: 15px; color: #777; }
+.dark .foot { color: #9a9c92; }
+.big { font-size: 30px; line-height: 1.35; }
+.quote { font-size: 30px; font-style: italic; border-left: 6px solid #d7f06a; padding-left: 20px; margin: 18px 0; }
+</style></head><body>
+
+<section class="s dark">
+  <div class="k">Build for Bharat · Round 2 · Theme: Livelihoods and small business</div>
+  <h1 style="font-size:96px;margin-top:120px">Hunar Bol</h1>
+  <p class="big">Speak your work. Find your work. Keep your record.<br>A voice-first work app for India's tradespeople and the people who hire them, in 10 Indian languages.</p>
+  <p style="margin-top:40px"><span class="tag">Live: hunar-bol-web.vercel.app</span> &nbsp; <span class="tag">Code: github.com/Advaita1409/hunar-bol</span></p>
+</section>
+
+<section class="s">
+  <div class="k">1 · The problem</div>
+  <h2>Work is agreed by voice, but every tool needs typing</h2>
+  <div class="cols"><ul>
+    <li><b>Workers</b> (plumbers, electricians, masons, painters, helpers) find jobs by word of mouth and agree wages out loud. There's no record, so they can't prove unpaid wages or days worked.</li>
+    <li>Welfare boards ask for proof of working days. Most workers have none.</li>
+  </ul><ul>
+    <li><b>Households and small shops</b> struggle to find a reliable worker nearby, fast.</li>
+    <li>Existing job and accounting apps need reading, typing, forms and English menus. That's the wrong interface for people who are more comfortable speaking, often on a basic Android phone.</li>
+  </ul></div>
+</section>
+
+<section class="s">
+  <div class="k">2 · The solution</div>
+  <h2>Every main task is done by speaking</h2>
+  <div class="cols"><ul>
+    <li><b>Job Provider (hirer)</b> says: <i>"Kal Rohini mein plumber chahiye, paanch sau tak."</i> The app fills trade, area, day and budget, asks only for what's missing, reads it back, and posts on "haan".</li>
+    <li><b>Job Seeker (worker)</b> gets jobs matched by trade, area and rating, and accepts with "haan".</li>
+    <li>Chat, assign, "kaam ho gaya", rating, payment.</li>
+  </ul><ul>
+    <li>Every finished job lands in the worker's <b>wage record</b>. He can also speak each day's work and payments ("aaj aath sau rupaye, Sharma ji").</li>
+    <li>"Kitna baaki hai?" gets a spoken answer. Unpaid wages become a <b>complaint letter</b> in one tap. Days worked become <b>proof for welfare-board registration</b>.</li>
+    <li>One account, both roles, switch any time. Login by mobile number + one-time code.</li>
+  </ul></div>
+</section>
+
+<section class="s">
+  <div class="k">3 · Who it is for</div>
+  <h2>India's informal workforce, and the people who hire it</h2>
+  <div class="cols"><ul>
+    <li><b>Primary users:</b> self-employed and contract tradespeople in cities and towns, many of them migrants, on low-cost Android phones, more comfortable speaking Hindi or their own language than typing.</li>
+    <li><b>Scale:</b> about 90% of India's workforce is informal. The government's e-Shram portal has registered over 30 crore unorganised workers (public figures; verify the latest).</li>
+  </ul><ul>
+    <li><b>Second side:</b> urban and small-town households, shops and housing societies that hire repair and construction work.</li>
+    <li><b>Partners:</b> construction-worker unions, NGOs and welfare-board camps, who also need verified records of work.</li>
+    <li><b>Pilot:</b> 500 workers and the households around them in one city.</li>
+  </ul></div>
+</section>
+
+<section class="s">
+  <div class="k">4 · How it works</div>
+  <h2>Voice in, one question at a time, confirm, done</h2>
+  <ul>
+    <li><b>Speech to text:</b> Google Gemini (server-side) for 10 Indian languages. Fallback: the phone's built-in speech recognition. Typing always works.</li>
+    <li><b>Understanding:</b> Gemini turns a sentence into fields (trade, area, day, budget) and keeps context across turns. Fallback: our own rules parser for Hindi, Hinglish and English, which needs no AI at all.</li>
+    <li><b>Voice replies:</b> Gemini text-to-speech (male or female voice). Fallback: the phone's own voice.</li>
+    <li><b>Nothing is saved without a read-back and a "haan".</b> The AI only fills a form the person confirms.</li>
+    <li><b>Stack:</b> Next.js web app (Vercel) · FastAPI (Vercel) · Supabase PostgreSQL · separate Dev and Prod environments · CI on every push · 32 automated API tests.</li>
+  </ul>
+</section>
+
+<section class="s">
+  <div class="k">5 · What it depends on, and what happens if it fails or gets costly</div>
+  <table>
+    <tr><th>Dependency</th><th>Used for</th><th>If it gets costly or stops working</th></tr>
+    <tr><td><b>Google Gemini API</b></td><td>Speech to text, understanding, voice replies</td><td>Automatic fallback to the phone's speech engine and our rules parser; the app keeps working. Several models are tried in turn; usage is per request, and a per-user daily cap is planned.</td></tr>
+    <tr><td><b>Browser speech (Chrome / Android)</b></td><td>Free default voice in and out</td><td>Typing is always on screen. Cloud voice covers iPhone and weaker languages.</td></tr>
+    <tr><td><b>Supabase (PostgreSQL)</b></td><td>Accounts, jobs, chat, wage records</td><td>Standard Postgres: can move to any Postgres host. The wage record is saved on the phone first and syncs later.</td></tr>
+    <tr><td><b>Vercel</b></td><td>Hosting web app and API</td><td>A Docker Compose version runs anywhere with one command.</td></tr>
+    <tr><td><b>SMS for OTP</b></td><td>Login codes</td><td>Demo mode today shows the code on screen. Production: Firebase or Twilio; PIN login remains as a backup.</td></tr>
+  </table>
+</section>
+
+<section class="s">
+  <div class="k">6 · Trust and safety</div>
+  <h2>Built so the record can be relied on</h2>
+  <div class="cols"><ul>
+    <li>OTP codes and PINs are stored hashed; repeated wrong codes or PINs lock the attempt; sign-in is rate-limited.</li>
+    <li>Every action is in an audit log. Report and block people. Delete your account and data at any time (DPDP Act).</li>
+  </ul><ul>
+    <li>Database tables are locked from direct public access (row-level security). Dev and Prod are kept apart.</li>
+    <li>The AI never acts on its own: every amount and job is read back and confirmed by the person.</li>
+  </ul></div>
+</section>
+
+<section class="s">
+  <div class="k">7 · Launch plan</div>
+  <h2>One city, two sides, through people workers already trust</h2>
+  <ul>
+    <li><b>Month 1:</b> partner with one construction-workers' union or NGO. Onboard at labour chowks and sites with a 2-minute in-person demo; volunteers help set up the first account.</li>
+    <li><b>Customer side, same neighbourhoods:</b> resident welfare associations, shops and housing societies post jobs by voice. Every finished job adds a rating and a wage record.</li>
+    <li><b>Word of mouth:</b> workers share the link on WhatsApp; setup takes a minute by voice.</li>
+    <li><b>Help desks:</b> union volunteers use complaint letters and proof-of-days statements in wage disputes and welfare-registration camps.</li>
+    <li><b>Grow</b> city by city through unions and welfare-board camps; add language depth in the order users ask for it.</li>
+  </ul>
+</section>
+
+<section class="s">
+  <div class="k">8 · Business model and next steps</div>
+  <div class="cols"><div>
+    <h2 style="font-size:36px">Business model</h2>
+    <ul>
+      <li>Free for workers, always.</li>
+      <li>A small fee on jobs booked through the app, paid by the hirer.</li>
+      <li>Dashboards for unions, NGOs and welfare boards: verified days-worked and wage-dispute records.</li>
+    </ul></div><div>
+    <h2 style="font-size:36px">For the finale</h2>
+    <ul>
+      <li>Real SMS OTP, real-time chat and notifications.</li>
+      <li>Voice evaluation in every language with real users; full translation of all screens.</li>
+      <li>UPI payment records, worker profiles with reviews.</li>
+      <li>Pilot partner in one city.</li>
+    </ul></div></div>
+</section>
+
+<section class="s dark">
+  <div class="k">Thank you</div>
+  <h1 style="margin-top:110px">Hunar Bol</h1>
+  <p class="quote">"Kal Rohini mein plumber chahiye." That's the whole form.</p>
+  <p class="big">Live app: hunar-bol-web.vercel.app<br>Code: github.com/Advaita1409/hunar-bol (runs with one command: docker compose up)</p>
+</section>
+</body></html>
