@@ -121,9 +121,9 @@ export default function AvatarStudio() {
   const describe = `${a.name || t("avNoneYet")}, ${tk(prof.label)}`;
 
   return (
-    <div className="flex min-h-[calc(100dvh-4rem)] flex-col lg:grid lg:grid-cols-[220px_minmax(0,1fr)_400px]">
+    <div className="flex min-h-[calc(100dvh-4rem)] flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-[minmax(0,1fr)_auto] 2xl:grid-cols-[220px_minmax(0,1fr)_400px] 2xl:grid-rows-1">
       {/* ── Your avatars ── */}
-      <aside className="order-3 border-t border-border bg-card lg:order-1 lg:border-r lg:border-t-0" aria-label={t("avCrew")}>
+      <aside className="order-3 border-t border-border bg-card lg:col-start-1 lg:row-start-2 2xl:row-start-1 2xl:border-r 2xl:border-t-0" aria-label={t("avCrew")}>
         <div className="flex items-center justify-between px-4 pb-2 pt-4">
           <h2 className="label-mono text-muted-foreground">{t("avCrew")}</h2>
           <button
@@ -135,7 +135,7 @@ export default function AvatarStudio() {
             {t("avNew")}
           </button>
         </div>
-        <ul className="flex gap-2 overflow-x-auto px-4 pb-4 lg:flex-col lg:overflow-visible">
+        <ul className="flex gap-2 overflow-x-auto px-4 pb-4 2xl:flex-col 2xl:overflow-visible">
           {list.length === 0 && <li className="py-2 text-sm text-muted-foreground">{t("avNoneYetSub")}</li>}
           {list.map((x) => {
             const isOpen = x.id === a.id;
@@ -146,7 +146,7 @@ export default function AvatarStudio() {
                   onClick={() => open(x)}
                   aria-current={isOpen}
                   className={cn(
-                    "flex w-44 items-center gap-3 rounded-md border p-2 text-left transition-colors lg:w-full",
+                    "flex w-44 items-center gap-3 rounded-md border p-2 text-left transition-colors 2xl:w-full",
                     isOpen ? "border-foreground bg-background" : "border-transparent hover:bg-background",
                   )}
                 >
@@ -166,7 +166,7 @@ export default function AvatarStudio() {
       </aside>
 
       {/* ── Stage ── */}
-      <section className="studio relative order-1 flex min-h-[56vh] flex-col lg:order-2 lg:min-h-0">
+      <section className="studio relative order-1 flex min-h-[56vh] flex-col lg:col-start-1 lg:row-start-1 lg:min-h-0 2xl:col-start-2">
         <div className="flex items-start justify-between gap-3 p-4 md:p-6">
           <div className="min-w-0 flex-1">
             <label htmlFor="av-name" className="label-mono text-muted-foreground">
@@ -253,7 +253,7 @@ export default function AvatarStudio() {
       </section>
 
       {/* ── Customisation ── */}
-      <section className="order-2 flex flex-col border-border bg-card lg:order-3 lg:h-[calc(100dvh-4rem)] lg:border-l" aria-label={t("avEdit")}>
+      <section className="order-2 flex flex-col border-border bg-card lg:sticky lg:top-16 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:h-[calc(100dvh-4rem)] lg:border-l 2xl:col-start-3 2xl:row-span-1" aria-label={t("avEdit")}>
         <div className="flex overflow-x-auto border-b border-border" role="tablist" aria-label={t("avEdit")}>
           {TABS.map((x) => (
             <button

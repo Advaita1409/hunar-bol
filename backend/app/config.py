@@ -24,11 +24,37 @@ def _load_dotenv() -> None:
 _load_dotenv()
 
 
+def _database_url() -> str:
+    """DATABASE_URL, else the pooled URL from Vercel's Supabase integration: POSTGRES_URL, or
+    <PREFIX>_POSTGRES_URL when a custom prefix was chosen during setup."""
+    if os.getenv("DATABASE_URL"):
+        return os.environ["DATABASE_URL"].strip()
+    if os.getenv("POSTGRES_URL"):
+        return os.environ["POSTGRES_URL"].strip()
+    for k, v in sorted(os.environ.items()):
+        if k.endswith("_POSTGRES_URL") and v.startswith("postgres"):
+            return v.strip()
+    return ""
+
+
 @dataclass(frozen=True)
 class Settings:
     db_path: str
+    database_url: str
+    db_schema: str
+    session_secret: str
+    cookie_secure: bool
+    ai_api_key: str
+    ai_base_url: str
+    ai_model: str
+    ai_api_version: str
     # Sarvam AI powers speech-to-text and text-to-speech. Without a key the voice endpoints
     # answer 503 "key not set" and the app keeps using the browser's own speech engine.
+    gemini_api_key: str
+    sms_provider: str
+    twilio_sid: str
+    twilio_token: str
+    twilio_from: str
     sarvam_api_key: str
     sarvam_base_url: str
     sarvam_stt_model: str
@@ -38,7 +64,28 @@ class Settings:
 
 def get_settings() -> Settings:
     return Settings(
-        db_path=os.getenv("DB_PATH", "data/hunarbol.db"),
+        # On Vercel only /tmp is writable; without a database URL the API still starts (data is temporary).
+        db_path=os.getenv("DB_PATH") or ("/tmp/hunarbol.db" if os.getenv("VERCEL") else "data/hunarbol.db"),
+        # PostgreSQL (Supabase in Dev/Prod); empty means SQLite at DB_PATH.
+        # DATABASE_URL, or the POSTGRES_URL that Vercel's Supabase integration injects (pooled).
+        database_url=_database_url(),
+        # Postgres schema for this environment ("dev" / "prod"), so Dev and Prod can share one
+        # Supabase database without sharing tables. Empty = the default (public).
+        db_schema=os.getenv("DB_SCHEMA", "").strip().lower(),
+        session_secret=os.getenv("SESSION_SECRET", ""),
+        cookie_secure=os.getenv("COOKIE_SECURE", "").lower() in ("1", "true", "yes"),
+        # Optional language model for understanding speech (OpenAI or Azure OpenAI compatible).
+        ai_api_key=os.getenv("AI_API_KEY", "").strip(),
+        ai_base_url=os.getenv("AI_BASE_URL", "https://api.openai.com/v1").rstrip("/"),
+        ai_model=os.getenv("AI_MODEL", "gpt-4o-mini"),
+        ai_api_version=os.getenv("AI_API_VERSION", ""),
+        # Google AI Studio key: speech to text, text to speech and understanding. Preferred over Sarvam.
+        gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),
+        # OTP delivery. Empty = demo mode (the code is shown on screen).
+        sms_provider=os.getenv("SMS_PROVIDER", "").strip().lower(),
+        twilio_sid=os.getenv("TWILIO_ACCOUNT_SID", "").strip(),
+        twilio_token=os.getenv("TWILIO_AUTH_TOKEN", "").strip(),
+        twilio_from=os.getenv("TWILIO_FROM", "").strip(),
         sarvam_api_key=os.getenv("SARVAM_API_KEY", "").strip(),
         sarvam_base_url=os.getenv("SARVAM_BASE_URL", "https://api.sarvam.ai"),
         sarvam_stt_model=os.getenv("SARVAM_STT_MODEL", "saaras:v3"),

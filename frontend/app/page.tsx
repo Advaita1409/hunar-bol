@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/lib/auth";
 import { MicButton } from "@/components/MicButton";
 import { Waveform } from "@/components/Waveform";
 import { ConfirmCard, draftToFields, type Fields } from "@/components/ConfirmCard";
@@ -43,6 +45,12 @@ export default function Home() {
   speechRef.current = speechLang;
   const { prefs, ready } = usePrefs();
   const { avatar } = useActiveAvatar();
+  // Home is the worker's voice ledger; a customer's home is their jobs.
+  const { state: authState, role } = useAuth();
+  const router = useRouter();
+  useEffect(() => {
+    if (authState === "signed-in" && role === "seeker") router.replace("/jobs");
+  }, [authState, role, router]);
   const version = useDataVersion();
   useEffect(() => setEntries(loadEntries()), [version]);
   const speakRef = useRef(prefs.speakBack);

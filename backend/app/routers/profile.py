@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends
 
-from app.db import connect
+from app.db import connect, now_iso
 from app.deps import device_id
 from app.schemas import Profile
 
@@ -21,8 +21,8 @@ def put_profile(body: Profile, dev: str = Depends(device_id)):
     vals = [getattr(body, f) for f in FIELDS]
     with connect() as c:
         c.execute(
-            f"INSERT INTO profiles (device_id, {', '.join(FIELDS)}) VALUES (?, {', '.join('?' * len(FIELDS))}) "
-            f"ON CONFLICT(device_id) DO UPDATE SET {', '.join(f'{f}=excluded.{f}' for f in FIELDS)}, updated_at=datetime('now')",
-            [dev, *vals],
+            f"INSERT INTO profiles (device_id, {', '.join(FIELDS)}, updated_at) VALUES (?, {', '.join('?' * len(FIELDS))}, ?) "
+            f"ON CONFLICT(device_id) DO UPDATE SET {', '.join(f'{f}=excluded.{f}' for f in FIELDS)}, updated_at=excluded.updated_at",
+            [dev, *vals, now_iso()],
         )
     return body

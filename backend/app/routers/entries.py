@@ -2,7 +2,7 @@ import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
-from app.db import connect
+from app.db import connect, now_iso
 from app.deps import device_id
 from app.schemas import Entry, EntryIn, EntryPatch
 
@@ -45,8 +45,8 @@ def create_entry(body: EntryIn, dev: str = Depends(device_id)):
                 raise HTTPException(status_code=409, detail="id already used")
             return _row(c.execute(f"SELECT {COLS} FROM entries WHERE id = ?", (eid,)).fetchone())
         c.execute(
-            "INSERT INTO entries (id, device_id, date, employer, site, hours, amount, transcript) VALUES (?,?,?,?,?,?,?,?)",
-            (eid, dev, body.date, body.employer, body.site, body.hours, body.amount, body.transcript),
+            "INSERT INTO entries (id, device_id, date, employer, site, hours, amount, transcript, created_at) VALUES (?,?,?,?,?,?,?,?,?)",
+            (eid, dev, body.date, body.employer, body.site, body.hours, body.amount, body.transcript, now_iso()),
         )
         return _row(c.execute(f"SELECT {COLS} FROM entries WHERE id = ?", (eid,)).fetchone())
 

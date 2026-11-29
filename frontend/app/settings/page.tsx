@@ -67,14 +67,15 @@ export default function SettingsPage() {
           <div className="mt-2">
             <ChoiceGrid
               options={[
+                { value: "auto" as const, label: t("engineAuto"), sub: sarvam ? t("engineCloudReady") : t("engineBrowserSub") },
+                { value: "cloud" as const, label: t("engineCloud"), sub: sarvam ? t("engineCloudReady") : t("engineSarvamNoKey") },
                 { value: "browser" as const, label: t("engineBrowser"), sub: t("engineBrowserSub") },
-                { value: "sarvam" as const, label: "Sarvam AI", sub: sarvam ? t("engineSarvamReady") : t("engineSarvamNoKey") },
               ]}
               value={prefs.voiceProvider}
               onChange={(v) => setPref("voiceProvider", v)}
             />
           </div>
-          {prefs.voiceProvider === "sarvam" && sarvam === false && <p className="mt-2 text-sm text-muted-foreground">{t("voiceEngineBrowser")}</p>}
+          {prefs.voiceProvider === "cloud" && sarvam === false && <p className="mt-2 text-sm text-muted-foreground">{t("voiceEngineBrowser")}</p>}
         </Card>
 
         <Card>

@@ -1,14 +1,19 @@
-# 3-minute demo script
+# Hunar Bol: 3-minute demo script (Round 2)
 
-1. **0:00 Hook (15 s).** "Ramesh is a mason. Sharma ji owes him ₹1,500 and Ramesh has no proof."
-2. **0:15 Onboarding (30 s).** Open the app → pick हिन्दी → trade: Construction worker → skin tone and
-   hair → name "Ramesh Mistri" → his 3D avatar waves. Home shows him.
-3. **0:45 Speak the day (35 s).** Press the mic: "Aaj Dwarka site pe aath ghante kaam kiya, aath sau
-   rupaye, Sharma ji." The app reads it back. Say "aath sau nahi, nau sau" → it corrects. Say "haan" → saved.
-4. **1:20 Payment (20 s).** "Sharma ji ne paanch sau diye." Payment card → "haan".
-5. **1:40 Ask Saathi (20 s).** Open Saathi, switch to the male voice, hands-free on: "Kitna baaki hai?"
-   → spoken answer. "Hisaab dikhao" → opens Dues.
-6. **2:00 Complaint (25 s).** Sharma's page → "Shikayat patra banayein" → Hindi letter listing each
-   unpaid day → Share on WhatsApp.
-7. **2:25 Proof of work days (20 s).** Days worked against the 90-day requirement, printable statement.
-8. **2:45 Close (15 s).** Avatar Studio: change outfit and tool live. "Speak your work. Keep your record."
+Record on a phone in Chrome (screen recording + your voice), on the live app
+https://hunar-bol-web.vercel.app. Use two phones or one phone + a laptop (one per role).
+Before recording: create both accounts once, set the worker's trade to Plumber and area to Rohini.
+Speak slowly; every voice step also shows on screen.
+
+| Time | Screen | What you do / say on screen | Voiceover (say this) |
+|---|---|---|---|
+| 0:00–0:15 | Login screen | Show the screen | "Ramesh is a plumber. Meena needs one. Neither wants to type forms. Hunar Bol does it all by voice, in their language." |
+| 0:15–0:35 | Login (OTP) | Enter Meena's number → "कोड भेजें" → enter the code → lands on her jobs | "Login is just a mobile number and a one-time code. One account can be a Job Seeker or a Job Provider, and switch any time." |
+| 0:35–1:10 | Jobs (Job Provider) | Tap the big mic: "Kal Rohini mein plumber chahiye, paanch sau tak." It fills plumber · Rohini · tomorrow · ₹500 and asks "डाल दूँ?" → say "haan" | "Meena just speaks. Google Gemini understands Hindi, Hinglish or English, asks only for what's missing, reads it back, and posts on 'haan'. One matched plumber is notified." |
+| 1:10–1:40 | Worker phone: bell → job | Bell shows 1 → open the job: "your trade · your area" → tap mic → "haan, kar dunga" | "Ramesh gets matched jobs by trade, area and rating, and accepts by voice." |
+| 1:40–2:05 | Both phones | Meena: "काम दें" → chat "Kal 10 baje aa jaana" · Ramesh: "kaam ho gaya" → Meena: 5★ → record ₹500 paid | "They chat, Ramesh finishes, Meena rates and records the payment." |
+| 2:05–2:30 | Worker: हिसाब | Show ₹500 from Meena in his wage record. Middle mic → "Kitna baaki hai?" → spoken answer | "The job lands in Ramesh's wage record automatically. He asks 'how much is due?' and hears the answer." |
+| 2:30–2:45 | Worker: employer page | Unpaid wages → "शिकायत पत्र" → Hindi complaint letter → Share | "If an employer doesn't pay, one tap makes a complaint letter for the Labour Office, with every unpaid day listed." |
+| 2:45–3:00 | Language picker | Switch हिन्दी → English → தமிழ் quickly | "Ten Indian languages, voice first, works on a basic Android phone. Hunar Bol: speak your work, find your work, keep your record." |
+
+Backup if a voice step fails live: type the same sentence in the box under the mic (same result).

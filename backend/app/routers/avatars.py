@@ -2,7 +2,7 @@ import json
 
 from fastapi import APIRouter, Body, Depends, HTTPException
 
-from app.db import connect
+from app.db import connect, now_iso
 from app.deps import device_id
 from app.schemas import UUID_RE
 
@@ -45,10 +45,10 @@ def save_avatar(aid: str, cfg: dict = Body(...), active: bool = False, dev: str 
         if active:
             c.execute("UPDATE avatars SET is_active = 0 WHERE device_id = ?", (dev,))
         c.execute(
-            "INSERT INTO avatars (id, device_id, config, is_active) VALUES (?,?,?,?) "
-            "ON CONFLICT(id) DO UPDATE SET config = excluded.config, updated_at = datetime('now'), "
-            "is_active = CASE WHEN ? THEN 1 ELSE avatars.is_active END",
-            (aid, dev, json.dumps(cfg), int(active), int(active)),
+            "INSERT INTO avatars (id, device_id, config, is_active, updated_at) VALUES (?,?,?,?,?) "
+            "ON CONFLICT(id) DO UPDATE SET config = excluded.config, updated_at = excluded.updated_at, "
+            "is_active = CASE WHEN ? = 1 THEN 1 ELSE avatars.is_active END",
+            (aid, dev, json.dumps(cfg), int(active), now_iso(), int(active)),
         )
     return cfg
 
@@ -58,7 +58,7 @@ def make_active(aid: str, dev: str = Depends(device_id)):
     with connect() as c:
         if not c.execute("SELECT 1 FROM avatars WHERE id = ? AND device_id = ?", (aid, dev)).fetchone():
             raise HTTPException(status_code=404, detail="avatar not found")
-        c.execute("UPDATE avatars SET is_active = (id = ?) WHERE device_id = ?", (aid, dev))
+        c.execute("UPDATE avatars SET is_active = CASE WHEN id = ? THEN 1 ELSE 0 END WHERE device_id = ?", (aid, dev))
 
 
 @router.delete("/{aid}", status_code=204)

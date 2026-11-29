@@ -130,6 +130,7 @@ class Profile(BaseModel):
 class TtsIn(BaseModel):
     text: str = Field(min_length=1, max_length=500)
     lang: str = Field(default="hi-IN", pattern=r"^[a-z]{2}-IN$")
+    voice: str = Field(default="female", pattern=r"^(female|male)$")
 
 
 class ComplaintIn(BaseModel):

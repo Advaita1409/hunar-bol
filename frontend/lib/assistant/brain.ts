@@ -13,6 +13,8 @@ export type BrainContext = {
   money: (n: number) => string;
   avatarName: string;
   profession: string;
+  /** Active persona when signed in; guests are treated as workers. */
+  role?: "seeker" | "provider";
 };
 
 export type BrainReply = {
@@ -21,6 +23,8 @@ export type BrainReply = {
   navigate?: string;
   /** Hand a work or payment sentence to Home, which opens the confirm card. */
   command?: string;
+  /** A spoken job request, handed to the Jobs screen's composer. */
+  job?: string;
   /** The worker asked the assistant to stop listening. */
   stop?: boolean;
 };
@@ -38,6 +42,7 @@ export function getBrain(id = "local"): Brain {
 const has = (text: string, words: string[]) => words.some((w) => new RegExp(`(^|\\s)${w}(\\s|$)`).test(text));
 
 const PAGES: { words: string[]; href: string; label: Key }[] = [
+  { words: ["naya kaam", "naye kaam", "kaam dhoondo", "kaam dhundo", "jobs", "job", "kaam chahiye", "suchna", "inbox"], href: "/jobs", label: "navJobs" },
   { words: ["hisaab", "hisab", "baaki", "dues", "udhaar"], href: "/hisaab", label: "navDues" },
   { words: ["kaam", "work", "records", "din"], href: "/kaam", label: "navWork" },
   { words: ["report", "riport"], href: "/report", label: "navReport" },
@@ -46,6 +51,11 @@ const PAGES: { words: string[]; href: string; label: Key }[] = [
   { words: ["settings", "setting"], href: "/settings", label: "navSettings" },
   { words: ["praman", "welfare", "board", "certificate"], href: "/welfare", label: "navWelfare" },
   { words: ["madad", "help"], href: "/help", label: "navHelp" },
+];
+
+const TRADE_WORDS = [
+  "electrician", "bijli", "plumber", "nal", "carpenter", "badhai", "painter", "paint", "mistri", "mason",
+  "mechanic", "technician", "ac", "safai", "cleaner", "driver", "इलेक्ट्रीशियन", "प्लंबर", "मिस्त्री", "पेंटर", "बढ़ई",
 ];
 
 registerBrain({
@@ -75,6 +85,13 @@ registerBrain({
       const page = PAGES.find((p) => has(text, p.words));
       if (page) return { text: t("assistGoing", { page: t(page.label) }), navigate: page.href };
     }
+
+    // "Kal Janakpuri mein plumber chahiye": a job request. Customers post it; workers asking for
+    // work ("mujhe kaam chahiye") are taken to their matched jobs instead.
+    const wantsWorker = /(chahiye|chaahiye|bulao|bhejo|need|चाहिए)/.test(text) && TRADE_WORDS.some((w) => text.includes(w));
+    if (wantsWorker && ctx.role === "seeker") return { text: t("assistJobGo"), navigate: "/jobs", job: input };
+    if (has(text, ["mujhe kaam chahiye", "kaam chahiye", "koi kaam", "naya kaam"]) || (wantsWorker && ctx.role === "provider"))
+      return { text: t(ctx.role ? "assistGoing" : "assistSignInJobs", { page: t("navJobs") }), navigate: ctx.role ? "/jobs" : "/login" };
 
     const d = parse(input);
     if (d.intent === "question") {

@@ -63,10 +63,29 @@ export function resetAvatar(a: AvatarConfig): AvatarConfig {
   return { ...newAvatar(a.profession, a.name), id: a.id, createdAt: a.createdAt };
 }
 
+/** Fills any missing part from the profession's defaults, so a partial or older save always draws. */
+export function normaliseAvatar(raw: unknown): AvatarConfig | null {
+  if (!raw || typeof raw !== "object") return null;
+  const c = raw as Partial<AvatarConfig>;
+  const base = newAvatar(c.profession ?? "construction", c.name ?? "");
+  return {
+    ...base,
+    ...c,
+    id: c.id ?? base.id,
+    hair: { ...base.hair, ...c.hair },
+    face: { ...base.face, ...c.face },
+    outfit: { ...base.outfit, ...c.outfit },
+    headwear: { ...base.headwear, ...c.headwear },
+    accessories: Array.isArray(c.accessories) ? c.accessories : base.accessories,
+    traits: Array.isArray(c.traits) ? c.traits : base.traits,
+  };
+}
+
 export function loadAvatars(): AvatarConfig[] {
   if (typeof window === "undefined") return [];
   try {
-    return JSON.parse(window.localStorage.getItem(KEY) ?? "[]") as AvatarConfig[];
+    const list = JSON.parse(window.localStorage.getItem(KEY) ?? "[]") as unknown[];
+    return list.map(normaliseAvatar).filter((a): a is AvatarConfig => a !== null);
   } catch {
     return [];
   }

@@ -5,7 +5,7 @@
 // The Avatar Studio gets the full width; every other page sits in a readable column.
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Mic } from "lucide-react";
 import { useI18n, type Key } from "@/lib/i18n";
@@ -14,6 +14,8 @@ import { useSyncStatus } from "@/lib/useSync";
 import { useActiveAvatar } from "@/lib/avatar/useAvatar";
 import { getProfession } from "@/lib/avatar/professions";
 import { cn } from "@/lib/utils";
+import { api, useAuth } from "@/lib/auth";
+import { PersonaSwitch } from "@/components/PersonaSwitch";
 import { LanguagePicker } from "@/components/LanguagePicker";
 import { Icon, type IconName } from "@/components/Icon";
 import { AvatarSilhouette } from "@/components/avatar/AvatarStage";
@@ -22,20 +24,54 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 
 type NavItem = { href: string; label: Key; icon: IconName };
 
-const MAIN: NavItem[] = [
+// Navigation follows the active persona. Worker: home (voice ledger), matched jobs, dues, avatar.
+// Customer: their jobs (post by voice), inbox, account.
+const PROVIDER_MAIN: NavItem[] = [
   { href: "/", label: "navHome", icon: "home" },
-  { href: "/kaam", label: "navWork", icon: "work" },
+  { href: "/jobs", label: "navJobs", icon: "jobs" },
   { href: "/hisaab", label: "navDues", icon: "dues" },
   { href: "/avatar", label: "navAvatar", icon: "user" },
 ];
-
-const MORE: NavItem[] = [
+const PROVIDER_MORE: NavItem[] = [
+  { href: "/kaam", label: "navWork", icon: "work" },
+  { href: "/inbox", label: "navInbox", icon: "bell" },
   { href: "/profile", label: "navProfile", icon: "profile" },
   { href: "/report", label: "navReport", icon: "report" },
   { href: "/welfare", label: "navWelfare", icon: "welfare" },
+  { href: "/account", label: "navAccount", icon: "user" },
   { href: "/help", label: "navHelp", icon: "help" },
   { href: "/settings", label: "navSettings", icon: "settings" },
 ];
+const SEEKER_MAIN: NavItem[] = [
+  { href: "/jobs", label: "navMyJobs", icon: "jobs" },
+  { href: "/inbox", label: "navInbox", icon: "bell" },
+  { href: "/account", label: "navAccount", icon: "user" },
+  { href: "/help", label: "navHelp", icon: "help" },
+];
+const SEEKER_MORE: NavItem[] = [{ href: "/settings", label: "navSettings", icon: "settings" }];
+const FOOTER: NavItem[] = [
+  { href: "/help", label: "navHelp", icon: "help" },
+  { href: "/settings", label: "navSettings", icon: "settings" },
+];
+
+/** Unread notifications, polled while signed in. */
+function useUnread(signedIn: boolean) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (!signedIn) return setN(0);
+    const load = () =>
+      document.visibilityState === "visible" &&
+      void api<{ unread: number }>("/api/notifications?unread=true").then((r) => setN(r.unread)).catch(() => undefined);
+    load();
+    const id = window.setInterval(load, 30000);
+    window.addEventListener("hunarbol:inbox", load);
+    return () => {
+      window.clearInterval(id);
+      window.removeEventListener("hunarbol:inbox", load);
+    };
+  }, [signedIn]);
+  return n;
+}
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -43,8 +79,9 @@ function isActive(pathname: string, href: string) {
 
 function Wordmark({ dark }: { dark?: boolean }) {
   const { t } = useI18n();
+  const { state, role } = useAuth();
   return (
-    <Link href="/" className="group flex items-baseline gap-2" aria-label={t("appName")}>
+    <Link href={state === "signed-in" && role === "seeker" ? "/jobs" : "/"} className="group flex items-baseline gap-2" aria-label={t("appName")}>
       <span className={cn("font-display text-2xl font-extrabold tracking-tight", dark ? "text-background" : "text-foreground")}>
         Hunar<span className={dark ? "text-saffron" : "text-leaf"}>.</span>Bol
       </span>
@@ -52,23 +89,6 @@ function Wordmark({ dark }: { dark?: boolean }) {
   );
 }
 
-function SideLink({ item, active }: { item: NavItem; active: boolean }) {
-  const { t } = useI18n();
-  return (
-    <Link
-      href={item.href}
-      aria-current={active ? "page" : undefined}
-      className={cn(
-        "relative flex h-10 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors",
-        active ? "bg-sidebar-accent text-background" : "text-background/60 hover:text-background",
-      )}
-    >
-      {active && <span className="absolute inset-y-2 left-0 w-1 rounded-r bg-saffron" aria-hidden />}
-      <Icon name={item.icon} className="size-[18px]" />
-      {t(item.label)}
-    </Link>
-  );
-}
 
 function SyncDot() {
   const { t } = useI18n();
@@ -83,13 +103,100 @@ function SyncDot() {
   );
 }
 
+// Pages anyone can open. Everything else needs a signed-in account.
+const PUBLIC_PATHS = ["/login"];
+
+/** Routing guard: signed out → /login (remembering where they were going); signed in on /login →
+ *  their home (worker: "/", customer: "/jobs"). Nothing private renders until the session is known. */
 export function AppShell({ children }: { children: ReactNode }) {
+  const { state, role } = useAuth();
+  const pathname = usePathname();
+  const router = useRouter();
+  const isPublic = PUBLIC_PATHS.includes(pathname);
+  const home = role === "seeker" ? "/jobs" : "/";
+
+  useEffect(() => {
+    if (state === "signed-out" && !isPublic) {
+      const next = pathname !== "/" ? `?next=${encodeURIComponent(pathname)}` : "";
+      router.replace(`/login${next}`);
+    }
+    if (state === "signed-in" && isPublic) {
+      const n = new URLSearchParams(window.location.search).get("next") ?? "";
+      router.replace(n.startsWith("/") && !n.startsWith("//") && n !== "/login" ? n : home);
+    }
+  }, [state, isPublic, pathname, home, router]);
+
+  if (isPublic) return state === "signed-in" ? <Splash /> : <PublicShell>{children}</PublicShell>;
+  if (state === "signed-in" || state === "offline-known") return <MainShell>{children}</MainShell>;
+  if (state === "offline") return <OfflineScreen />;
+  return <Splash />;
+}
+
+function Splash() {
+  return (
+    <div className="grid min-h-dvh place-items-center" aria-busy="true">
+      <span className="orb grid size-16 animate-pulse place-items-center rounded-full">
+        <Mic className="size-7" aria-hidden />
+      </span>
+    </div>
+  );
+}
+
+function OfflineScreen() {
+  const { t } = useI18n();
+  const { refresh } = useAuth();
+  return (
+    <div className="grid min-h-dvh place-items-center p-6 text-center">
+      <div className="grid max-w-sm justify-items-center gap-4">
+        <span className="orb grid size-16 place-items-center rounded-full">
+          <Icon name="shield" className="size-7" />
+        </span>
+        <p className="font-display text-2xl font-extrabold">{t("apiOffline")}</p>
+        <button type="button" onClick={() => void refresh()} className="key-3d h-12 rounded-md bg-saffron px-6 font-bold text-foreground">
+          {t("retry")}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** Before sign-in: just the wordmark, the language and the form. No navigation, no assistant. */
+function PublicShell({ children }: { children: ReactNode }) {
+  const { t } = useI18n();
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <header className="border-b border-border">
+        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+          <span className="font-display text-2xl font-extrabold tracking-tight">
+            Hunar<span className="text-leaf">.</span>Bol
+          </span>
+          <LanguagePicker />
+        </div>
+      </header>
+      <main id="main" className="mx-auto w-full max-w-xl flex-1 px-4 py-8 sm:px-6">
+        {children}
+      </main>
+      <footer className="border-t border-border px-4 py-5 text-center text-sm text-muted-foreground">
+        © {new Date().getFullYear()} {t("appName")}
+      </footer>
+    </div>
+  );
+}
+
+function MainShell({ children }: { children: ReactNode }) {
   const { t } = useI18n();
   const pathname = usePathname();
   const { avatar } = useActiveAvatar();
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
   const fullBleed = pathname.startsWith("/avatar");
+  const { state, role, me: account } = useAuth();
+  const signedIn = state === "signed-in";
+  const seeker = signedIn && role === "seeker";
+  const MAIN = seeker ? SEEKER_MAIN : PROVIDER_MAIN;
+  const MORE = seeker ? SEEKER_MORE : PROVIDER_MORE;
+  const unread = useUnread(signedIn);
+  const countFor = (href: string) => (href === "/inbox" ? unread : 0);
 
   // Send anything saved offline and fetch the API's copy: on start, when back online, and on return to the app.
   useEffect(() => {
@@ -118,7 +225,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="flex min-h-dvh flex-col md:flex-row">
+    <div className="flex min-h-dvh flex-col">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-foreground focus:px-4 focus:py-2 focus:text-background"
@@ -126,47 +233,61 @@ export function AppShell({ children }: { children: ReactNode }) {
         {t("skipToContent")}
       </a>
 
-      {/* Sidebar (tablet and up) */}
-      <aside className="no-print hidden w-60 shrink-0 flex-col bg-sidebar text-sidebar-foreground md:sticky md:top-0 md:flex md:h-dvh">
-        <div className="px-5 pb-6 pt-6">
-          <Wordmark dark />
-          <p className="label-mono mt-1 text-background/40">{t("appTagline")}</p>
-        </div>
-        <nav aria-label={t("navMain")} className="flex flex-col gap-0.5 px-3">
-          {MAIN.map((item) => (
-            <SideLink key={item.href} item={item} active={isActive(pathname, item.href)} />
-          ))}
-        </nav>
-        <p className="label-mono mt-6 px-6 pb-1 text-background/35">{t("navMore")}</p>
-        <nav aria-label={t("navMore")} className="flex flex-col gap-0.5 px-3">
-          {MORE.map((item) => (
-            <SideLink key={item.href} item={item} active={isActive(pathname, item.href)} />
-          ))}
-        </nav>
-        {/* The worker's identity, always within reach */}
-        <Link href="/avatar" className="mt-auto flex items-center gap-3 border-t border-sidebar-border px-5 py-4 hover:bg-sidebar-accent">
-          {me}
-          <span className="min-w-0">
-            <span className="block truncate text-sm font-semibold text-background">{avatar?.name || t("avNoneYet")}</span>
-            <span className="label-mono block truncate text-saffron">{avatar ? t(getProfession(avatar.profession).label as Key) : t("navAvatar")}</span>
-          </span>
-        </Link>
-      </aside>
-
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="no-print sticky top-0 z-30 border-b border-border bg-background">
-          <div className={cn("flex h-16 w-full items-center justify-between gap-3 px-4 sm:px-6", !fullBleed && "mx-auto max-w-6xl md:px-8")}>
-            <div className="min-w-0 md:hidden">
-              <Wordmark />
-            </div>
-            <div className="hidden min-w-0 md:block">
-              <SyncDot />
-            </div>
-            <div className="flex shrink-0 items-center gap-2">
-              <span className="md:hidden">
+        {/* Header-first navigation: the main destinations live in the top bar; the menu button opens
+            a secondary sidebar with every page, the role switch and the language. */}
+        <header className="no-print sticky top-0 z-30 bg-sidebar text-sidebar-foreground shadow-[0_1px_0_0_var(--sidebar-border)]">
+          <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-2 px-3 sm:px-5 lg:gap-4">
+            <button
+              type="button"
+              onClick={() => setMenuOpen(true)}
+              aria-label={t("openMenu")}
+              className="grid size-10 shrink-0 place-items-center rounded-md text-background/80 hover:bg-sidebar-accent hover:text-background"
+            >
+              <Icon name="menu" />
+            </button>
+            <Wordmark dark />
+            <nav aria-label={t("navMain")} className="ml-2 hidden h-full items-stretch md:flex">
+              {MAIN.map((item) => {
+                const active = isActive(pathname, item.href);
+                const n = countFor(item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "relative flex items-center gap-2 px-3 text-sm font-semibold transition-colors",
+                      active ? "text-background" : "text-background/60 hover:text-background",
+                    )}
+                  >
+                    <Icon name={item.icon} className="size-[18px]" />
+                    <span className="hidden lg:inline">{t(item.label)}</span>
+                    <span className="sr-only lg:hidden">{t(item.label)}</span>
+                    {n > 0 && <span className="rounded-full bg-saffron px-1.5 text-xs font-bold text-foreground">{n}</span>}
+                    {active && <span className="absolute inset-x-2 bottom-0 h-1 rounded-t bg-saffron" aria-hidden />}
+                  </Link>
+                );
+              })}
+            </nav>
+            <div className="ml-auto flex shrink-0 items-center gap-2">
+              <span className="hidden sm:block">
                 <SyncDot />
               </span>
-              <LanguagePicker className="hidden sm:flex" />
+              <span className="hidden md:block">
+                <PersonaSwitch dark />
+              </span>
+              <LanguagePicker className="hidden xl:flex" />
+              {signedIn && (
+                <Link
+                  href="/inbox"
+                  aria-label={`${t("navInbox")}${unread ? ` (${unread})` : ""}`}
+                  className="relative grid size-10 place-items-center rounded-md text-background/80 hover:bg-sidebar-accent hover:text-background"
+                >
+                  <Icon name="bell" className="size-[18px]" />
+                  {unread > 0 && <span className="absolute -right-0.5 -top-0.5 grid min-w-5 place-items-center rounded-full bg-saffron px-1 text-[11px] font-bold text-foreground">{unread}</span>}
+                </Link>
+              )}
               <button
                 type="button"
                 onClick={() => window.dispatchEvent(new Event("hunarbol:talk"))}
@@ -175,17 +296,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <Mic className="size-4" aria-hidden />
                 {t("assistName")}
               </button>
-              <Link href="/avatar" className="md:hidden" aria-label={t("navAvatar")}>
+              <Link href="/account" aria-label={t("navAccount")} className="rounded-md ring-saffron hover:ring-2">
                 {me}
               </Link>
-              <button
-                type="button"
-                onClick={() => setMenuOpen(true)}
-                aria-label={t("openMenu")}
-                className="grid size-10 place-items-center rounded-md border border-border md:hidden"
-              >
-                <Icon name="menu" />
-              </button>
             </div>
           </div>
         </header>
@@ -199,10 +312,10 @@ export function AppShell({ children }: { children: ReactNode }) {
             <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 py-5 text-sm text-muted-foreground sm:px-6 md:flex-row md:items-center md:justify-between md:px-8">
               <p className="flex items-center gap-2">
                 <Icon name="shield" className="size-4" />
-                {t("footerNote")}
+                {t(signedIn ? "footerNoteAccount" : "footerNote")}
               </p>
               <nav aria-label={t("navFooter")} className="flex flex-wrap items-center gap-x-5 gap-y-2">
-                {MORE.slice(1).map((item) => (
+                {FOOTER.map((item) => (
                   <Link key={item.href} href={item.href} className="hover:text-foreground">
                     {t(item.label)}
                   </Link>
@@ -220,7 +333,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         >
           <ul className="mx-auto grid max-w-xl grid-cols-5 items-end">
             {[MAIN[0], MAIN[1]].map((item) => (
-              <TabLink key={item.href} item={item} active={isActive(pathname, item.href)} />
+              <TabLink key={item.href} item={item} active={isActive(pathname, item.href)} count={countFor(item.href)} />
             ))}
             <li className="flex justify-center">
               <button
@@ -232,8 +345,8 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <Mic className="size-7" aria-hidden />
               </button>
             </li>
-            <TabLink item={MAIN[2]} active={isActive(pathname, MAIN[2].href)} />
-            <TabLink item={MAIN[3]} active={isActive(pathname, MAIN[3].href)} />
+            <TabLink item={MAIN[2]} active={isActive(pathname, MAIN[2].href)} count={countFor(MAIN[2].href)} />
+            <TabLink item={MAIN[3]} active={isActive(pathname, MAIN[3].href)} count={countFor(MAIN[3].href)} />
           </ul>
         </nav>
       </div>
@@ -242,7 +355,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <Assistant />
 
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-        <SheetContent side="right" className="w-[85%] gap-0 p-0 sm:max-w-xs">
+        <SheetContent side="left" className="w-[85%] gap-0 overflow-y-auto p-0 sm:max-w-xs">
           <SheetHeader className="border-b border-border p-5">
             <SheetTitle>
               <Wordmark />
@@ -266,8 +379,15 @@ export function AppShell({ children }: { children: ReactNode }) {
               );
             })}
           </nav>
-          <div className="mt-auto border-t border-border p-5">
-            <p className="label-mono mb-2 text-muted-foreground">{t("langLabel")}</p>
+          <div className="mt-auto grid gap-3 border-t border-border p-5">
+            {signedIn ? (
+              <PersonaSwitch large />
+            ) : (
+              <Link href="/login" onClick={closeMenu} className="key-3d flex h-12 items-center justify-center rounded-md bg-saffron font-bold text-foreground">
+                {t("signIn")}
+              </Link>
+            )}
+            <p className="label-mono text-muted-foreground">{t("langLabel")}</p>
             <LanguagePicker className="w-full" />
           </div>
         </SheetContent>
@@ -276,7 +396,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 }
 
-function TabLink({ item, active }: { item: NavItem; active: boolean }) {
+function TabLink({ item, active, count = 0 }: { item: NavItem; active: boolean; count?: number }) {
   const { t } = useI18n();
   return (
     <li>
@@ -285,7 +405,10 @@ function TabLink({ item, active }: { item: NavItem; active: boolean }) {
         aria-current={active ? "page" : undefined}
         className={cn("flex flex-col items-center gap-1 py-1.5 text-[11px] font-medium", active ? "text-saffron" : "text-background/60")}
       >
-        <Icon name={item.icon} />
+        <span className="relative">
+          <Icon name={item.icon} />
+          {count > 0 && <span className="absolute -right-2 -top-1 size-2.5 rounded-full bg-saffron" aria-label={String(count)} />}
+        </span>
         <span className="max-w-full truncate">{t(item.label)}</span>
       </Link>
     </li>
