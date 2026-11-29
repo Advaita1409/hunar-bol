@@ -8,6 +8,7 @@ import re
 import sys
 from pathlib import Path
 
+from app.config import get_settings
 from app.db import connect, now_iso
 
 log = logging.getLogger("hunarbol.migrate")
@@ -27,6 +28,10 @@ def migrate() -> list[str]:
     with connect() as c:
         if c.pg:
             c.execute("SELECT pg_advisory_xact_lock(727274)")
+            schema = get_settings().db_schema
+            if schema:  # validated in db._open
+                c.execute(f'CREATE SCHEMA IF NOT EXISTS "{schema}"')
+                c.execute(f'SET LOCAL search_path TO "{schema}"')
         c.execute("CREATE TABLE IF NOT EXISTS schema_migrations (version TEXT PRIMARY KEY, name TEXT NOT NULL, applied_at TEXT NOT NULL)")
         done = {r["version"] for r in c.execute("SELECT version FROM schema_migrations")}
     for f in sorted(DIR.glob("*.sql")):

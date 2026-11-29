@@ -41,6 +41,7 @@ def _database_url() -> str:
 class Settings:
     db_path: str
     database_url: str
+    db_schema: str
     session_secret: str
     cookie_secure: bool
     ai_api_key: str
@@ -63,6 +64,9 @@ def get_settings() -> Settings:
         # PostgreSQL (Supabase in Dev/Prod); empty means SQLite at DB_PATH.
         # DATABASE_URL, or the POSTGRES_URL that Vercel's Supabase integration injects (pooled).
         database_url=_database_url(),
+        # Postgres schema for this environment ("dev" / "prod"), so Dev and Prod can share one
+        # Supabase database without sharing tables. Empty = the default (public).
+        db_schema=os.getenv("DB_SCHEMA", "").strip().lower(),
         session_secret=os.getenv("SESSION_SECRET", ""),
         cookie_secure=os.getenv("COOKIE_SECURE", "").lower() in ("1", "true", "yes"),
         # Optional language model for understanding speech (OpenAI or Azure OpenAI compatible).

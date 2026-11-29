@@ -43,6 +43,7 @@ Everything optional has a free fallback.
 | D4 | Branches → environments: `dev` → Dev (Railway `dev` + Vercel preview/Dev URL); `main` → Production, deployed only after CI, a Dev smoke test and manual approval (GitHub Environment `production`). |
 | D5 | Dev and Prod run the same code, the same migrations and the same config keys; only values differ. |
 | D6 | Hosting (29 Nov, Railway trial ended): **Vercel** for the web app and the FastAPI API (Python functions), **Supabase PostgreSQL** for data. One Vercel project per app per environment: `hunar-bol-api-dev` / `hunar-bol-web-dev` (Dev, https://hunar-bol-web-dev.vercel.app) and `hunar-bol-api` / `hunar-bol-web` (Prod). Each API project gets its own Supabase database via `DATABASE_URL` or the integration's `POSTGRES_URL` (pooler; prepared statements off). Migrations run on the API's first connection. Docker Compose (SQLite) stays the one-command local path. |
+| D7 | Supabase free plan allows one database here, so Dev and Prod share it with **separate schemas**: `DB_SCHEMA=dev` on `hunar-bol-api-dev`, `DB_SCHEMA=prod` on `hunar-bol-api`. Same migrations in each schema; `SET LOCAL search_path` per transaction (pooler-safe). Risk: one outage or quota affects both, and Dev credentials can reach Prod; move Prod to its own project on a paid plan before real users. |
 
 ## Assumptions
 

@@ -5,6 +5,7 @@ Queries are written once with "?" placeholders; for PostgreSQL they are rewritte
 Rows behave like dicts on both engines (row["col"], dict(row)).
 """
 import os
+import re
 import sqlite3
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -84,7 +85,14 @@ def _open() -> Conn:
         # prepare_threshold=None: Supabase's pooler (transaction mode, port 6543) does not keep
         # server-side prepared statements between transactions.
         url = _clean_url(s.database_url)
-        return Conn(psycopg.connect(url, row_factory=dict_row, prepare_threshold=None, connect_timeout=10), True)
+        raw = psycopg.connect(url, row_factory=dict_row, prepare_threshold=None, connect_timeout=10)
+        if s.db_schema:
+            if not re.fullmatch(r"[a-z_][a-z0-9_]{0,40}", s.db_schema):
+                raise ValueError("DB_SCHEMA must be a simple lowercase name")
+            # SET LOCAL lasts for this transaction only, which is what the Supabase transaction
+            # pooler supports; every connect() block is one transaction.
+            raw.execute(f'SET LOCAL search_path TO "{s.db_schema}"')
+        return Conn(raw, True)
     path = s.db_path
     if path != ":memory:":
         os.makedirs(os.path.dirname(path) or ".", exist_ok=True)

@@ -54,7 +54,9 @@ def ready():
             v = c.execute("SELECT MAX(version) AS v FROM schema_migrations").fetchone()["v"]
     except Exception as e:
         raise HTTPException(status_code=503, detail=f"database not ready: {type(e).__name__}")
-    return {"ok": True, "db": "postgres" if is_postgres() else "sqlite", "schema": v}
+    from app.config import get_settings
+
+    return {"ok": True, "db": "postgres" if is_postgres() else "sqlite", "schema": v, "db_schema": get_settings().db_schema or "public"}
 
 
 @app.get("/api/metrics", tags=["ops"])
