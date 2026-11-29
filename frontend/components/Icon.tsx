@@ -1,6 +1,12 @@
 // One name-based icon set (lucide, the shadcn/ui default) so screens refer to icons by meaning.
 import {
   ArrowLeft,
+  ArrowLeftRight,
+  Bell,
+  LogOut,
+  MessageCircle,
+  Star,
+  Hammer,
   BarChart3,
   Briefcase,
   CalendarDays,
@@ -65,6 +71,12 @@ const ICONS = {
   copy: Copy,
   complaint: FileWarning,
   welfare: BadgeCheck,
+  bell: Bell,
+  chat: MessageCircle,
+  logout: LogOut,
+  swap: ArrowLeftRight,
+  star: Star,
+  jobs: Hammer,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;

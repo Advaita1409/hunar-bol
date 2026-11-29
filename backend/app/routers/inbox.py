@@ -54,7 +54,7 @@ def analytics(user: dict = Depends(current_user)):
 
 class UnderstandIn(BaseModel):
     text: str = Field(min_length=1, max_length=1000)
-    lang: str = Field(default="hi", max_length=8)
+    lang: str = Field(default="hi", max_length=10)
     intent: str = Field(default="post_job", pattern=r"^(post_job)$")
     context: dict = Field(default_factory=dict)  # fields already known from earlier turns
 

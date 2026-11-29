@@ -3,6 +3,7 @@ import "./globals.css";
 import { I18nProvider } from "@/lib/i18n";
 import { AppShell } from "@/components/AppShell";
 import { PrefsProvider } from "@/lib/prefs";
+import { AuthProvider } from "@/lib/auth";
 import { Toaster } from "@/components/ui/sonner";
 import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
 import { cn } from "@/lib/utils";
@@ -31,8 +32,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="antialiased">
         <I18nProvider>
           <PrefsProvider>
-            <AppShell>{children}</AppShell>
-            <Toaster position="top-center" richColors />
+            <AuthProvider>
+              <AppShell>{children}</AppShell>
+              <Toaster position="top-center" richColors />
+            </AuthProvider>
           </PrefsProvider>
         </I18nProvider>
       </body>

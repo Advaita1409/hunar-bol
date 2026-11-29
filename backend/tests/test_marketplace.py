@@ -120,11 +120,13 @@ def test_jobs_need_sign_in_and_privacy(client):
 
 
 def test_ai_understand_asks_clarifying_questions(client):
-    r = client.post("/api/ai/understand", json={"text": "plumber chahiye", "lang": "hi"}).json()
+    r = client.post("/api/ai/understand", json={"text": "plumber chahiye", "lang": "hinglish"}).json()
     assert r["engine"] == "rules" and r["fields"]["trade"] == "plumber" and not r["complete"]
     assert "jagah" in r["question"].lower()
-    r = client.post("/api/ai/understand", json={"text": "Rohini mein, aaj", "context": r["fields"]}).json()
+    r = client.post("/api/ai/understand", json={"text": "Rohini mein, aaj", "lang": "hinglish", "context": r["fields"]}).json()
     assert r["complete"] and r["fields"]["area"] == "Rohini" and "post" in r["question"].lower()
+    hi = client.post("/api/ai/understand", json={"text": "नल ठीक करना है", "lang": "hi"}).json()
+    assert hi["fields"]["trade"] == "plumber" and "जगह" in hi["question"]
 
 
 def test_ops_endpoints(client):

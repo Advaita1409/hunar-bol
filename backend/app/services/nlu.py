@@ -83,6 +83,12 @@ def understand_job(text: str) -> dict:
 
 QUESTIONS = {
     "hi": {
+        "trade": "किस काम के लिए कारीगर चाहिए? जैसे इलेक्ट्रीशियन, प्लंबर, मिस्त्री।",
+        "area": "काम किस जगह है? मोहल्ला या इलाका बताइए।",
+        "when": "कब चाहिए? आज, कल, या परसों?",
+        "confirm": "ठीक है: {title}, {when}{budget}। डाल दूँ? हाँ या ना बोलिए।",
+    },
+    "hinglish": {
         "trade": "Kis kaam ke liye karigar chahiye? Jaise electrician, plumber, mistri.",
         "area": "Kaam kis jagah hai? Mohalla ya area bataiye.",
         "when": "Kab chahiye? Aaj, kal, ya kisi aur din?",
@@ -95,13 +101,28 @@ QUESTIONS = {
         "confirm": "Okay: {title}, {when}{budget}. Shall I post it? Say yes or no.",
     },
 }
-WHEN_LABEL = {"hi": {"today": "aaj", "tomorrow": "kal", "day_after": "parson"}, "en": {"today": "today", "tomorrow": "tomorrow", "day_after": "day after tomorrow"}}
+WHEN_LABEL = {"hi": {"today": "आज", "tomorrow": "कल", "day_after": "परसों"}, "hinglish": {"today": "aaj", "tomorrow": "kal", "day_after": "parson"}, "en": {"today": "today", "tomorrow": "tomorrow", "day_after": "day after tomorrow"}}
+
+
+TRADE_HI = {
+    "electrician": "इलेक्ट्रीशियन", "plumber": "प्लंबर", "carpenter": "बढ़ई", "painter": "पेंटर", "mason": "राज मिस्त्री",
+    "mechanic": "मैकेनिक", "technician": "टेक्नीशियन", "cleaner": "सफ़ाई कर्मी", "driver": "ड्राइवर",
+}
+
+
+def spoken_title(parsed: dict, lang: str) -> str:
+    trade, area = parsed.get("trade") or "", parsed.get("area") or ""
+    if lang == "hi":
+        return f"{area + ' में ' if area else ''}{TRADE_HI.get(trade, trade)}"
+    if lang == "hinglish":
+        return f"{area + ' mein ' if area else ''}{trade}"
+    return f"{trade}{' in ' + area if area else ''}"
 
 
 def next_question(parsed: dict, lang: str = "hi") -> str:
-    q = QUESTIONS.get(lang, QUESTIONS["en"] if lang == "en" else QUESTIONS["hi"])
+    q = QUESTIONS.get(lang, QUESTIONS["en"])
     if parsed["missing"]:
         return q[parsed["missing"][0]]
     budget = f", ₹{parsed['budget']}" if parsed.get("budget") else ""
-    wl = WHEN_LABEL.get(lang, WHEN_LABEL["hi"]).get(parsed["when"] or "", "")
-    return q["confirm"].format(title=parsed["title"], when=wl, budget=budget)
+    wl = WHEN_LABEL.get(lang, WHEN_LABEL["en"]).get(parsed["when"] or "", "")
+    return q["confirm"].format(title=spoken_title(parsed, lang), when=wl, budget=budget)
