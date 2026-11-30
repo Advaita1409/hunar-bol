@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 
 type Note = { id: string; kind: string; title: string; body: string; link: string; read_at: string | null; created_at: string };
 
-const KIND_ICON: Record<string, IconName> = { job_match: "jobs", job_response: "check", job_assigned: "check", job_done: "check", job_rated: "star", message: "chat", job_cancelled: "close" };
+const KIND_ICON: Record<string, IconName> = { job_applied: "check", job_match: "jobs", job_response: "check", job_assigned: "check", job_done: "check", job_rated: "star", message: "chat", job_cancelled: "close" };
 
 /** Notifications are stored with an English title; rebuild it in the reader's language from its kind. */
 function useNoteTitle() {
@@ -26,6 +26,8 @@ function useNoteTitle() {
         const trade = (t(`trade_${x[1]}` as Key) as string) || x[1];
         return t("note_job_match" as Key, { trade, area: x[2] ? t("note_in_area" as Key, { area: x[2] }) : "" });
       }
+      case "job_applied":
+        return t("youSaidYes");
       case "job_assigned":
         return t("note_job_assigned" as Key);
       case "job_cancelled":
