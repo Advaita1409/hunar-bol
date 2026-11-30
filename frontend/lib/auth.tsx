@@ -7,6 +7,14 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { deviceId, sync } from "@/lib/sync";
+import { translate } from "@/lib/i18n";
+import { ERROR_KEYS } from "@/lib/errorKeys";
+
+/** The API's English message in the person's language (unknown messages pass through). */
+export function errorText(detail: string): string {
+  const k = ERROR_KEYS[detail];
+  return k ? translate(k) : detail;
+}
 
 /** API role ids (stable, stored in the database) and what the product calls them:
  *  "provider" = Job Seeker (the worker who does the job)
@@ -34,8 +42,9 @@ export type Me = {
 };
 
 export class ApiError extends Error {
-  constructor(public status: number, message: string) {
-    super(message);
+  /** `message` is shown to people (translated); `detail` is the API's original English text. */
+  constructor(public status: number, public detail: string, message?: string) {
+    super(message ?? detail);
   }
 }
 
@@ -53,7 +62,7 @@ export async function api<T = unknown>(path: string, init: RequestInit & { json?
   if (!res.ok) {
     const d = (data as { detail?: unknown }).detail;
     const msg = typeof d === "string" ? d : Array.isArray(d) ? String((d[0] as { msg?: string })?.msg ?? "invalid input").replace(/^Value error, /, "") : `error ${res.status}`;
-    throw new ApiError(res.status, msg);
+    throw new ApiError(res.status, msg, errorText(msg));
   }
   return data as T;
 }
@@ -87,6 +96,18 @@ type Ctx = {
 const AuthContext = createContext<Ctx | null>(null);
 // Set while this phone has a signed-in session, so the offline-first ledger still opens without network.
 const KNOWN_KEY = "hunarbol.session.v1";
+const LANG_KEY = "hunarbol.lang.v1";
+
+/** One language per person: a phone with no saved choice takes the account's; otherwise the phone's
+ *  choice is saved to the account. */
+function syncLanguage(m: Me) {
+  const local = window.localStorage.getItem(LANG_KEY);
+  if (!local) {
+    if (m.user.language) window.dispatchEvent(new CustomEvent("hunarbol:apply-lang", { detail: m.user.language }));
+  } else if (local !== m.user.language) {
+    void api("/api/auth/language", { method: "PUT", json: { language: local } }).catch(() => undefined);
+  }
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [me, setMe] = useState<Me | null>(null);
@@ -94,8 +115,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const refresh = useCallback(async () => {
     try {
-      setMe(await api<Me>("/api/auth/me"));
+      const m = await api<Me>("/api/auth/me");
+      setMe(m);
       setState("signed-in");
+      syncLanguage(m);
       window.localStorage.setItem(KNOWN_KEY, "1");
     } catch (e) {
       setMe(null);
@@ -110,9 +133,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     void refresh();
   }, [refresh]);
 
+  // Every language change is saved to the account while signed in.
+  useEffect(() => {
+    const save = (e: Event) => {
+      if (state !== "signed-in") return;
+      void api("/api/auth/language", { method: "PUT", json: { language: (e as CustomEvent<string>).detail } }).catch(() => undefined);
+    };
+    window.addEventListener("hunarbol:lang", save);
+    return () => window.removeEventListener("hunarbol:lang", save);
+  }, [state]);
+
   const signedIn = useCallback((m: Me) => {
     setMe(m);
     setState("signed-in");
+    syncLanguage(m);
     window.localStorage.setItem(KNOWN_KEY, "1");
     window.dispatchEvent(new Event("hunarbol:auth"));
     void sync(); // pull the account's ledger (including anything this phone had as a guest)

@@ -110,8 +110,19 @@ TRADE_HI = {
 }
 
 
+_I18N_PATH = __import__("pathlib").Path(__file__).with_name("nlu_i18n.json")
+I18N: dict = __import__("json").loads(_I18N_PATH.read_text()) if _I18N_PATH.exists() else {}
+for _code, _d in I18N.items():
+    QUESTIONS[_code] = {k: _d[k] for k in ("trade", "area", "when", "confirm")}
+    WHEN_LABEL[_code] = {k: _d[k] for k in ("today", "tomorrow", "day_after")}
+
+
 def spoken_title(parsed: dict, lang: str) -> str:
     trade, area = parsed.get("trade") or "", parsed.get("area") or ""
+    if lang in I18N:
+        d = I18N[lang]
+        t = d.get(trade, trade)
+        return d["in_area"].format(trade=t, area=area) if area else t
     if lang == "hi":
         return f"{area + ' में ' if area else ''}{TRADE_HI.get(trade, trade)}"
     if lang == "hinglish":

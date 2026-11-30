@@ -19,8 +19,9 @@ type Fields = { trade: string | null; area: string | null; when: string | null; 
 type Understood = { fields: Fields & { missing: string[]; title: string }; question: string; complete: boolean; engine: string };
 
 const EMPTY: Fields = { trade: null, area: null, when: null, budget: null };
-const YES = /^(haan|han|ha|haanji|yes|yup|ok|okay|theek|thik|हाँ|हां|जी|ठीक|post)/i;
-const NO = /^(nahi|nahin|no|na|नहीं|ना)\b/i;
+// "yes" / "no" in every app language (Hindi, Hinglish, English, Bengali, Marathi, Telugu, Tamil, Gujarati, Kannada, Malayalam).
+const YES = /^(haan|han|ha|haanji|yes|yup|ok|okay|theek|thik|post|हाँ|हां|जी|ठीक|हो|होय|হ্যাঁ|হাঁ|ঠিক|అవును|సరే|ஆமா|ஆம்|சரி|હા|હાં|ಹೌದು|ಸರಿ|അതെ|ശരി)/i;
+const NO = /^(nahi|nahin|no|na|नहीं|ना|नाही|না|కాదు|వద్దు|இல்லை|வேண்டாம்|ના|ಇಲ್ಲ|ಬೇಡ|ഇല്ല|വേണ്ട)/i;
 const WHEN: { id: string; key: Key; days: number }[] = [
   { id: "today", key: "whenToday", days: 0 },
   { id: "tomorrow", key: "whenTomorrow", days: 1 },
@@ -48,7 +49,7 @@ export function VoiceJobComposer({ onPosted }: { onPosted: (job: Job & { matches
   const said = useRef("");
   const state = useRef({ fields, complete, heard });
   state.current = { fields, complete, heard };
-  const aiLang = lang === "hi" || lang === "hinglish" ? lang : "en";
+  const aiLang = lang; // the AI understands and asks back in the person's own language
 
   const post = useCallback(async () => {
     const f = state.current.fields;

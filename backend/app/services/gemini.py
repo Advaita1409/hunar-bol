@@ -133,3 +133,24 @@ def extract_json(s: Settings, system: str, user: str) -> dict:
             if r.status_code not in (404, 429, 500, 503):
                 break
     raise last or GeminiError(500, "no model answered")
+
+
+def rewrite(s: Settings, instruction: str, text: str) -> str:
+    """Short synchronous text rewrite (e.g. any Indian language → Hinglish for the on-phone parser)."""
+    if not s.gemini_api_key:
+        raise GeminiNotConfigured()
+    payload = {"systemInstruction": {"parts": [{"text": instruction}]}, "contents": [{"parts": [{"text": text}]}], "generationConfig": {"temperature": 0}}
+    last = None
+    with httpx.Client(timeout=12) as client:
+        for m in TEXT_MODELS:
+            try:
+                r = client.post(f"{BASE}/{m}:generateContent", headers={"x-goog-api-key": s.gemini_api_key}, json=payload)
+            except httpx.HTTPError as e:
+                last = GeminiError(503, f"{m}: {type(e).__name__}")
+                continue
+            if r.status_code < 400:
+                return _text(r.json())
+            last = GeminiError(r.status_code, r.text[:300])
+            if r.status_code not in (404, 429, 500, 503):
+                break
+    raise last or GeminiError(500, "no model answered")

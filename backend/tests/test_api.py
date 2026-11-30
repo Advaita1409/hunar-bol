@@ -208,3 +208,12 @@ def test_ai_understand_uses_gemini_and_falls_back(client, monkeypatch):
     monkeypatch.setattr(gemini, "extract_json", boom)
     r = client.post("/api/ai/understand", json={"text": "plumber chahiye"}).json()
     assert r["engine"] == "rules" and r["fields"]["trade"] == "plumber"
+
+
+def test_normalize_any_language_to_hinglish(client, monkeypatch):
+    from app.services import gemini
+
+    assert client.post("/api/ai/normalize", json={"text": "எவ்வளவு பாக்கி?", "lang": "ta"}).json()["engine"] == "none"
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    monkeypatch.setattr(gemini, "rewrite", lambda s, i, t: "kitna baaki hai")
+    assert client.post("/api/ai/normalize", json={"text": "எவ்வளவு பாக்கி?", "lang": "ta"}).json()["text"] == "kitna baaki hai"

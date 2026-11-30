@@ -5,6 +5,7 @@ import os
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
+from app.config import get_settings
 from app.db import connect, now_iso
 from app.deps import current_user, optional_user
 from app.services import llm
@@ -87,3 +88,33 @@ def understand(body: UnderstandIn, user: dict | None = Depends(optional_user)):
     with connect() as c:
         event(c, "ai_understand", user["id"] if user else None, props={"engine": engine, "complete": not parsed["missing"]})
     return {"fields": parsed, "question": next_question(parsed, body.lang), "complete": not parsed["missing"], "engine": engine}
+
+
+class NormalizeIn(BaseModel):
+    text: str = Field(min_length=1, max_length=500)
+    lang: str = Field(default="hi", max_length=10)
+
+
+NORMALIZE = (
+    "You convert what an Indian worker or customer said, in any Indian language, into one short Hinglish sentence "
+    "(Hindi in Latin letters, the way people type on WhatsApp) for a simple parser. Keep names and places as they are, "
+    "write numbers as digits, keep 'rupaye' for money, 'ghante' for hours, 'diye' for paid, 'kitna baaki' for dues, "
+    "'chahiye' for needs. Do not answer the question, only rewrite it. Output only the sentence."
+)
+
+
+@router.post("/ai/normalize")
+def normalize(body: NormalizeIn, user: dict | None = Depends(optional_user)):
+    """Lets the on-phone assistant understand every app language: rewrites the sentence into Hinglish.
+    Without a key (or on error) the text comes back unchanged, so nothing breaks."""
+    s = get_settings()
+    if not llm.enabled() or not s.gemini_api_key:
+        return {"text": body.text, "engine": "none"}
+    try:
+        from app.services import gemini
+
+        out = gemini.rewrite(s, NORMALIZE, body.text).strip().strip('"')
+        return {"text": out or body.text, "engine": "gemini"}
+    except Exception as e:
+        log.warning("normalize_fallback", extra={"error": str(e)[:200]})
+        return {"text": body.text, "engine": "none"}

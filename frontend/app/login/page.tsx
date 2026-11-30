@@ -8,7 +8,7 @@ import { Suspense, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button, Card, Field } from "@/components/kit";
 import { Icon } from "@/components/Icon";
-import { api, useAuth, type Me, type Role } from "@/lib/auth";
+import { api, ApiError, useAuth, type Me, type Role } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -75,7 +75,7 @@ function OtpLogin({ onPin }: { onPin: () => void }) {
           setStep("profile");
         } else acceptSession(r as Me);
       } catch (e) {
-        if (e instanceof Error && e.message === "pin required") {
+        if (e instanceof ApiError && e.detail === "pin required") {
           setNeedPin(true);
           throw new Error(t("otpNeedPin"));
         }
