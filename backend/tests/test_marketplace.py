@@ -90,6 +90,8 @@ def test_full_job_flow(client):
     assert client.get("/api/notifications", headers=worker).json()["unread"] == 1
 
     assert client.post(f"/api/jobs/{jid}/responses", json={"status": "interested"}, headers=worker).status_code == 200
+    assert any(n["kind"] == "job_applied" for n in client.get("/api/notifications", headers=worker).json()["items"])
+    assert any(n["kind"] == "job_response" for n in client.get("/api/notifications", headers=seeker).json()["items"])
     detail = client.get(f"/api/jobs/{jid}", headers=seeker).json()
     assert detail["responses"][0]["name"] == "Ramesh"
     worker_id = detail["responses"][0]["provider_id"]
