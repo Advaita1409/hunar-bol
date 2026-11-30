@@ -252,3 +252,12 @@ def test_otp_only_account_deletes_with_code(client, monkeypatch):
     assert client.post("/api/auth/delete-account", json={}).status_code == 401
     dcode = client.post("/api/auth/otp/request", json={"phone": "9800000004", "purpose": "delete"}).json()["demo_code"]
     assert client.post("/api/auth/delete-account", json={"code": dcode}).status_code == 204
+
+
+def test_language_saved_on_account(client):
+    h = signup(client, "9800000010")
+    assert client.put("/api/auth/language", json={"language": "ta"}, headers=h).json()["user"]["language"] == "ta"
+    assert client.put("/api/auth/language", json={"language": "xx"}, headers=h).status_code == 422
+    client.cookies.clear()
+    me = client.post("/api/auth/login", json={"phone": "9800000010", "pin": "123456"}).json()
+    assert me["user"]["language"] == "ta"

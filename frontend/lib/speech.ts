@@ -51,13 +51,19 @@ export function canRecord(): boolean {
 }
 
 /** Picks Sarvam when the server has a key and the browser can record; otherwise the browser engine. */
+/** Reliability first: "auto" uses the phone's own recogniser (instant, streams words as you speak)
+ *  and only records for the server's AI when the phone can't listen (iPhone Safari, some WebViews).
+ *  "cloud" always uses the server; "browser" never does. */
 export async function createBestRecognizer(lang: string, mode = "transcribe"): Promise<Recognizer | null> {
   const pref = readPrefs().voiceProvider;
-  if (pref !== "browser" && (pref === "cloud" || cloudUsable())) {
+  if (pref === "cloud") {
     const st = await voiceStatus();
     if (st.sarvam_configured && canRecord()) return createSarvamRecognizer(lang, mode);
   }
-  return createBrowserRecognizer(lang) ?? (canRecord() && (await voiceStatus()).sarvam_configured ? createSarvamRecognizer(lang, mode) : null);
+  const local = createBrowserRecognizer(lang);
+  if (local) return local;
+  if (pref !== "browser" && canRecord() && (await voiceStatus()).sarvam_configured) return createSarvamRecognizer(lang, mode);
+  return null;
 }
 
 export function createBrowserRecognizer(lang = "hi-IN"): Recognizer | null {
@@ -158,7 +164,7 @@ export function createSarvamRecognizer(lang: string, mode = "transcribe"): Recog
         form.append("audio", blob, blob.type.includes("mp4") ? "speech.mp4" : "speech.webm");
         form.append("lang", lang);
         form.append("mode", mode);
-        const r = await fetch("/api/voice/stt", { method: "POST", body: form });
+        const r = await fetch("/api/voice/stt", { method: "POST", body: form, signal: AbortSignal.timeout(25_000) });
         if (!r.ok) {
           if (r.status >= 500) markCloudDown();
           throw new Error(String(r.status));
@@ -258,11 +264,16 @@ export async function speak(text: string, lang = "hi-IN"): Promise<void> {
   if (typeof window === "undefined") return;
   stopSpeaking();
   const prefs = readPrefs();
-  if (prefs.voiceProvider !== "browser" && cloudUsable()) {
+  // "auto": the phone's own voice when it has one for this language (instant, offline-safe);
+  // the server's AI voice when it doesn't, or always when "cloud" is chosen.
+  const phoneHasVoice = typeof window !== "undefined" && !!window.speechSynthesis && !!pickVoice(lang, prefs.voiceGender, text).voice;
+  const useCloud = prefs.voiceProvider === "cloud" || (prefs.voiceProvider === "auto" && !phoneHasVoice);
+  if (useCloud && cloudUsable()) {
     const st = await voiceStatus();
     if (st.sarvam_configured) {
       try {
         const r = await fetch("/api/voice/tts", {
+          signal: AbortSignal.timeout(10_000),
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ text: text.slice(0, 500), lang, voice: prefs.voiceGender }),

@@ -14,7 +14,7 @@ import { AvatarSilhouette } from "@/components/avatar/AvatarStage";
 import { getBrain } from "@/lib/assistant/brain";
 import { getProfession } from "@/lib/avatar/professions";
 import { useActiveAvatar } from "@/lib/avatar/useAvatar";
-import { useAuth } from "@/lib/auth";
+import { api, useAuth } from "@/lib/auth";
 import { useI18n, type Key } from "@/lib/i18n";
 import { usePrefs } from "@/lib/prefs";
 import { createBestRecognizer, speak, stopSpeaking, type Recognizer } from "@/lib/speech";
@@ -27,7 +27,7 @@ export const PENDING_COMMAND_KEY = "hunarbol.pendingCommand";
 export const PENDING_JOB_KEY = "hunarbol.pendingJob";
 
 export function Assistant() {
-  const { t, money, speechLang } = useI18n();
+  const { t, money, speechLang, lang } = useI18n();
   const { prefs, setPref } = usePrefs();
   const { avatar } = useActiveAvatar();
   const { state: authState, role } = useAuth();
@@ -79,7 +79,17 @@ export function Assistant() {
     async (text: string) => {
       setMsgs((m) => [...m, { from: "me", text }]);
       setPhase("thinking");
-      const reply = await getBrain().reply(text, {
+      // The on-phone brain reads Hinglish/English. Speech in any other script (Tamil, Bengali,
+      // Devanagari…) is rewritten by the server's AI first; replies still come in the chosen language.
+      let said = text;
+      if (/[^\u0000-\u024F]/.test(text)) {
+        try {
+          said = (await api<{ text: string }>("/api/ai/normalize", { method: "POST", json: { text, lang }, signal: AbortSignal.timeout(15_000) })).text || text;
+        } catch {
+          /* keep the original text */
+        }
+      }
+      const reply = await getBrain().reply(said, {
         t,
         money,
         avatarName: avatar?.name ?? "",
@@ -88,6 +98,7 @@ export function Assistant() {
       });
       setMsgs((m) => [...m, { from: "saathi", text: reply.text }]);
       if (reply.command) window.sessionStorage.setItem(PENDING_COMMAND_KEY, reply.command);
+      if (reply.job && said !== text) reply.job = text; // the job composer understands the original language itself
       if (reply.job) {
         window.sessionStorage.setItem(PENDING_JOB_KEY, reply.job);
         window.dispatchEvent(new Event("hunarbol:job"));
@@ -101,7 +112,7 @@ export function Assistant() {
       // Hands-free: listen again unless the worker said stop or the panel was closed.
       if (prefs.handsFree && !reply.stop && openRef.current && !reply.navigate) listen();
     },
-    [t, money, avatar, authState, role, pathname, router, prefs.speakBack, prefs.handsFree, speechLang, listen],
+    [t, money, avatar, authState, role, pathname, router, prefs.speakBack, prefs.handsFree, speechLang, lang, listen],
   );
 
   const respondRef = useRef(respond);
@@ -110,7 +121,8 @@ export function Assistant() {
   // Speech recogniser, created once.
   useEffect(() => {
     let cancelled = false;
-    void createBestRecognizer("hi-IN", "translit").then((rec) => {
+    // Listen in the chosen language; Hindi/Hinglish come back in Latin letters for the on-phone parser.
+    void createBestRecognizer(speechLang, lang === "hi" || lang === "hinglish" ? "translit" : "transcribe").then((rec) => {
       if (cancelled) return;
       if (!rec) return setNoMic(true);
       rec.onresult = (text) => {
@@ -131,8 +143,9 @@ export function Assistant() {
     });
     return () => {
       cancelled = true;
+      recRef.current?.stop();
     };
-  }, []);
+  }, [speechLang, lang]); // a new language means a new recogniser
 
   // The talk key (phone bottom bar, header button) opens the panel and starts listening.
   useEffect(() => {

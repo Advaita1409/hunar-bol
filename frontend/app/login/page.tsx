@@ -8,7 +8,7 @@ import { Suspense, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button, Card, Field } from "@/components/kit";
 import { Icon } from "@/components/Icon";
-import { api, useAuth, type Me, type Role } from "@/lib/auth";
+import { api, ApiError, useAuth, type Me, type Role } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -75,7 +75,7 @@ function OtpLogin({ onPin }: { onPin: () => void }) {
           setStep("profile");
         } else acceptSession(r as Me);
       } catch (e) {
-        if (e instanceof Error && e.message === "pin required") {
+        if (e instanceof ApiError && e.detail === "pin required") {
           setNeedPin(true);
           throw new Error(t("otpNeedPin"));
         }
@@ -95,10 +95,10 @@ function OtpLogin({ onPin }: { onPin: () => void }) {
   const phoneOk = phone.replace(/\D/g, "").length >= 10;
 
   return (
-    <div className="mx-auto grid max-w-md gap-6 py-4">
-      <div>
+    <div className="mx-auto grid w-full max-w-md gap-6 py-4">
+      <div className="text-center">
         <p className="label-mono text-leaf">{t("appTagline")}</p>
-        <h1 className="font-display mt-1 text-4xl font-extrabold leading-[1.05] tracking-tight">
+        <h1 className="font-display mt-2 text-4xl font-extrabold leading-[1.05] tracking-tight">
           {t(step === "profile" ? "signUpTitle" : "otpTitle")}
         </h1>
         <p className="mt-2 text-muted-foreground">{step === "code" ? t("otpEnter", { phone }) : step === "profile" ? t("signUpBody") : t("otpBody")}</p>
@@ -189,6 +189,7 @@ function OtpLogin({ onPin }: { onPin: () => void }) {
         <Button
           type="submit"
           variant="primary"
+          className="h-14 rounded-full text-lg"
           disabled={busy || (step === "phone" ? !phoneOk : step === "code" ? code.length !== 6 || (needPin && pin.length !== 6) : !name.trim())}
         >
           {t(step === "phone" ? "otpSend" : step === "code" ? "otpVerify" : "signUp")}
@@ -201,12 +202,10 @@ function OtpLogin({ onPin }: { onPin: () => void }) {
         </button>
       )}
 
-      <Card className="text-sm text-muted-foreground">
-        <p className="flex gap-2">
-          <Icon name="shield" className="mt-0.5 size-4" />
-          {t("guestNote")}
-        </p>
-      </Card>
+      <p className="flex items-start justify-center gap-2 text-center text-xs text-muted-foreground">
+        <Icon name="shield" className="mt-0.5 size-3.5 shrink-0" />
+        {t("guestNote")}
+      </p>
     </div>
   );
 }
@@ -244,7 +243,7 @@ function Login({ onOtp }: { onOtp: () => void }) {
   ];
 
   return (
-    <div className="mx-auto grid max-w-md gap-6 py-4">
+    <div className="mx-auto grid w-full max-w-md gap-6 py-4">
       <div>
         <p className="label-mono text-muted-foreground">{t(mode === "in" ? "signIn" : "signUp")}</p>
         <h1 className="font-display mt-1 text-4xl font-extrabold leading-[1.05] tracking-tight">{t(mode === "in" ? "signInTitle" : "signUpTitle")}</h1>
