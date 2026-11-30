@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.db import connect, init_db, is_postgres
 from app.deps import device_id
 from app.observability import LATENCY_MS, METRICS, STARTED, install
-from app.routers import auth, avatars, otp, safety, complaints, entries, inbox, jobs, payments, profile, summary, voice
+from app.routers import auth, avatars, otp, password, safety, complaints, entries, inbox, jobs, payments, profile, summary, voice
 
 VERSION = os.getenv("APP_VERSION", "0.2.0")
 
@@ -28,7 +28,7 @@ origins = [o.strip() for o in os.getenv("CORS_ORIGINS", "").split(",") if o.stri
 if origins:
     app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 
-for r in (auth.router, otp.router, safety.router, jobs.router, inbox.router, entries.router, payments.router, summary.router, profile.router, complaints.router, avatars.router, voice.router):
+for r in (auth.router, password.router, otp.router, safety.router, jobs.router, inbox.router, entries.router, payments.router, summary.router, profile.router, complaints.router, avatars.router, voice.router):
     app.include_router(r)
 
 

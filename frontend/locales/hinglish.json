@@ -629,5 +629,18 @@
   "heroQuote": "Kal Rohini mein plumber chahiye, paanch sau tak. / कल रोहिणी में प्लंबर चाहिए, पाँच सौ तक।",
   "heroReply": "Post ho gaya · 1 plumber ko bataya. / पोस्ट हो गया · 1 प्लंबर को बताया।",
   "welcomeBack": "Phir se swagat hai. / फिर से स्वागत है।",
-  "newHere": "Naye ho yahaan? Yahi code tumhara account banayega. / नए हो यहाँ? यही कोड तुम्हारा अकाउंट बनाएगा।"
+  "newHere": "Naye ho yahaan? Yahi code tumhara account banayega. / नए हो यहाँ? यही कोड तुम्हारा अकाउंट बनाएगा।",
+  "usernameLabel": "Username",
+  "usernameHint": "3-30 akshar ya number, jaise ramesh_plumber",
+  "passwordLabel": "Password",
+  "passwordHint": "Kam se kam 8 akshar.",
+  "noAccountYet": "Naye ho yahan?",
+  "haveAccountYet": "Pehle se account hai?",
+  "bothRolesNote": "Doosra role baad mein add kar sakte ho aur kabhi bhi badal sakte ho.",
+  "useMobileCode": "Mobile code se login karo",
+  "usePasswordInstead": "Username aur password use karo",
+  "err_this_username_is_taken_try_another": "Yeh username pehle se hai, doosra try karo.",
+  "err_wrong_username_or_password": "Galat username ya password.",
+  "err_too_many_wrong_passwords_try_again_in_15": "Bahut baar galat password dala, 15 minute baad phir try karo.",
+  "err_wrong_password": "Galat password."
 }

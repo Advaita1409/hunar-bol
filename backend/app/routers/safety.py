@@ -77,6 +77,7 @@ def report(uid: str, body: ReportIn, request: Request, user: dict = Depends(curr
 class DeleteIn(BaseModel):
     pin: str | None = Field(default=None, pattern=r"^\d{6}$")
     code: str | None = Field(default=None, pattern=r"^\d{6}$")  # for accounts without a PIN (OTP sign-up)
+    password: str | None = Field(default=None, max_length=128)  # for username + password accounts
 
 
 @router.post("/auth/delete-account", status_code=204)
@@ -86,8 +87,11 @@ def delete_account(body: DeleteIn, request: Request, response: Response, user: d
     side. The phone number is freed. Needs the PIN again so a borrowed phone can't do it."""
     uid, owner = user["id"], f"u:{user['id']}"
     with connect() as c:
-        u = c.execute("SELECT phone, pin_hash, pin_salt FROM users WHERE id = ?", (uid,)).fetchone()
-        if u["pin_hash"]:
+        u = c.execute("SELECT phone, pin_hash, pin_salt, pw_hash, pw_salt FROM users WHERE id = ?", (uid,)).fetchone()
+        if u["pw_hash"]:
+            if not body.password or not verify_pin(body.password, u["pw_hash"], u["pw_salt"]):
+                raise HTTPException(status_code=401, detail="wrong password")
+        elif u["pin_hash"]:
             if not body.pin or not verify_pin(body.pin, u["pin_hash"], u["pin_salt"]):
                 raise HTTPException(status_code=401, detail="wrong PIN")
         else:
@@ -107,7 +111,7 @@ def delete_account(body: DeleteIn, request: Request, response: Response, user: d
         c.execute("UPDATE messages SET body = '' WHERE sender_id = ?", (uid,))
         # Keep the row (ids in jobs/audit stay valid) but remove every personal field.
         c.execute(
-            "UPDATE users SET phone = ?, display_name = '', pin_hash = '', pin_salt = '', status = 'blocked', updated_at = ? WHERE id = ?",
+            "UPDATE users SET phone = ?, username = NULL, display_name = '', pin_hash = '', pin_salt = '', pw_hash = '', pw_salt = '', status = 'blocked', updated_at = ? WHERE id = ?",
             (f"deleted:{uid}", now_iso(), uid),
         )
         audit(c, uid, "delete_account", "user", uid, {}, client_ip(request))

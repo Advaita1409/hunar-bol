@@ -37,7 +37,7 @@ export type ProviderProfile = {
   jobs_done: number;
 };
 export type Me = {
-  user: { id: string; phone: string; name: string; language: string; active_role: Role; has_pin?: boolean };
+  user: { id: string; phone: string; name: string; language: string; active_role: Role; has_pin?: boolean; username?: string | null; has_password?: boolean };
   profiles: { seeker: SeekerProfile | null; provider: ProviderProfile | null };
 };
 

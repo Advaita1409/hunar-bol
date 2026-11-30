@@ -629,5 +629,18 @@
   "heroQuote": "Kal Rohini mein plumber chahiye, paanch sau tak",
   "heroReply": "போஸ்ட் ஆச்சு · 1 பிளம்பருக்கு தகவல் போச்சு",
   "welcomeBack": "வாங்க",
-  "newHere": "புதுசா வந்திருக்கீங்களா? அதே கோட் உங்க அக்கவுண்ட் ஓபன் பண்ணும்."
+  "newHere": "புதுசா வந்திருக்கீங்களா? அதே கோட் உங்க அக்கவுண்ட் ஓபன் பண்ணும்.",
+  "usernameLabel": "பெயர்",
+  "usernameHint": "3 முதல் 30 எழுத்துகள் அல்லது எண்கள், எ.கா. ramesh_plumber",
+  "passwordLabel": "பாஸ்வேர்ட்",
+  "passwordHint": "குறைந்தது 8 எழுத்துகள் இருக்கணும்.",
+  "noAccountYet": "புதுசா?",
+  "haveAccountYet": "ஏற்கனவே கணக்கு இருக்கா?",
+  "bothRolesNote": "மத்த வேலையை அப்புறம் சேர்த்துக்கலாம், எப்ப வேணாலும் மாத்திக்கலாம்.",
+  "useMobileCode": "போன் நம்பர் கோடு வச்சு உள்ளேநுழைங்க",
+  "usePasswordInstead": "பெயர் மற்றும் பாஸ்வேர்ட் பயன்படுத்துங்க",
+  "err_this_username_is_taken_try_another": "இந்த பெயர் ஏற்கனவே இருக்கு, வேறொன்றை முயற்சிக்கவும்.",
+  "err_wrong_username_or_password": "தவறான பெயர் அல்லது பாஸ்வேர்ட்.",
+  "err_too_many_wrong_passwords_try_again_in_15": "நிறைய முறை தப்பா போட்டீங்க, 15 நிமிஷம் கழிச்சு ட்ரை பண்ணுங்க.",
+  "err_wrong_password": "தவறான பாஸ்வேர்ட்."
 }
