@@ -220,17 +220,30 @@ def test_otp_signup_login_and_limits(client):
     assert client.post("/api/auth/login", json={"phone": "9800000001", "pin": "123456"}).status_code == 401
 
 
-def test_otp_cannot_bypass_pin_in_demo_mode(client, monkeypatch):
+def test_otp_logs_existing_account_in_directly(client, monkeypatch):
     import app.routers.otp as otp
 
-    signup(client, "9800000002")  # account with PIN 123456
+    signup(client, "9800000002")
     client.cookies.clear()
     monkeypatch.setattr(otp, "RESEND_S", 0)
     code = client.post("/api/auth/otp/request", json={"phone": "9800000002"}).json()["demo_code"]
-    assert client.post("/api/auth/otp/verify", json={"phone": "9800000002", "code": code}).json()["detail"] == "pin required"
-    assert client.post("/api/auth/otp/verify", json={"phone": "9800000002", "code": code, "pin": "999999"}).status_code == 401
-    ok = client.post("/api/auth/otp/verify", json={"phone": "9800000002", "code": code, "pin": "123456"}).json()
-    assert ok["status"] == "signed_in"
+    assert client.post("/api/auth/otp/verify", json={"phone": "9800000002", "code": code}).json()["status"] == "signed_in"
+
+
+def test_twilio_verify_and_demo_off(client, monkeypatch):
+    from app.services import sms
+
+    monkeypatch.setenv("ALLOW_DEMO_OTP", "false")
+    assert client.post("/api/auth/otp/request", json={"phone": "9800000020"}).status_code == 503
+    for k, v in {"SMS_PROVIDER": "twilio_verify", "TWILIO_ACCOUNT_SID": "AC1", "TWILIO_AUTH_TOKEN": "t", "TWILIO_VERIFY_SID": "VA1"}.items():
+        monkeypatch.setenv(k, v)
+    sent = []
+    monkeypatch.setattr(sms, "start", lambda phone, code: sent.append(phone))
+    monkeypatch.setattr(sms, "check", lambda phone, code: code == "424242")
+    r = client.post("/api/auth/otp/request", json={"phone": "9800000020"}).json()
+    assert r["sent"] is True and "demo_code" not in r and sent == ["9800000020"]
+    assert client.post("/api/auth/otp/verify", json={"phone": "9800000020", "code": "111111"}).status_code == 401
+    assert client.post("/api/auth/otp/verify", json={"phone": "9800000020", "code": "424242"}).json()["status"] == "new_user"
 
 
 def test_otp_wrong_code_locks_after_five(client):

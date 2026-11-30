@@ -642,5 +642,6 @@
   "err_this_username_is_taken_try_another": "આ યુઝర్‌નેમ કોઈએ લઈ લીધું છે, બીજું ટ્રાય કરો.",
   "err_wrong_username_or_password": "ખોટું યુઝర్‌નેમ અથવા પાસવર્ડ.",
   "err_too_many_wrong_passwords_try_again_in_15": "ઘણીવાર ખોટો પાસવર્ડ નાખ્યો, 15 મિનિટ પછી ફરીથી ટ્રાય કરો.",
-  "err_wrong_password": "ખોટો પાસવર્ડ."
+  "err_wrong_password": "ખોટો પાસવર્ડ.",
+  "err_sms_is_not_set_up_yet": "SMS લોગિન હજુ સેટઅપ થયું નથી. પછીથી ફરી પ્રયાસ કરજો."
 }
