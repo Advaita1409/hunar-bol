@@ -16,7 +16,7 @@ const geistMono = localFont({ src: "./fonts/GeistMono-Variable.woff2", variable:
 const bricolage = localFont({ src: "./fonts/bricolage-grotesque-latin-wght-normal.woff2", variable: "--font-bricolage", weight: "200 800", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Hunar Bol: apna kaam bolo, hisaab rakho",
+  title: "Hunar Bol",
   description: "Speak your work profile and workdays. Keep a wage record in your own language.",
   other: { google: "notranslate" },
 };
