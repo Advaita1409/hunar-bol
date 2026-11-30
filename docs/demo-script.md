@@ -1,19 +1,29 @@
 # Hunar Bol: 3-minute demo script (Round 2)
 
-Record on a phone in Chrome (screen recording + your voice), on the live app
-https://hunar-bol-web.vercel.app. Use two phones or one phone + a laptop (one per role).
-Before recording: create both accounts once, set the worker's trade to Plumber and area to Rohini.
-Speak slowly; every voice step also shows on screen.
+**Record on:** https://hunar-bol-web.vercel.app (Prod) · Chrome on an Android phone (screen-record) + a laptop (second person).
+**Language for the video:** हिन्दी (pick it on the login screen).
 
-| Time | Screen | What you do / say on screen | Voiceover (say this) |
+## Before you press record (5 minutes)
+1. **Phone (Meena, Job Provider):** log in with OTP → choose **Job Provider** → name "Meena".
+2. **Laptop (Ramesh, Job Seeker):** log in with another number → **Job Seeker** → name "Ramesh" → ☰ → खाता → trade **Plumber**, area **Rohini** → Save. Avatar Studio → pick trade Plumber → Save.
+3. Allow the microphone in Chrome on the phone once. Turn the phone volume up. Quiet room.
+4. Backup for any voice step: type the same sentence in the box under the mic. Same result.
+
+## The 3 minutes
+
+| Time | Screen | Do exactly this | Say (voiceover) |
 |---|---|---|---|
-| 0:00–0:15 | Login screen | Show the screen | "Ramesh is a plumber. Meena needs one. Neither wants to type forms. Hunar Bol does it all by voice, in their language." |
-| 0:15–0:35 | Login (OTP) | Enter Meena's number → "कोड भेजें" → enter the code → lands on her jobs | "Login is just a mobile number and a one-time code. One account can be a Job Seeker or a Job Provider, and switch any time." |
-| 0:35–1:10 | Jobs (Job Provider) | Tap the big mic: "Kal Rohini mein plumber chahiye, paanch sau tak." It fills plumber · Rohini · tomorrow · ₹500 and asks "डाल दूँ?" → say "haan" | "Meena just speaks. Google Gemini understands Hindi, Hinglish or English, asks only for what's missing, reads it back, and posts on 'haan'. One matched plumber is notified." |
-| 1:10–1:40 | Worker phone: bell → job | Bell shows 1 → open the job: "your trade · your area" → tap mic → "haan, kar dunga" | "Ramesh gets matched jobs by trade, area and rating, and accepts by voice." |
-| 1:40–2:05 | Both phones | Meena: "काम दें" → chat "Kal 10 baje aa jaana" · Ramesh: "kaam ho gaya" → Meena: 5★ → record ₹500 paid | "They chat, Ramesh finishes, Meena rates and records the payment." |
-| 2:05–2:30 | Worker: हिसाब | Show ₹500 from Meena in his wage record. Middle mic → "Kitna baaki hai?" → spoken answer | "The job lands in Ramesh's wage record automatically. He asks 'how much is due?' and hears the answer." |
-| 2:30–2:45 | Worker: employer page | Unpaid wages → "शिकायत पत्र" → Hindi complaint letter → Share | "If an employer doesn't pay, one tap makes a complaint letter for the Labour Office, with every unpaid day listed." |
-| 2:45–3:00 | Language picker | Switch हिन्दी → English → தமிழ் quickly | "Ten Indian languages, voice first, works on a basic Android phone. Hunar Bol: speak your work, find your work, keep your record." |
+| 0:00–0:15 | Login page (phone) | Show the login page, logo and headline | "Ramesh is a plumber. Meena needs one. Neither wants to type forms. Hunar Bol does it by voice, in their own language." |
+| 0:15–0:30 | Login → OTP | Type number → **कोड भेजें** → type the 6-digit code shown → in | "Login is just a mobile number and a one-time code. One account can be a Job Seeker or a Job Provider." |
+| 0:30–1:00 | Meena: **मेरे काम** | Tap the big mic → say **"Kal Rohini mein plumber chahiye, paanch sau tak"** → fields fill → app asks "…डाल दूँ?" → say **"haan"** | "Meena just speaks. It understands the trade, area, day and budget, reads it back, and posts only when she says 'haan'. Matched plumbers are notified." |
+| 1:00–1:25 | Ramesh (laptop): bell 🔔 → job | Open the bell → the job shows "आपका हुनर · आपका इलाका" → tap mic → say **"haan, kar dunga"** | "Ramesh gets jobs matched to his trade and area, with his cute avatar, and accepts by voice." |
+| 1:25–1:50 | Meena: job page | Worker card with avatar → **काम दें** → type a chat "Kal 10 baje aa jaana" | "Meena sees who said yes, gives him the job, and they chat." |
+| 1:50–2:15 | Ramesh → Meena | Ramesh: mic → **"kaam ho gaya"** → Meena: ★★★★★ → enter **500** → **दे दिया** | "He finishes, she rates him and records the payment." |
+| 2:15–2:35 | Ramesh: **हिसाब** | Show ₹500 from Meena → tap the middle mic (Saathi) → say **"kitna baaki hai?"** → spoken answer | "Every job lands in his wage record automatically. Saathi answers by voice: how much is due." |
+| 2:35–2:50 | Language picker | Switch हिन्दी → English → தமிழ் → back | "Ten Indian languages. The whole app, the AI's questions and the voice all follow the language you choose." |
+| 2:50–3:00 | Home | Show Ramesh's avatar | "Hunar Bol: speak your work, find your work, keep your record." |
 
-Backup if a voice step fails live: type the same sentence in the box under the mic (same result).
+## If something goes wrong while recording
+- Mic doesn't start → tap it again, or type the sentence in the box (same result).
+- AI is slow → wait 5 seconds; it falls back automatically.
+- Re-record only that scene and join the clips; keep it under 3:00.

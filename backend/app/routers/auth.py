@@ -56,6 +56,13 @@ class ChangePin(BaseModel):
     new_pin: str = Field(pattern=r"^\d{6}$")
 
 
+LANGS = {"hi", "hinglish", "en", "bn", "mr", "te", "ta", "gu", "kn", "ml"}
+
+
+class LanguageIn(BaseModel):
+    language: str = Field(pattern=r"^[a-z]{2,8}$")
+
+
 class Switch(BaseModel):
     role: Role = Field(pattern=r"^(seeker|provider)$")
 
@@ -204,6 +211,16 @@ def switch(body: Switch, request: Request, user: dict = Depends(current_user)):
         c.execute("UPDATE users SET active_role = ?, updated_at = ? WHERE id = ?", (body.role, now_iso(), user["id"]))
         audit(c, user["id"], "switch_role", "user", user["id"], {"to": body.role}, client_ip(request))
         event(c, "switch_role", user["id"], props={"to": body.role})
+        return me_payload(c, user["id"])
+
+
+@router.put("/language")
+def set_language(body: LanguageIn, user: dict = Depends(current_user)):
+    """The person's language for the whole app: screens, voice, AI replies. Restored on any phone."""
+    if body.language not in LANGS:
+        raise HTTPException(status_code=422, detail="unsupported language")
+    with connect() as c:
+        c.execute("UPDATE users SET language = ?, updated_at = ? WHERE id = ?", (body.language, now_iso(), user["id"]))
         return me_payload(c, user["id"])
 
 

@@ -160,25 +160,46 @@ function OfflineScreen() {
   );
 }
 
-/** Before sign-in: just the wordmark, the language and the form. No navigation, no assistant. */
+/** Before sign-in: a split screen. Left: the brand and the idea in one picture (a spoken request and
+ *  its result). Right: the language and the form. No navigation, no assistant, nothing private. */
 function PublicShell({ children }: { children: ReactNode }) {
   const { t } = useI18n();
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="border-b border-border">
-        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-          <span className="font-display text-2xl font-extrabold tracking-tight">
-            Hunar<span className="text-leaf">.</span>Bol
+    <div className="flex min-h-dvh flex-col bg-background md:flex-row">
+      {/* Brand panel */}
+      <aside className="relative flex flex-col justify-between overflow-hidden bg-sidebar px-6 py-6 text-sidebar-foreground md:w-[44%] md:px-12 md:py-12">
+        <span className="font-display text-2xl font-extrabold tracking-tight md:text-3xl">
+          Hunar<span className="text-saffron">.</span>Bol
+        </span>
+        {/* The idea in one picture: someone speaks, the app understands */}
+        <div className="my-6 hidden md:block" aria-hidden>
+          <div className="flex items-center gap-4">
+            <span className="grid size-24 shrink-0 place-items-center rounded-full bg-saffron text-foreground shadow-[0_0_0_10px_oklch(0.84_0.1_236/0.18)]">
+              <Mic className="size-10" />
+            </span>
+            <span className="max-w-xs rounded-3xl rounded-bl-md bg-background/10 px-5 py-4 text-lg font-semibold leading-snug">“{t("heroQuote")}”</span>
+          </div>
+          <span className="ml-28 mt-4 inline-flex items-center gap-2 rounded-full bg-saffron px-4 py-2 text-sm font-bold text-foreground">
+            <Icon name="check" className="size-4" />
+            {t("heroReply")}
           </span>
+        </div>
+        <div>
+          <h2 className="font-display text-3xl font-extrabold uppercase leading-[0.95] tracking-tight text-saffron md:text-6xl">{t("heroTitle")}</h2>
+          <p className="mt-3 max-w-md text-sm text-sidebar-foreground/75 md:mt-5 md:text-lg">{t("heroBody")}</p>
+        </div>
+      </aside>
+
+      {/* Form panel */}
+      <div className="flex flex-1 flex-col">
+        <div className="flex justify-end p-4 md:p-6">
           <LanguagePicker />
         </div>
-      </header>
-      <main id="main" className="mx-auto w-full max-w-xl flex-1 px-4 py-8 sm:px-6">
-        {children}
-      </main>
-      <footer className="border-t border-border px-4 py-5 text-center text-sm text-muted-foreground">
-        © {new Date().getFullYear()} {t("appName")}
-      </footer>
+        <main id="main" className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-5 pb-10">
+          {children}
+        </main>
+        <footer className="px-4 py-5 text-center text-xs text-muted-foreground">© {new Date().getFullYear()} {t("appName")}</footer>
+      </div>
     </div>
   );
 }

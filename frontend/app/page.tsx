@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/lib/auth";
+import { api, useAuth } from "@/lib/auth";
 import { MicButton } from "@/components/MicButton";
 import { Waveform } from "@/components/Waveform";
 import { ConfirmCard, draftToFields, type Fields } from "@/components/ConfirmCard";
@@ -96,9 +96,9 @@ export default function Home() {
   useEffect(() => {
     setEntries(loadEntries());
     let cancelled = false;
-    // Recognition stays Hindi because the parser reads Hinglish. With Sarvam, "translit" mode
-    // returns Hindi in Latin letters, which is the form the parser expects.
-    void createBestRecognizer("hi-IN", "translit").then((rec) => {
+    // Listen in the person's language. Hindi/Hinglish come back in Latin letters (the parser's form);
+    // other languages are rewritten to Hinglish by the server's AI before parsing (see onend).
+    void createBestRecognizer(speechLang, lang === "hi" || lang === "hinglish" ? "translit" : "transcribe").then((rec) => {
       if (cancelled) return;
       if (!rec) {
         setSupported(false);
@@ -121,17 +121,28 @@ export default function Home() {
         transcriptRef.current = "";
         const err = errorRef.current;
         errorRef.current = null;
-        if (said) handleTextRef.current(said);
+        if (said) void toParserText(said).then((txt) => handleTextRef.current(txt));
         else setMsg({ key: err ?? "heardNoSpeech" });
       };
       recRef.current = rec;
     });
     return () => {
       cancelled = true;
+      recRef.current?.stop();
     };
     // handleText is stable enough for this prototype; it reads state through setters only.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [speechLang, lang]);
+
+  /** Any script the parser can't read (Tamil, Bengali, Devanagari…) → Hinglish via the server AI. */
+  async function toParserText(raw: string): Promise<string> {
+    if (!/[^\u0000-\u024F]/.test(raw)) return raw;
+    try {
+      return (await api<{ text: string }>("/api/ai/normalize", { method: "POST", json: { text: raw, lang }, signal: AbortSignal.timeout(15_000) })).text || raw;
+    } catch {
+      return raw;
+    }
+  }
 
 
   function handleText(raw: string) {
@@ -363,7 +374,7 @@ export default function Home() {
             className="mt-4 flex gap-2"
             onSubmit={(e) => {
               e.preventDefault();
-              if (typed.trim()) handleText(typed.trim());
+              if (typed.trim()) void toParserText(typed.trim()).then(handleText);
               setTyped("");
             }}
           >

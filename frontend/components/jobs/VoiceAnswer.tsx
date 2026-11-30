@@ -9,9 +9,10 @@ import { useI18n } from "@/lib/i18n";
 import { createBestRecognizer, speak, type Recognizer } from "@/lib/speech";
 import { cn } from "@/lib/utils";
 
-const YES = /(haan|han|haa|haanji|ha ji|yes|ok|okay|theek|thik|kar dunga|kar doonga|kar dungi|हाँ|हां|जी|ठीक|कर दूँगा)/i;
-const NO = /(nahi|nahin|nahi chahiye|no|mat|नहीं|ना)/i;
-const DONE = /(ho gaya|hogaya|kar diya|poora|pura|khatam|done|finished|हो गया|पूरा|कर दिया)/i;
+// Same words in all app languages, so the worker never has to switch language to answer.
+const YES = /(haan|han|haa|haanji|ha ji|yes|ok|okay|theek|thik|kar dunga|kar doonga|kar dungi|हाँ|हां|जी|ठीक|कर दूँगा|हो|होय|করব|হ্যাঁ|হাঁ|అవును|సరే|చేస్తా|ஆமா|ஆம்|சரி|செய்றேன்|હા|હાં|કરીશ|ಹೌದು|ಸರಿ|ಮಾಡ್ತೀನಿ|അതെ|ശരി|ചെയ്യാം)/i;
+const NO = /(nahi|nahin|nahi chahiye|no|mat|नहीं|ना|नाही|না|కాదు|వద్దు|இல்லை|வேண்டாம்|ના|ಇಲ್ಲ|ಬೇಡ|ഇല്ല|വേണ്ട)/i;
+const DONE = /(ho gaya|hogaya|kar diya|poora|pura|khatam|done|finished|हो गया|पूरा|कर दिया|झालं|झाले|হয়ে গেছে|শেষ|అయిపోయింది|పూర్తి|முடிஞ்சது|முடிந்தது|થઈ ગયું|પૂરું|ಆಯ್ತು|ಮುಗಿದಿದೆ|കഴിഞ്ഞു|തീർന്നു)/i;
 
 export type Heard = "yes" | "no" | "done";
 

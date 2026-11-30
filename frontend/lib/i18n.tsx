@@ -52,6 +52,12 @@ type Ctx = {
 
 const I18nContext = createContext<Ctx | null>(null);
 
+// For code outside React (the API client): translate with the language currently on screen.
+let activeT: (key: Key, vars?: Vars) => string = (k) => (en as Record<string, string>)[k] ?? k;
+export function translate(key: string, vars?: Vars): string {
+  return activeT(key as Key, vars);
+}
+
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>(DEFAULT_LANG);
 
@@ -67,6 +73,21 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const setLang = useCallback((l: Lang) => {
     setLangState(l);
     window.localStorage.setItem(STORAGE_KEY, l);
+    // The account keeps the same choice (lib/auth.tsx saves it), so every phone and the server agree.
+    window.dispatchEvent(new CustomEvent("hunarbol:lang", { detail: l }));
+  }, []);
+
+  // Applied by lib/auth.tsx when an account's saved language is restored on a new phone.
+  useEffect(() => {
+    const apply = (e: Event) => {
+      const l = (e as CustomEvent<string>).detail;
+      if (CODES.includes(l)) {
+        setLangState(l as Lang);
+        window.localStorage.setItem(STORAGE_KEY, l);
+      }
+    };
+    window.addEventListener("hunarbol:apply-lang", apply);
+    return () => window.removeEventListener("hunarbol:apply-lang", apply);
   }, []);
 
   const value = useMemo<Ctx>(() => {
@@ -76,6 +97,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       if (vars) for (const [k, v] of Object.entries(vars)) s = s.replace(`{${k}}`, String(v));
       return s;
     };
+    activeT = t;
     const money = (n: number) => `₹${n.toLocaleString(lang === "hi" ? "hi-IN" : "en-IN")}`;
     // The Hindi screens are written in Hinglish (Latin script), so dates use Latin month names too.
     const locale = "en-IN";
