@@ -63,7 +63,7 @@ export function PaymentConfirm({
 
   return (
     <Card className="animate-rise border-leaf/40">
-      <p className="flex items-center gap-2 text-sm font-semibold text-emerald-700">
+      <p className="flex items-center gap-2 text-sm font-semibold text-leaf">
         <Icon name="wallet" className="size-4" />
         {t("payConfirmTitle")}
       </p>
@@ -105,9 +105,9 @@ export function PaymentConfirm({
       {!exact && suggestions.length === 0 && <p className="mt-4 text-sm text-muted-foreground">{t("noEmployersYet")}</p>}
 
       {exact && amount > 0 && (
-        <p className="mt-4 rounded-xl bg-leaf/10 p-3 text-base font-semibold text-emerald-800" aria-live="polite">
+        <p className="mt-4 rounded-xl bg-leaf/10 p-3 text-base font-semibold text-leaf" aria-live="polite">
           {t("payReadback", { employer: exact, amount: money(amount) })}
-          {amount > owed && <span className="mt-1 block text-sm font-medium text-amber-700">{t("payMoreThanDue", { amount: money(owed) })}</span>}
+          {amount > owed && <span className="mt-1 block text-sm font-medium text-brick">{t("payMoreThanDue", { amount: money(owed) })}</span>}
         </p>
       )}
 

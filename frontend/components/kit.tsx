@@ -120,7 +120,7 @@ export function StatCard({
     light: "bg-card text-card-foreground surface-3d",
     dark: "bg-foreground text-background surface-3d-dark",
     saffron: "bg-secondary text-secondary-foreground surface-3d",
-    leaf: "bg-card text-emerald-900 surface-3d",
+    leaf: "bg-card text-leaf surface-3d",
   };
   const tileTone: Record<string, TileTone> = { light: "sky", dark: "ink", saffron: "saffron", leaf: "leaf" };
   return (
@@ -147,7 +147,7 @@ export function EmptyState({ text, action }: { text: string; action?: ReactNode 
 export function Badge({ children, tone = "saffron" }: { children: ReactNode; tone?: "saffron" | "leaf" | "ink" }) {
   const tones = {
     saffron: "bg-secondary text-secondary-foreground",
-    leaf: "bg-leaf/15 text-emerald-700",
+    leaf: "bg-leaf/15 text-leaf",
     ink: "bg-muted text-muted-foreground",
   };
   return (

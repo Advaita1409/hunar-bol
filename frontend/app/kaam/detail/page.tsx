@@ -82,7 +82,7 @@ function Detail() {
               <Button variant="ghost" icon="edit" onClick={() => startEdit(entry)}>
                 {t("edit")}
               </Button>
-              <Button variant="ghost" icon="trash" onClick={() => setConfirmDelete(true)} className="text-red-700">
+              <Button variant="ghost" icon="trash" onClick={() => setConfirmDelete(true)} className="text-destructive">
                 {t("delete")}
               </Button>
             </>
@@ -114,7 +114,7 @@ function Detail() {
                 <Field label={t("labelHours")} inputMode="numeric" value={draft.hours} onChange={(e) => setDraft({ ...draft, hours: e.target.value })} />
                 <Field label={t("labelAmount")} inputMode="numeric" value={draft.amount} onChange={(e) => setDraft({ ...draft, amount: e.target.value })} />
                 <Field label={t("labelDate")} type="date" value={draft.date} onChange={(e) => setDraft({ ...draft, date: e.target.value })} />
-                {error && <p className="text-sm font-semibold text-red-700 sm:col-span-2" role="alert">{error}</p>}
+                {error && <p className="text-sm font-semibold text-destructive sm:col-span-2" role="alert">{error}</p>}
                 <div className="grid grid-cols-2 gap-3 sm:col-span-2">
                   <Button type="button" variant="ghost" onClick={() => setEditing(false)}>
                     {t("cancel")}

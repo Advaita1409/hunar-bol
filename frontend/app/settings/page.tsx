@@ -94,7 +94,7 @@ export default function SettingsPage() {
             <Button variant="ghost" icon="download" onClick={exportData}>
               {t("exportData")}
             </Button>
-            <Button variant="ghost" icon="trash" className="text-red-700" onClick={() => setConfirmClear(true)}>
+            <Button variant="ghost" icon="trash" className="text-destructive" onClick={() => setConfirmClear(true)}>
               {t("clearData")}
             </Button>
           </div>
