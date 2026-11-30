@@ -197,6 +197,8 @@ def respond(jid: str, body: RespondIn, request: Request, user: dict = Depends(cu
         )
         if body.status == "interested":
             notify(c, j["seeker_id"], "job_response", f"{user['display_name'] or 'A worker'} can do your job", j["title"], f"/jobs/{jid}")
+            # The worker gets a confirmation too, so both sides see it in their inbox.
+            notify(c, user["id"], "job_applied", "You said yes. The customer will contact you.", j["title"], f"/jobs/{jid}")
         audit(c, user["id"], f"respond_{body.status}", "job", jid, {}, client_ip(request))
         event(c, "job_response", user["id"], props={"status": body.status})
         return {"job_id": jid, "status": body.status}
