@@ -642,5 +642,6 @@
   "err_this_username_is_taken_try_another": "ഈ പേര് മറ്റൊരാൾ എടുത്തു, വേറെയൊന്ന് നോക്കൂ.",
   "err_wrong_username_or_password": "പേരോ പാസ്‌വേഡോ തെറ്റാണ്.",
   "err_too_many_wrong_passwords_try_again_in_15": "പാസ്‌വേഡ് പലതവണ തെറ്റായി നൽകി, 15 മിനിറ്റിനു ശേഷം വീണ്ടും ശ്രമിക്കൂ.",
-  "err_wrong_password": "പാസ്‌വേഡ് തെറ്റാണ്."
+  "err_wrong_password": "പാസ്‌വേഡ് തെറ്റാണ്.",
+  "err_sms_is_not_set_up_yet": "എസ്.എം.എസ് ലോഗിൻ ഇതുവരെ റെഡിയായിട്ടില്ല. കുറച്ചുകഴിഞ്ഞു ട്രൈ ചെയ്യൂ."
 }

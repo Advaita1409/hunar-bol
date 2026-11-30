@@ -55,6 +55,8 @@ class Settings:
     twilio_sid: str
     twilio_token: str
     twilio_from: str
+    twilio_verify_sid: str
+    allow_demo_otp: bool
     sarvam_api_key: str
     sarvam_base_url: str
     sarvam_stt_model: str
@@ -86,6 +88,10 @@ def get_settings() -> Settings:
         twilio_sid=os.getenv("TWILIO_ACCOUNT_SID", "").strip(),
         twilio_token=os.getenv("TWILIO_AUTH_TOKEN", "").strip(),
         twilio_from=os.getenv("TWILIO_FROM", "").strip(),
+        # Twilio Verify service (VA…): Twilio creates, sends and checks the code (recommended).
+        twilio_verify_sid=os.getenv("TWILIO_VERIFY_SID", "").strip(),
+        # On-screen codes when no SMS provider is set (local/Docker demos). Set false in production.
+        allow_demo_otp=os.getenv("ALLOW_DEMO_OTP", "true").strip().lower() not in ("0", "false", "no"),
         sarvam_api_key=os.getenv("SARVAM_API_KEY", "").strip(),
         sarvam_base_url=os.getenv("SARVAM_BASE_URL", "https://api.sarvam.ai"),
         sarvam_stt_model=os.getenv("SARVAM_STT_MODEL", "saaras:v3"),

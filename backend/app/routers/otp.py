@@ -20,7 +20,6 @@ from pydantic import BaseModel, Field, field_validator
 from app.db import connect, now_iso
 from app.deps import client_ip
 from app.routers.auth import _claim_device, _ensure_profile, _limit, _phone, _start_session, me_payload
-from app.security import verify_pin
 from app.services import sms
 from app.services.records import audit, event
 
@@ -52,7 +51,6 @@ class PhoneIn(BaseModel):
 
 class VerifyIn(PhoneIn):
     code: str = Field(pattern=r"^\d{6}$")
-    pin: str | None = Field(default=None, pattern=r"^\d{6}$")
 
 
 class CompleteIn(BaseModel):
@@ -65,6 +63,8 @@ class CompleteIn(BaseModel):
 @router.post("/request")
 def request_code(body: PhoneIn, request: Request):
     ip = _limit(request)
+    if not sms.provider() and not sms.demo_allowed():
+        raise HTTPException(status_code=503, detail="SMS is not set up yet")
     now = datetime.now(timezone.utc)
     with connect() as c:
         recent = c.execute(
@@ -82,12 +82,13 @@ def request_code(body: PhoneIn, request: Request):
         )
         event(c, "otp_requested", props={"purpose": body.purpose, "demo": not sms.provider()})
     try:
-        sent = sms.send_otp(body.phone, code)
-    except Exception:
+        sms.start(body.phone, code)
+    except sms.SmsError:
         raise HTTPException(status_code=502, detail="could not send the SMS, try again")
+    sent = sms.provider() is not None
     out = {"sent": sent, "expires_in": TTL_MIN * 60, "resend_in": RESEND_S}
     if not sent:
-        out["demo_code"] = code  # demo mode only: no SMS provider configured
+        out["demo_code"] = code  # demo mode only (no SMS provider, ALLOW_DEMO_OTP on)
     return out
 
 
@@ -102,7 +103,14 @@ def check_code(c, phone: str, code: str, purpose: str) -> dict:
         raise HTTPException(status_code=400, detail="code expired, ask for a new one")
     if row["attempts"] >= MAX_TRIES:
         raise HTTPException(status_code=429, detail="too many wrong codes, ask for a new one")
-    if not secrets.compare_digest(row["code_hash"], _hash(phone, code)):
+    if sms.provider() == "twilio_verify":
+        try:
+            good = sms.check(phone, code)
+        except sms.SmsError:
+            raise HTTPException(status_code=502, detail="could not check the code, try again")
+    else:
+        good = secrets.compare_digest(row["code_hash"], _hash(phone, code))
+    if not good:
         c.execute("UPDATE otp_codes SET attempts = attempts + 1 WHERE id = ?", (row["id"],))
         c.commit()
         raise HTTPException(status_code=401, detail="wrong code")
@@ -117,12 +125,6 @@ def verify(body: VerifyIn, request: Request, response: Response, x_device_id: st
         u = c.execute("SELECT id, pin_hash, pin_salt, status FROM users WHERE phone = ?", (body.phone,)).fetchone()
         if u and u["status"] != "active":
             raise HTTPException(status_code=403, detail="this account is not active")
-        # Demo mode can't prove the phone is yours, so an account with a PIN also needs the PIN.
-        if u and u["pin_hash"] and not sms.provider():
-            if not body.pin:
-                raise HTTPException(status_code=401, detail="pin required")
-            if not verify_pin(body.pin, u["pin_hash"], u["pin_salt"]):
-                raise HTTPException(status_code=401, detail="wrong PIN")
         row = check_code(c, body.phone, body.code, "login")
         if not u:
             token = secrets.token_urlsafe(32)
