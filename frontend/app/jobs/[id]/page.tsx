@@ -31,7 +31,7 @@ type Msg = { id: string; sender_id: string; body: string; created_at: string; mi
 export default function JobPage() {
   const { id } = useParams<{ id: string }>();
   const { t, money, date, speechLang } = useI18n();
-  const { state, me } = useAuth();
+  const { state, me, role } = useAuth();
   const trade = useTrade();
   const jobTitle = useJobTitle();
   const [job, setJob] = useState<Detail | null>(null);
@@ -60,7 +60,8 @@ export default function JobPage() {
   if (error) return <p role="alert" className="rounded-lg bg-destructive/10 p-4 text-destructive">{error}</p>;
   if (!job) return <p className="text-muted-foreground">{t("loading")}</p>;
 
-  const mine = job.seeker_id === me?.user.id;
+  // One account can hold both roles: show the hirer's view only while in the Job Provider role.
+  const mine = job.seeker_id === me?.user.id && role === "seeker";
   const iAmAssigned = job.assigned_provider_id === me?.user.id;
 
   async function act(path: string, body?: unknown, msg?: string) {

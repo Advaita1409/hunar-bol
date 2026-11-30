@@ -291,3 +291,13 @@ def test_username_password_signup_signin_roles(client):
     assert client.post("/api/auth/switch", json={"role": "provider"}, headers=h).json()["profiles"]["provider"] is not None
     assert client.post("/api/auth/delete-account", json={"password": "wrong"}, headers=h).status_code == 401
     assert client.post("/api/auth/delete-account", json={"password": "secret123"}, headers=h).status_code == 204
+
+
+def test_one_account_can_accept_own_job_as_worker(client):
+    h = signup(client, "9800000030", role="seeker")
+    client.put("/api/auth/profiles/provider", json={"trade": "plumber", "areas": "Janakpuri"}, headers=h)
+    jid = client.post("/api/jobs", json={"trade": "plumber", "area": "Janakpuri", "budget": 300}, headers=h).json()["id"]
+    assert client.post(f"/api/jobs/{jid}/responses", json={"status": "interested"}, headers=h).status_code == 200
+    assert client.get("/api/jobs?mine=true", headers=h).json()["jobs"][0]["responses"] == 1
+    kinds = {n["kind"] for n in client.get("/api/notifications", headers=h).json()["items"]}
+    assert {"job_response", "job_applied"} <= kinds
