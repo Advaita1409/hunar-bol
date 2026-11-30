@@ -42,4 +42,5 @@ export const ERROR_KEYS: Record<string, string> = {
   "wrong username or password": "err_wrong_username_or_password",
   "too many wrong passwords, try again in 15 minutes": "err_too_many_wrong_passwords_try_again_in_15",
   "wrong password": "err_wrong_password",
+  "SMS is not set up yet": "err_sms_is_not_set_up_yet",
 };

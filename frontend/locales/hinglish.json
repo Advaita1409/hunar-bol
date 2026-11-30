@@ -642,5 +642,6 @@
   "err_this_username_is_taken_try_another": "Yeh username pehle se hai, doosra try karo.",
   "err_wrong_username_or_password": "Galat username ya password.",
   "err_too_many_wrong_passwords_try_again_in_15": "Bahut baar galat password dala, 15 minute baad phir try karo.",
-  "err_wrong_password": "Galat password."
+  "err_wrong_password": "Galat password.",
+  "err_sms_is_not_set_up_yet": "SMS login अभी तक चालू नहीं हुआ है। थोड़ी देर बाद ट्राई करना।"
 }

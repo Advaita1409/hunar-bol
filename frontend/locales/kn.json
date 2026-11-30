@@ -642,5 +642,6 @@
   "err_this_username_is_taken_try_another": "ಈ ಹೆಸರು ಈಗಾಗಲೇ ಬಳಕೆಯಲ್ಲಿದೆ, ಬೇರೆ ಹೆಸರನ್ನು ಬಳಸಿ.",
   "err_wrong_username_or_password": "ತಪ್ಪು ಹೆಸರು ಅಥವಾ ಪಾಸ್‌ವರ್ಡ್.",
   "err_too_many_wrong_passwords_try_again_in_15": "ತುಂಬಾ ಬಾರಿ ತಪ್ಪಾದ ಪಾಸ್‌ವರ್ಡ್ ಹಾಕಲಾಗಿದೆ, ೧೫ ನಿಮಿಷಗಳ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
-  "err_wrong_password": "ತಪ್ಪು ಪಾಸ್‌ವರ್ಡ್."
+  "err_wrong_password": "ತಪ್ಪು ಪಾಸ್‌ವರ್ಡ್.",
+  "err_sms_is_not_set_up_yet": "SMS ಲಾಗಿನ್ ಇನ್ನು ಸೆಟ್ ಆಗಿಲ್ಲ. ದಯವಿಟ್ಟು ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಪ್ರಯತ್ನಿಸಿ."
 }

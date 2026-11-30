@@ -642,5 +642,6 @@
   "err_this_username_is_taken_try_another": "এই ইউজারনেমটা নেওয়া হয়ে গেছে, অন্য একটা চেষ্টা করুন।",
   "err_wrong_username_or_password": "ভুল ইউজারনেম বা পাসওয়ার্ড।",
   "err_too_many_wrong_passwords_try_again_in_15": "অনেকবার ভুল পাসওয়ার্ড দিয়েছেন, ১৫ মিনিট পর আবার চেষ্টা করুন।",
-  "err_wrong_password": "ভুল পাসওয়ার্ড।"
+  "err_wrong_password": "ভুল পাসওয়ার্ড।",
+  "err_sms_is_not_set_up_yet": "SMS লগইন এখনও চালু হয়নি। পরে আবার চেষ্টা করুন।"
 }

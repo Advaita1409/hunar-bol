@@ -642,5 +642,6 @@
   "err_this_username_is_taken_try_another": "இந்த பெயர் ஏற்கனவே இருக்கு, வேறொன்றை முயற்சிக்கவும்.",
   "err_wrong_username_or_password": "தவறான பெயர் அல்லது பாஸ்வேர்ட்.",
   "err_too_many_wrong_passwords_try_again_in_15": "நிறைய முறை தப்பா போட்டீங்க, 15 நிமிஷம் கழிச்சு ட்ரை பண்ணுங்க.",
-  "err_wrong_password": "தவறான பாஸ்வேர்ட்."
+  "err_wrong_password": "தவறான பாஸ்வேர்ட்.",
+  "err_sms_is_not_set_up_yet": "எஸ்.எம்.எஸ் லாகின் இன்னும் ரெடியாகல. அப்புறமா ட்ரை பண்ணுங்க."
 }

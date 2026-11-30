@@ -642,5 +642,6 @@
   "err_this_username_is_taken_try_another": "यह यूज़रनेम पहले से लिया गया है, कोई और आज़माएँ।",
   "err_wrong_username_or_password": "गलत यूज़रनेम या पासवर्ड।",
   "err_too_many_wrong_passwords_try_again_in_15": "बहुत बार गलत पासवर्ड डाला है, 15 मिनट बाद फिर से कोशिश करें।",
-  "err_wrong_password": "गलत पासवर्ड।"
+  "err_wrong_password": "गलत पासवर्ड।",
+  "err_sms_is_not_set_up_yet": "SMS लॉगिन अभी चालू नहीं हुआ है। बाद में फिर से कोशिश करें।"
 }

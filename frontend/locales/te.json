@@ -642,5 +642,6 @@
   "err_this_username_is_taken_try_another": "ఈ యూజర్‌పేరు ఇప్పటికే వాడేశారు, వేరేది ప్రయత్నించండి.",
   "err_wrong_username_or_password": "తప్పు యూజర్‌పేరు లేదా పాస్‌వర్డ్.",
   "err_too_many_wrong_passwords_try_again_in_15": "చాలాసార్లు తప్పు పాస్‌వర్డ్ కొట్టారు, 15 నిమిషాల తర్వాత మళ్లీ ప్రయత్నించండి.",
-  "err_wrong_password": "తప్పు పాస్‌వర్డ్."
+  "err_wrong_password": "తప్పు పాస్‌వర్డ్.",
+  "err_sms_is_not_set_up_yet": "SMS లాగిన్ ఇంకా సిద్ధంగా లేదు. దయచేసి తర్వాత మళ్ళీ ప్రయత్నించండి."
 }

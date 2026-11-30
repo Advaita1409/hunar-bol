@@ -642,5 +642,6 @@
   "err_this_username_is_taken_try_another": "हे वापरकर्ता नाव आधीच वापरले आहे, दुसरे वापरून पहा.",
   "err_wrong_username_or_password": "चुकीचे वापरकर्ता नाव किंवा पासवर्ड.",
   "err_too_many_wrong_passwords_try_again_in_15": "खूप वेळा चुकीचा पासवर्ड टाकला आहे, १५ मिनिटांनी पुन्हा प्रयत्न करा.",
-  "err_wrong_password": "चुकीचा पासवर्ड."
+  "err_wrong_password": "चुकीचा पासवर्ड.",
+  "err_sms_is_not_set_up_yet": "एसएमएस लॉगिन अजून सुरू झाले नाही. कृपया थोड्या वेळाने पुन्हा प्रयत्न करा."
 }
