@@ -14,7 +14,7 @@ from app.config import Settings
 
 BASE = "https://generativelanguage.googleapis.com/v1beta/models"
 # Tried in order: an overloaded or unavailable model falls through to the next.
-TEXT_MODELS = ("gemini-flash-latest", "gemini-2.5-flash", "gemini-flash-lite-latest")
+TEXT_MODELS = ("gemini-2.5-flash", "gemini-flash-lite-latest", "gemini-flash-latest")
 TTS_MODEL = "gemini-2.5-flash-preview-tts"
 VOICES = {"female": "Kore", "male": "Charon"}
 LANG_NAMES = {
@@ -120,8 +120,9 @@ def extract_json(s: Settings, system: str, user: str) -> dict:
         "generationConfig": {"temperature": 0, "responseMimeType": "application/json"},
     }
     last = None
-    with httpx.Client(timeout=12) as client:
-        for m in TEXT_MODELS:
+    # Two quick tries (8 s each) at most, then the caller falls back to the rules: a demo never hangs.
+    with httpx.Client(timeout=8) as client:
+        for m in TEXT_MODELS[:2]:
             try:
                 r = client.post(f"{BASE}/{m}:generateContent", headers={"x-goog-api-key": s.gemini_api_key}, json=payload)
             except httpx.HTTPError as e:
@@ -141,8 +142,8 @@ def rewrite(s: Settings, instruction: str, text: str) -> str:
         raise GeminiNotConfigured()
     payload = {"systemInstruction": {"parts": [{"text": instruction}]}, "contents": [{"parts": [{"text": text}]}], "generationConfig": {"temperature": 0}}
     last = None
-    with httpx.Client(timeout=12) as client:
-        for m in TEXT_MODELS:
+    with httpx.Client(timeout=8) as client:
+        for m in TEXT_MODELS[:2]:
             try:
                 r = client.post(f"{BASE}/{m}:generateContent", headers={"x-goog-api-key": s.gemini_api_key}, json=payload)
             except httpx.HTTPError as e:

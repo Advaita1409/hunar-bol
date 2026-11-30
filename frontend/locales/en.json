@@ -623,5 +623,11 @@
   "note_job_rated": "You got {rating}★",
   "note_job_response": "{name} can do your job",
   "note_message": "Message from {name}",
-  "note_someone": "someone"
+  "note_someone": "someone",
+  "heroTitle": "Speak. Get work. Get paid.",
+  "heroBody": "One spoken sentence becomes a job, a match and a wage record, in your own language.",
+  "heroQuote": "Kal Rohini mein plumber chahiye, paanch sau tak",
+  "heroReply": "Posted · 1 plumber notified",
+  "welcomeBack": "Welcome",
+  "newHere": "New here? The same code creates your account."
 }

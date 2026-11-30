@@ -84,7 +84,7 @@ export function Assistant() {
       let said = text;
       if (/[^\u0000-\u024F]/.test(text)) {
         try {
-          said = (await api<{ text: string }>("/api/ai/normalize", { method: "POST", json: { text, lang } })).text || text;
+          said = (await api<{ text: string }>("/api/ai/normalize", { method: "POST", json: { text, lang }, signal: AbortSignal.timeout(15_000) })).text || text;
         } catch {
           /* keep the original text */
         }

@@ -72,7 +72,15 @@ def understand(body: UnderstandIn, user: dict | None = Depends(optional_user)):
     parser. Earlier answers in `context` are kept, so the conversation fills the form step by step.
     """
     parsed, engine = None, "rules"
-    if llm.enabled():
+    # Fast path: if the built-in rules already understood everything (typical Hindi/Hinglish/English
+    # requests), answer instantly; the AI is used only when something is missing or for other languages.
+    quick = understand_job(body.text)
+    for k in ("trade", "area", "when", "budget", "part_of_day"):
+        if not quick.get(k) and body.context.get(k):
+            quick[k] = body.context[k]
+    if all(quick.get(f) for f in ("trade", "area", "when")):
+        parsed = quick
+    if parsed is None and llm.enabled():
         try:
             parsed = llm.extract_job(body.text, body.lang, body.context)
             engine = "llm"

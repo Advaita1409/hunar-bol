@@ -623,5 +623,11 @@
   "note_job_rated": "Aapko {rating}★ mile hain",
   "note_job_response": "{name} aapka kaam kar sakta hai",
   "note_message": "{name} ka message hai",
-  "note_someone": "kisi ne"
+  "note_someone": "kisi ne",
+  "heroTitle": "Bolo. Kaam paao. Paise lo. / बोलो। काम पाओ। पैसे लो।",
+  "heroBody": "Ek baar bolo, kaam milega, match hoga aur paise ka hisaab bhi banega, apni bhasha mein. / एक बार बोलो, काम मिलेगा, मैच होगा और पैसे का हिसाब भी बनेगा, अपनी भाषा में।",
+  "heroQuote": "Kal Rohini mein plumber chahiye, paanch sau tak. / कल रोहिणी में प्लंबर चाहिए, पाँच सौ तक।",
+  "heroReply": "Post ho gaya · 1 plumber ko bataya. / पोस्ट हो गया · 1 प्लंबर को बताया।",
+  "welcomeBack": "Phir se swagat hai. / फिर से स्वागत है।",
+  "newHere": "Naye ho yahaan? Yahi code tumhara account banayega. / नए हो यहाँ? यही कोड तुम्हारा अकाउंट बनाएगा।"
 }

@@ -199,7 +199,7 @@ def test_ai_understand_uses_gemini_and_falls_back(client, monkeypatch):
 
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
     monkeypatch.setattr(gemini, "extract_json", lambda s, sys, user: {"trade": "electrician", "area": "Dwarka", "when": "today", "budget": 300})
-    r = client.post("/api/ai/understand", json={"text": "aaj Dwarka mein bijli wala, teen sau"}).json()
+    r = client.post("/api/ai/understand", json={"text": "இன்று த்வாரகாவில் எலக்ட்ரீஷியன் வேணும்", "lang": "ta"}).json()
     assert r["engine"] == "llm" and r["fields"]["area"] == "Dwarka" and r["complete"]
 
     def boom(*a):
@@ -217,3 +217,16 @@ def test_normalize_any_language_to_hinglish(client, monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "k")
     monkeypatch.setattr(gemini, "rewrite", lambda s, i, t: "kitna baaki hai")
     assert client.post("/api/ai/normalize", json={"text": "எவ்வளவு பாக்கி?", "lang": "ta"}).json()["text"] == "kitna baaki hai"
+
+
+def test_understand_fast_path_skips_ai_when_rules_understand(client, monkeypatch):
+    from app.services import gemini
+
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+
+    def never(*a):
+        raise AssertionError("AI should not be called")
+
+    monkeypatch.setattr(gemini, "extract_json", never)
+    r = client.post("/api/ai/understand", json={"text": "Kal Rohini mein plumber chahiye, paanch sau tak", "lang": "hinglish"}).json()
+    assert r["engine"] == "rules" and r["complete"] and r["fields"]["budget"] == 500

@@ -88,7 +88,7 @@ export function VoiceJobComposer({ onPosted }: { onPosted: (job: Job & { matches
       setHeard((h) => [...h, text]);
       setBusy(true);
       try {
-        const r = await api<Understood>("/api/ai/understand", { method: "POST", json: { text, lang: aiLang, context: f } });
+        const r = await api<Understood>("/api/ai/understand", { method: "POST", json: { text, lang: aiLang, context: f }, signal: AbortSignal.timeout(20_000) });
         const nf: Fields = { trade: r.fields.trade, area: r.fields.area, when: r.fields.when, part_of_day: r.fields.part_of_day, budget: r.fields.budget };
         setFields(nf);
         setComplete(r.complete);

@@ -623,5 +623,11 @@
   "note_job_rated": "તમને {rating}★ મળ્યા",
   "note_job_response": "{name} તમારું કામ કરી શકે છે",
   "note_message": "{name} તરફથી મેસેજ",
-  "note_someone": "કોઈક"
+  "note_someone": "કોઈક",
+  "heroTitle": "બોલો. કામ મેળવો. પૈસા કમાઓ.",
+  "heroBody": "એક બોલેલું વાક્ય, તમારી પોતાની ભાષામાં, કામ, મેચ અને પગારનો રેકોર્ડ બની જાય છે.",
+  "heroQuote": "Kal Rohini mein plumber chahiye, paanch sau tak",
+  "heroReply": "પોસ્ટ કર્યું · 1 પ્લમ્બરને જાણ કરાઈ",
+  "welcomeBack": "સ્વાગત છે",
+  "newHere": "અહીં નવા છો? એ જ કોડ તમારું એકાઉન્ટ બનાવે છે."
 }

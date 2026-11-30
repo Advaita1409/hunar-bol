@@ -138,7 +138,7 @@ export default function Home() {
   async function toParserText(raw: string): Promise<string> {
     if (!/[^\u0000-\u024F]/.test(raw)) return raw;
     try {
-      return (await api<{ text: string }>("/api/ai/normalize", { method: "POST", json: { text: raw, lang } })).text || raw;
+      return (await api<{ text: string }>("/api/ai/normalize", { method: "POST", json: { text: raw, lang }, signal: AbortSignal.timeout(15_000) })).text || raw;
     } catch {
       return raw;
     }

@@ -623,5 +623,11 @@
   "note_job_rated": "আপনি {rating}★ পেয়েছেন",
   "note_job_response": "{name} আপনার কাজটি করতে পারে",
   "note_message": "{name}-এর মেসেজ",
-  "note_someone": "কেউ একজন"
+  "note_someone": "কেউ একজন",
+  "heroTitle": "কথা বলুন। কাজ পান। টাকা পান।",
+  "heroBody": "একটা কথা বললেই কাজ, ম্যাচ আর বেতনের হিসাব হয়ে যায়, আপনার নিজের ভাষায়।",
+  "heroQuote": "Kal Rohini mein plumber chahiye, paanch sau tak",
+  "heroReply": "পোস্ট হয়েছে · ১ জন প্লাম্বারকে জানানো হয়েছে।",
+  "welcomeBack": "আবার স্বাগতম",
+  "newHere": "এখানে নতুন? একই কোড আপনার অ্যাকাউন্ট তৈরি করে।"
 }
