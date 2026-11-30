@@ -629,5 +629,18 @@
   "heroQuote": "Kal Rohini mein plumber chahiye, paanch sau tak",
   "heroReply": "পোস্ট হয়েছে · ১ জন প্লাম্বারকে জানানো হয়েছে।",
   "welcomeBack": "আবার স্বাগতম",
-  "newHere": "এখানে নতুন? একই কোড আপনার অ্যাকাউন্ট তৈরি করে।"
+  "newHere": "এখানে নতুন? একই কোড আপনার অ্যাকাউন্ট তৈরি করে।",
+  "usernameLabel": "ইউজারনেম",
+  "usernameHint": "৩-৩০টা অক্ষর বা সংখ্যা, যেমন ramesh_plumber",
+  "passwordLabel": "পাসওয়ার্ড",
+  "passwordHint": "অন্তত ৮টা অক্ষর।",
+  "noAccountYet": "নতুন এসেছেন?",
+  "haveAccountYet": "আগে থেকেই অ্যাকাউন্ট আছে?",
+  "bothRolesNote": "অন্য রোলটা পরে যোগ করতে পারবেন আর যখন খুশি বদলাতে পারবেন।",
+  "useMobileCode": "মোবাইল কোড দিয়ে লগ ইন করুন",
+  "usePasswordInstead": "ইউজারনেম আর পাসওয়ার্ড ব্যবহার করুন",
+  "err_this_username_is_taken_try_another": "এই ইউজারনেমটা নেওয়া হয়ে গেছে, অন্য একটা চেষ্টা করুন।",
+  "err_wrong_username_or_password": "ভুল ইউজারনেম বা পাসওয়ার্ড।",
+  "err_too_many_wrong_passwords_try_again_in_15": "অনেকবার ভুল পাসওয়ার্ড দিয়েছেন, ১৫ মিনিট পর আবার চেষ্টা করুন।",
+  "err_wrong_password": "ভুল পাসওয়ার্ড।"
 }
