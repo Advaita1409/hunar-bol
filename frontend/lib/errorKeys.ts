@@ -38,4 +38,8 @@ export const ERROR_KEYS: Record<string, string> = {
   "you posted this job": "err_you_posted_this_job",
   "wait 30 seconds before asking for a new code": "err_wait_30_seconds_before_asking_for_a_new_",
   "too many wrong PINs, try again in 15 minutes": "err_too_many_wrong_pins_try_again_in_15_minu",
+  "this username is taken, try another": "err_this_username_is_taken_try_another",
+  "wrong username or password": "err_wrong_username_or_password",
+  "too many wrong passwords, try again in 15 minutes": "err_too_many_wrong_passwords_try_again_in_15",
+  "wrong password": "err_wrong_password",
 };

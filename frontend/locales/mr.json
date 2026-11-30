@@ -629,5 +629,18 @@
   "heroQuote": "उद्या रोहिणीमध्ये प्लंबर पाहिजे, पाचशेपर्यंत.",
   "heroReply": "टाकले · १ प्लंबरला कळवले",
   "welcomeBack": "स्वागत आहे",
-  "newHere": "नवीन आहात? तोच कोड तुमचे खाते तयार करतो."
+  "newHere": "नवीन आहात? तोच कोड तुमचे खाते तयार करतो.",
+  "usernameLabel": "वापरकर्ता नाव",
+  "usernameHint": "३ ते ३० अक्षरं किंवा आकडे, उदा. ramesh_plumber",
+  "passwordLabel": "पासवर्ड",
+  "passwordHint": "कमीतकमी ८ अक्षरं.",
+  "noAccountYet": "नवीन आहात?",
+  "haveAccountYet": "आधीच अकाऊंट आहे?",
+  "bothRolesNote": "तुम्ही दुसरी भूमिका नंतर जोडू शकता आणि कधीही बदलू शकता.",
+  "useMobileCode": "त्याऐवजी मोबाईल कोडने लॉग इन करा",
+  "usePasswordInstead": "वापरकर्ता नाव आणि पासवर्ड वापरा",
+  "err_this_username_is_taken_try_another": "हे वापरकर्ता नाव आधीच वापरले आहे, दुसरे वापरून पहा.",
+  "err_wrong_username_or_password": "चुकीचे वापरकर्ता नाव किंवा पासवर्ड.",
+  "err_too_many_wrong_passwords_try_again_in_15": "खूप वेळा चुकीचा पासवर्ड टाकला आहे, १५ मिनिटांनी पुन्हा प्रयत्न करा.",
+  "err_wrong_password": "चुकीचा पासवर्ड."
 }

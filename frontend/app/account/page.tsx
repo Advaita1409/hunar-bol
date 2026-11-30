@@ -40,7 +40,7 @@ export default function AccountPage() {
     <div className="grid gap-8">
       <PageHeader
         title={t("accountTitle")}
-        sub={t("signedInAs", { phone: me.user.phone.replace(/(\d{5})(\d{5})/, "$1 $2") })}
+        sub={t("signedInAs", { phone: me.user.username ?? me.user.phone.replace(/(\d{5})(\d{5})/, "$1 $2") })}
         actions={
           <Button
             variant="ghost"
@@ -110,7 +110,8 @@ export default function AccountPage() {
 function DeleteAccount() {
   const { t } = useI18n();
   const { me } = useAuth();
-  const hasPin = me?.user.has_pin !== false;
+  const hasPassword = !!me?.user.has_password;
+  const hasPin = !hasPassword && me?.user.has_pin !== false;
   const [open, setOpen] = useState(false);
   const [pin, setPin] = useState("");
   const [error, setError] = useState("");
@@ -130,7 +131,7 @@ function DeleteAccount() {
           onSubmit={async (e) => {
             e.preventDefault();
             try {
-              await api("/api/auth/delete-account", { method: "POST", json: hasPin ? { pin } : { code: pin } });
+              await api("/api/auth/delete-account", { method: "POST", json: hasPassword ? { password: pin } : hasPin ? { pin } : { code: pin } });
               for (const k of Object.keys(window.localStorage)) if (k.startsWith("hunarbol.") && k !== "hunarbol.lang.v1") window.localStorage.removeItem(k);
               window.location.replace("/login");
             } catch (err) {
@@ -138,7 +139,7 @@ function DeleteAccount() {
             }
           }}
         >
-          {!hasPin && !codeSent && (
+          {!hasPin && !hasPassword && !codeSent && (
             <Button
               variant="ghost"
               type="button"
@@ -157,12 +158,13 @@ function DeleteAccount() {
             </Button>
           )}
           {demo && <p className="text-sm">{t("otpDemoNote")} <span className="font-mono font-bold tracking-[0.3em]">{demo}</span></p>}
-          {(hasPin || codeSent) && (
+          {hasPassword && <Field label={t("passwordLabel")} type="password" value={pin} onChange={(e) => setPin(e.target.value.slice(0, 128))} />}
+          {!hasPassword && (hasPin || codeSent) && (
             <Field label={t(hasPin ? "pinLabel" : "otpLabel")} type="password" inputMode="numeric" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))} />
           )}
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           <div className="flex gap-2">
-            <Button variant="danger" type="submit" disabled={pin.length !== 6}>
+            <Button variant="danger" type="submit" disabled={hasPassword ? pin.length < 1 : pin.length !== 6}>
               {t("deleteForever")}
             </Button>
             <Button variant="ghost" type="button" onClick={() => setOpen(false)}>

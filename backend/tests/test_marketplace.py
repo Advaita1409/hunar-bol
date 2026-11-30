@@ -135,7 +135,7 @@ def test_ai_understand_asks_clarifying_questions(client):
 
 
 def test_ops_endpoints(client):
-    assert client.get("/api/ready").json()["schema"] == "0006"
+    assert client.get("/api/ready").json()["schema"] == "0007"
     r = client.get("/api/health")
     assert r.headers["x-content-type-options"] == "nosniff" and r.headers["x-request-id"]
     assert "requests" in client.get("/api/metrics").json()
@@ -261,3 +261,18 @@ def test_language_saved_on_account(client):
     client.cookies.clear()
     me = client.post("/api/auth/login", json={"phone": "9800000010", "pin": "123456"}).json()
     assert me["user"]["language"] == "ta"
+
+
+def test_username_password_signup_signin_roles(client):
+    r = client.post("/api/auth/signup", json={"username": "Meena_K", "password": "secret123", "name": "Meena", "role": "seeker"})
+    assert r.status_code == 201 and r.json()["user"]["username"] == "meena_k" and r.json()["user"]["has_password"]
+    assert client.post("/api/auth/signup", json={"username": "meena_k", "password": "another1"}).status_code == 409
+    assert client.post("/api/auth/signup", json={"username": "x", "password": "secret123"}).status_code == 422
+    assert client.post("/api/auth/signup", json={"username": "short_pw", "password": "123"}).status_code == 422
+    client.cookies.clear()
+    assert client.post("/api/auth/signin", json={"username": "meena_k", "password": "wrong-pass"}).status_code == 401
+    me = client.post("/api/auth/signin", json={"username": "MEENA_K", "password": "secret123"}).json()
+    h = {"Authorization": f"Bearer {me['token']}"}
+    assert client.post("/api/auth/switch", json={"role": "provider"}, headers=h).json()["profiles"]["provider"] is not None
+    assert client.post("/api/auth/delete-account", json={"password": "wrong"}, headers=h).status_code == 401
+    assert client.post("/api/auth/delete-account", json={"password": "secret123"}, headers=h).status_code == 204

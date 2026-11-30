@@ -629,5 +629,18 @@
   "heroQuote": "Kal Rohini mein plumber chahiye, paanch sau tak",
   "heroReply": "Posted · 1 plumber notified",
   "welcomeBack": "Welcome",
-  "newHere": "New here? The same code creates your account."
+  "newHere": "New here? The same code creates your account.",
+  "usernameLabel": "Username",
+  "usernameHint": "3–30 letters or numbers, e.g. ramesh_plumber",
+  "passwordLabel": "Password",
+  "passwordHint": "At least 8 characters.",
+  "noAccountYet": "New here?",
+  "haveAccountYet": "Already have an account?",
+  "bothRolesNote": "You can add the other role later and switch any time.",
+  "useMobileCode": "Log in with mobile code instead",
+  "usePasswordInstead": "Use username and password",
+  "err_this_username_is_taken_try_another": "This username is taken, try another.",
+  "err_wrong_username_or_password": "Wrong username or password.",
+  "err_too_many_wrong_passwords_try_again_in_15": "Too many wrong passwords, try again in 15 minutes.",
+  "err_wrong_password": "Wrong password."
 }
