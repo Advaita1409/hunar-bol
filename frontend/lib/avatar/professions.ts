@@ -51,8 +51,8 @@ registerProfession({
   headwear: ["cap", "none", "bandana"],
   equipment: ["pipewrench", "spanner", "none"],
   accessories: [...COMMON_ACC, "toolbelt", "gloves"],
-  defaults: { outfit: "overalls", primary: "#1F4E8C", accent: "#F1EEE4", headwear: "cap", headwearColor: "#C2471F", equipment: "pipewrench", accessories: ["toolbelt"] },
-  swatch: "#1F4E8C",
+  defaults: { outfit: "overalls", primary: "#1E40AF", accent: "#FFFFFF", headwear: "cap", headwearColor: "#60A5FA", equipment: "pipewrench", accessories: ["toolbelt"] },
+  swatch: "#1E40AF",
 });
 
 registerProfession({
@@ -63,8 +63,8 @@ registerProfession({
   headwear: ["hardhat", "cap", "none"],
   equipment: ["tester", "screwdriver", "multimeter", "none"],
   accessories: [...COMMON_ACC, "gloves", "toolbelt", "pencil"],
-  defaults: { outfit: "vest", primary: "#3A3D44", accent: "#E0A11B", headwear: "hardhat", headwearColor: "#F1EEE4", equipment: "tester", accessories: ["gloves"] },
-  swatch: "#E0A11B",
+  defaults: { outfit: "vest", primary: "#1E293B", accent: "#3B82F6", headwear: "hardhat", headwearColor: "#FFFFFF", equipment: "tester", accessories: ["gloves"] },
+  swatch: "#3B82F6",
 });
 
 registerProfession({
@@ -75,8 +75,8 @@ registerProfession({
   headwear: ["none", "cap", "bandana"],
   equipment: ["hammer", "saw", "none"],
   accessories: [...COMMON_ACC, "pencil", "toolbelt"],
-  defaults: { outfit: "apron", primary: "#F1EEE4", accent: "#7A4B2A", headwear: "none", headwearColor: "#3A3D44", equipment: "hammer", accessories: ["pencil", "gamchha"] },
-  swatch: "#7A4B2A",
+  defaults: { outfit: "apron", primary: "#FFFFFF", accent: "#2563EB", headwear: "none", headwearColor: "#1E293B", equipment: "hammer", accessories: ["pencil", "gamchha"] },
+  swatch: "#2563EB",
 });
 
 registerProfession({
@@ -87,8 +87,8 @@ registerProfession({
   headwear: ["cap", "none", "beanie"],
   equipment: ["spanner", "screwdriver", "none"],
   accessories: [...COMMON_ACC, "gloves", "toolbelt"],
-  defaults: { outfit: "coverall", primary: "#3A3D44", accent: "#C2471F", headwear: "cap", headwearColor: "#3A3D44", equipment: "spanner", accessories: ["gloves"] },
-  swatch: "#3A3D44",
+  defaults: { outfit: "coverall", primary: "#1E293B", accent: "#60A5FA", headwear: "cap", headwearColor: "#1E293B", equipment: "spanner", accessories: ["gloves"] },
+  swatch: "#1E293B",
 });
 
 registerProfession({
@@ -99,8 +99,8 @@ registerProfession({
   headwear: ["cap", "bandana", "none"],
   equipment: ["roller", "brush", "none"],
   accessories: [...COMMON_ACC, "gloves"],
-  defaults: { outfit: "overalls", primary: "#F1EEE4", accent: "#2B7A8C", headwear: "cap", headwearColor: "#F1EEE4", equipment: "roller", accessories: [] },
-  swatch: "#2B7A8C",
+  defaults: { outfit: "overalls", primary: "#FFFFFF", accent: "#2563EB", headwear: "cap", headwearColor: "#FFFFFF", equipment: "roller", accessories: [] },
+  swatch: "#2563EB",
 });
 
 registerProfession({
@@ -111,8 +111,8 @@ registerProfession({
   headwear: ["none", "cap"],
   equipment: ["multimeter", "screwdriver", "none"],
   accessories: [...COMMON_ACC, "lanyard", "earmuffs"],
-  defaults: { outfit: "polo", primary: "#2B7A8C", accent: "#F1EEE4", headwear: "none", headwearColor: "#3A3D44", equipment: "multimeter", accessories: ["lanyard", "watch"] },
-  swatch: "#2B7A8C",
+  defaults: { outfit: "polo", primary: "#2563EB", accent: "#FFFFFF", headwear: "none", headwearColor: "#1E293B", equipment: "multimeter", accessories: ["lanyard", "watch"] },
+  swatch: "#2563EB",
 });
 
 registerProfession({
@@ -123,6 +123,6 @@ registerProfession({
   headwear: ["hardhat", "bandana", "none"],
   equipment: ["trowel", "shovel", "hammer", "none"],
   accessories: [...COMMON_ACC, "gloves", "earmuffs", "toolbelt"],
-  defaults: { outfit: "vest", primary: "#5A6E2B", accent: "#E0A11B", headwear: "hardhat", headwearColor: "#E0A11B", equipment: "trowel", accessories: ["gamchha", "gloves"] },
-  swatch: "#E0A11B",
+  defaults: { outfit: "vest", primary: "#1E3A8A", accent: "#3B82F6", headwear: "hardhat", headwearColor: "#3B82F6", equipment: "trowel", accessories: ["gamchha", "gloves"] },
+  swatch: "#3B82F6",
 });

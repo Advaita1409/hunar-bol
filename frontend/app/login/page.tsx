@@ -97,7 +97,7 @@ function OtpLogin({ onPin }: { onPin: () => void }) {
   return (
     <div className="mx-auto grid max-w-md gap-6 py-4">
       <div>
-        <p className="label-mono text-muted-foreground">{t("signIn")}</p>
+        <p className="label-mono text-leaf">{t("appTagline")}</p>
         <h1 className="font-display mt-1 text-4xl font-extrabold leading-[1.05] tracking-tight">
           {t(step === "profile" ? "signUpTitle" : "otpTitle")}
         </h1>

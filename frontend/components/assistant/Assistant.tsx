@@ -162,7 +162,7 @@ export function Assistant() {
       <SheetContent side={desktop ? "right" : "bottom"} className={cn("gap-0 p-0", desktop ? "w-full sm:max-w-md" : "max-h-[85dvh] rounded-t-xl")}>
         <SheetHeader className="flex-row items-center gap-3 border-b border-border p-4">
           <span className="studio grid size-11 shrink-0 place-items-center overflow-hidden rounded-md">
-            {avatar?.thumbnail ? <img src={avatar.thumbnail} alt="" className="size-full object-cover" /> : avatar ? <AvatarSilhouette a={avatar} className="h-9" /> : <Mic className="size-5 text-saffron" />}
+            {avatar ? <AvatarSilhouette a={avatar} className="h-9" /> : <Mic className="size-5 text-saffron" />}
           </span>
           <div className="min-w-0 flex-1 text-left">
             <SheetTitle className="font-display text-xl font-extrabold">{t("assistName")}</SheetTitle>

@@ -62,13 +62,13 @@ function EmployerDetail() {
           </div>
 
           {sum.due > 0 && (
-            <Card className="border-amber-300/60 bg-amber-50/60">
+            <Card className="border-saffron-deep/60 bg-mist/60">
               <div className="flex items-start gap-3">
                 <IconTile icon="complaint" tone="saffron" />
                 <div className="min-w-0 flex-1">
                   <h2 className="font-semibold">{t("makeComplaint")}</h2>
                   <p className="mt-1 text-sm text-muted-foreground">{t("makeComplaintSub", { amount: money(sum.due) })}</p>
-                  {lastComplaint && <p className="mt-1 text-xs font-medium text-amber-800">{t("complaintLast", { date: date(lastComplaint.created_at.slice(0, 10)) })}</p>}
+                  {lastComplaint && <p className="mt-1 text-xs font-medium text-brick">{t("complaintLast", { date: date(lastComplaint.created_at.slice(0, 10)) })}</p>}
                 </div>
               </div>
               <ButtonLink href={`/complaint?employer=${encodeURIComponent(name)}`} variant="primary" icon="complaint" className="mt-4 w-full">
@@ -98,7 +98,7 @@ function EmployerDetail() {
                 {t("recordPaymentBtn")}
               </Button>
             </form>
-            {error && <p className="mt-2 text-sm font-semibold text-red-700" role="alert">{error}</p>}
+            {error && <p className="mt-2 text-sm font-semibold text-destructive" role="alert">{error}</p>}
             {done && <p className="mt-2 text-sm font-semibold text-leaf" role="status">{done}</p>}
           </Card>
 
