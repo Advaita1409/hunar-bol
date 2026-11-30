@@ -128,8 +128,8 @@ def list_jobs(
             return {"jobs": rows}
         p = _provider(c, user["id"])
         open_rows = c.execute(
-            f"SELECT {JOB_COLS} FROM jobs WHERE status = 'open' AND trade = ? AND seeker_id <> ? ORDER BY created_at DESC LIMIT ? OFFSET ?",
-            (p["trade"], user["id"], limit, offset),
+            f"SELECT {JOB_COLS} FROM jobs WHERE status = 'open' AND trade = ? ORDER BY created_at DESC LIMIT ? OFFSET ?",
+            (p["trade"], limit, offset),
         ).fetchall()
         mine_rows = c.execute(
             f"SELECT {JOB_COLS} FROM jobs WHERE assigned_provider_id = ? ORDER BY updated_at DESC LIMIT 50", (user["id"],)
@@ -143,6 +143,7 @@ def list_jobs(
                 continue
             j.update(job_matches_provider(j, p))
             j["my_response"] = responded.get(j["id"])
+            j["mine"] = j["seeker_id"] == user["id"]  # shown, but you can't take your own job
             feed.append(j)
         feed.sort(key=lambda j: j["score"], reverse=True)
         return {"jobs": feed, "assigned": [dict(r) for r in mine_rows]}
