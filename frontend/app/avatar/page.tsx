@@ -35,7 +35,7 @@ import {
   saveAvatar,
   setActiveAvatar,
 } from "@/lib/avatar/store";
-import type { Angle, AvatarConfig, Trait } from "@/lib/avatar/types";
+import type { AvatarConfig, Trait } from "@/lib/avatar/types";
 import { cn } from "@/lib/utils";
 
 type Tab = "profession" | "look" | "face" | "outfit" | "gear" | "persona";
@@ -47,7 +47,6 @@ const TABS: { id: Tab; label: Key }[] = [
   { id: "gear", label: "tabGear" },
   { id: "persona", label: "tabPersona" },
 ];
-const ANGLES: Angle[] = ["front", "three", "side", "back"];
 
 export default function AvatarStudio() {
   const { t } = useI18n();
@@ -57,7 +56,6 @@ export default function AvatarStudio() {
   const [draft, setDraft] = useState<AvatarConfig | null>(null);
   const [savedJson, setSavedJson] = useState("");
   const [tab, setTab] = useState<Tab>("profession");
-  const [angle, setAngle] = useState<Angle>("front");
   const [framing, setFraming] = useState<"portrait" | "full">("portrait");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const capture = useRef<(() => string | null) | null>(null);
@@ -151,7 +149,7 @@ export default function AvatarStudio() {
                   )}
                 >
                   <span className="studio grid size-12 shrink-0 place-items-center overflow-hidden rounded border border-border">
-                    {x.thumbnail ? <img src={x.thumbnail} alt="" className="size-full object-cover" /> : <AvatarSilhouette a={x} className="h-10" />}
+                    {<AvatarSilhouette a={x} className="h-10" />}
                   </span>
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-semibold">{x.name || "—"}</span>
@@ -187,25 +185,11 @@ export default function AvatarStudio() {
         </div>
 
         <div className="relative min-h-[300px] flex-1">
-          <AvatarStage avatar={a} angle={angle} framing={framing} interactive capture={capture} label={describe} className="absolute inset-0" />
-          <span className="label-mono pointer-events-none absolute bottom-2 left-4 text-muted-foreground">{t("avDrag")}</span>
+          <AvatarStage avatar={a} framing={framing} interactive capture={capture} label={describe} className="absolute inset-0" />
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-background/70 p-3 md:p-4">
-          <div className="flex flex-wrap gap-2"><div className="flex rounded-md border border-border bg-card p-0.5" role="radiogroup" aria-label={t("avView")}>
-            {ANGLES.map((x) => (
-              <button
-                key={x}
-                type="button"
-                role="radio"
-                aria-checked={angle === x}
-                onClick={() => setAngle(x)}
-                className={cn("label-mono h-9 min-w-12 rounded px-3 transition-colors", angle === x ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground")}
-              >
-                {tk(`angle_${x}`)}
-              </button>
-            ))}
-          </div>
+          <div className="flex flex-wrap gap-2">
           <div className="flex rounded-md border border-border bg-card p-0.5" role="radiogroup" aria-label={t("avFraming")}>
             {(["portrait", "full"] as const).map((f) => (
               <button

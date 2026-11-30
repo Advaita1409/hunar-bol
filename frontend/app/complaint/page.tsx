@@ -111,7 +111,7 @@ function ComplaintBuilder() {
               <Field label={t("complaintTo")} hint={t("complaintToHint")} value={to} placeholder={toDefault.replace(/,?\n/g, ", ")} onChange={(e) => setTo(e.target.value)} />
             </div>
             {!profile.name && (
-              <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+              <p className="mt-4 rounded-xl bg-mist p-3 text-sm text-brick">
                 {t("complaintAddProfile")}{" "}
                 <a href="/profile" className="font-semibold underline">
                   {t("navProfile")}

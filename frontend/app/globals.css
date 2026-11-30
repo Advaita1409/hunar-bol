@@ -7,13 +7,13 @@
 @theme {
   /* Workshop palette. "saffron" is the historical utility name for the signal colour:
      an acid chalk-line lime used only as a fill (with ink text) or on ink panels. */
-  --color-saffron: oklch(0.91 0.19 120);
-  --color-saffron-deep: oklch(0.84 0.2 122);
-  --color-leaf: oklch(0.58 0.14 152);
-  --color-ink: oklch(0.19 0.012 120);
-  --color-mist: oklch(0.95 0.012 95);
-  --color-brick: oklch(0.6 0.16 38);
-  --color-signal: oklch(0.86 0.16 88); /* safety yellow */
+  --color-saffron: oklch(0.84 0.1 236); /* sky blue: primary accent, black text on it */
+  --color-saffron-deep: oklch(0.74 0.14 245);
+  --color-leaf: oklch(0.5 0.19 262); /* royal blue: success / highlights */
+  --color-ink: oklch(0.16 0.03 262); /* near-black navy */
+  --color-mist: oklch(0.97 0.012 250);
+  --color-brick: oklch(0.38 0.15 264);
+  --color-signal: oklch(0.9 0.06 238); /* light blue notice */
   --font-display: var(--font-bricolage), var(--font-sans);
 }
 
@@ -77,7 +77,7 @@ html[data-contrast="high"] {
   --muted-foreground: oklch(0.25 0 0);
   --border: oklch(0.45 0 0);
   --input: oklch(0.45 0 0);
-  --primary: oklch(0.5 0.2 40);
+  --primary: oklch(0.42 0.2 264);
 }
 html[data-contrast="high"] body { background-image: none; }
 html[data-contrast="high"] :focus-visible { outline: 3px solid #000; outline-offset: 2px; }
@@ -138,37 +138,37 @@ html[data-contrast="high"] :focus-visible { outline: 3px solid #000; outline-off
 }
 
 :root {
-  --background: oklch(0.955 0.012 95);
-  --foreground: oklch(0.19 0.012 120);
-  --card: oklch(0.985 0.006 95);
-  --card-foreground: oklch(0.19 0.012 120);
-  --popover: oklch(0.985 0.006 95);
-  --popover-foreground: oklch(0.19 0.012 120);
-  --primary: oklch(0.19 0.012 120);
-  --primary-foreground: oklch(0.97 0.01 95);
-  --secondary: oklch(0.94 0.07 118);
-  --secondary-foreground: oklch(0.3 0.06 125);
-  --muted: oklch(0.925 0.012 95);
-  --muted-foreground: oklch(0.44 0.015 110);
-  --accent: oklch(0.92 0.02 100);
-  --accent-foreground: oklch(0.19 0.012 120);
-  --destructive: oklch(0.55 0.17 35);
-  --border: oklch(0.86 0.012 100);
-  --input: oklch(0.8 0.012 100);
-  --ring: oklch(0.62 0.17 125);
-  --chart-1: oklch(0.84 0.2 122);
-  --chart-2: oklch(0.68 0.15 160);
+  --background: oklch(0.985 0.005 250);
+  --foreground: oklch(0.16 0.03 262);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.16 0.03 262);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.16 0.03 262);
+  --primary: oklch(0.16 0.03 262);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.94 0.04 240);
+  --secondary-foreground: oklch(0.3 0.12 262);
+  --muted: oklch(0.955 0.012 250);
+  --muted-foreground: oklch(0.45 0.03 260);
+  --accent: oklch(0.94 0.03 245);
+  --accent-foreground: oklch(0.16 0.03 262);
+  --destructive: oklch(0.42 0.2 266); /* deep indigo-blue for errors (blue/white/black palette) */
+  --border: oklch(0.9 0.015 250);
+  --input: oklch(0.84 0.02 250);
+  --ring: oklch(0.6 0.18 255);
+  --chart-1: oklch(0.6 0.18 255);
+  --chart-2: oklch(0.8 0.1 236);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
   --radius: 0.625rem;
-  --sidebar: oklch(0.19 0.012 120);
-  --sidebar-foreground: oklch(0.95 0.01 95);
-  --sidebar-primary: oklch(0.2 0.015 60);
+  --sidebar: oklch(0.16 0.03 262);
+  --sidebar-foreground: oklch(0.98 0.005 250);
+  --sidebar-primary: oklch(0.6 0.18 255);
   --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.27 0.012 120);
-  --sidebar-accent-foreground: oklch(0.97 0.01 95);
-  --sidebar-border: oklch(0.3 0.012 120);
+  --sidebar-accent: oklch(0.25 0.05 262);
+  --sidebar-accent-foreground: oklch(0.98 0.005 250);
+  --sidebar-border: oklch(0.3 0.05 262);
   --sidebar-ring: oklch(0.708 0 0);
 }
 
@@ -225,11 +225,11 @@ html[data-contrast="high"] :focus-visible { outline: 3px solid #000; outline-off
 
 .surface-3d {
   border: 1px solid var(--border);
-  box-shadow: 0 1px 0 oklch(0.19 0.012 120 / 0.04);
+  box-shadow: 0 1px 0 oklch(0.16 0.03 262 / 0.04);
 }
 .surface-3d-dark {
   background-color: var(--color-ink);
-  color: oklch(0.97 0.01 95);
+  color: oklch(0.98 0.005 250);
 }
 
 /* Kept as a no-op so older markup stays valid; nothing tilts any more. */
@@ -249,7 +249,7 @@ html[data-contrast="high"] :focus-visible { outline: 3px solid #000; outline-off
 .tile-3d {
   background: var(--tile-a, var(--color-saffron));
   color: var(--color-ink);
-  border: 1px solid oklch(0.19 0.012 120 / 0.12);
+  border: 1px solid oklch(0.16 0.03 262 / 0.12);
 }
 
 /* The talk button: a solid signal-coloured disc with an ink ring. It is the main control, not decoration. */
@@ -271,7 +271,7 @@ html[data-contrast="high"] :focus-visible { outline: 3px solid #000; outline-off
 /* Portrait studio: warm photo-backdrop grey with hairline cells and "+" registration marks,
    the setting the avatars are shown in (light, like a clay-figure photo shoot). */
 .studio {
-  background-color: oklch(0.962 0.005 60);
+  background-color: oklch(0.955 0.025 240);
   background-image:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cpath d='M0 .5h160M.5 0v160' stroke='%23000' stroke-opacity='.07'/%3E%3Cpath d='M154 0v6M0 154h6M160 154h-6M154 160v-6' stroke='%23000' stroke-opacity='.25'/%3E%3C/svg%3E");
   background-size: 160px 160px;

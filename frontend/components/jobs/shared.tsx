@@ -96,7 +96,7 @@ export function JobCard({ job, href }: { job: Job; href: string }) {
       {!!job.reasons?.length && (
         <div className="mt-3 flex flex-wrap gap-1.5">
           {job.reasons.map((r) => (
-            <span key={r} className="flex items-center gap-1 rounded-full bg-leaf/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+            <span key={r} className="flex items-center gap-1 rounded-full bg-leaf/15 px-2.5 py-0.5 text-xs font-semibold text-leaf">
               <Icon name="check" className="size-3" />
               {t(reasonKey[r] ?? "matchTrade")}
             </span>

@@ -101,7 +101,7 @@ export default function JobPage() {
       {!mine && job.status === "open" && (
         <Card>
           {job.my_response === "interested" ? (
-            <p className="flex items-center gap-2 font-semibold text-emerald-800">
+            <p className="flex items-center gap-2 font-semibold text-leaf">
               <Icon name="check" />
               {t("youSaidYes")}
             </p>
@@ -246,7 +246,7 @@ export default function JobPage() {
       )}
       {!mine && iAmAssigned && (job.paid_amount ?? 0) > 0 && (
         <Card>
-          <p className="font-semibold text-emerald-800">{t("paidDone", { amount: money(job.paid_amount ?? 0) })}</p>
+          <p className="font-semibold text-leaf">{t("paidDone", { amount: money(job.paid_amount ?? 0) })}</p>
         </Card>
       )}
 

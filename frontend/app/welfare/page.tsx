@@ -64,7 +64,7 @@ export default function WelfarePage() {
               <Progress value={pct} aria-label={`${pct}%`} className="mt-4 h-3 bg-background/15 [&>[data-slot=progress-indicator]]:bg-saffron" />
               <p className="mt-3 text-sm font-semibold">
                 {left === 0 ? (
-                  <span className="text-emerald-300">{t("welfareDone")}</span>
+                  <span className="text-saffron">{t("welfareDone")}</span>
                 ) : (
                   <span className="text-saffron">{t("welfareLeft", { n: left })}</span>
                 )}

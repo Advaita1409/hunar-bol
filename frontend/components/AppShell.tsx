@@ -216,7 +216,7 @@ function MainShell({ children }: { children: ReactNode }) {
 
   const me = avatar ? (
     <span className="studio grid size-9 shrink-0 place-items-center overflow-hidden rounded-md">
-      {avatar.thumbnail ? <img src={avatar.thumbnail} alt="" className="size-full object-cover" /> : <AvatarSilhouette a={avatar} className="h-8" />}
+      {<AvatarSilhouette a={avatar} className="h-8" />}
     </span>
   ) : (
     <span className="grid size-9 place-items-center rounded-md border border-dashed border-current opacity-60">
