@@ -30,6 +30,7 @@ export type Job = {
   score?: number;
   reasons?: string[];
   my_response?: "interested" | "declined" | null;
+  mine?: boolean;
 };
 export type Match = {
   provider_id: string;
@@ -81,7 +82,10 @@ export function JobCard({ job, href }: { job: Job; href: string }) {
           <p className="label-mono text-leaf">{job.budget > 0 ? money(job.budget) : trade(job.trade)}</p>
           <h3 className="font-display mt-0.5 truncate text-xl font-bold leading-tight">{title(job)}</h3>
         </div>
-        <StatusPill status={job.status} />
+        <span className="flex shrink-0 flex-col items-end gap-1">
+          <StatusPill status={job.status} />
+          {job.mine && <span className="label-mono rounded-full bg-muted px-2 py-0.5 text-muted-foreground">{t("myPostedJobs")}</span>}
+        </span>
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
         {job.scheduled_for && (

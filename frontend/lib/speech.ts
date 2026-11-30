@@ -229,7 +229,7 @@ export function availableVoices(): SpeechSynthesisVoice[] {
 }
 
 /** Best browser voice for a language and gender, plus a pitch tweak when no matching voice exists. */
-export function pickVoice(lang: string, gender: VoiceGender, text = ""): { voice: SpeechSynthesisVoice | null; pitch: number } {
+export function pickVoice(lang: string, gender: VoiceGender, text = ""): { voice: SpeechSynthesisVoice | null; pitch: number; exact?: boolean } {
   const all = availableVoices();
   // Hinglish (Hindi in Latin letters) reads well with an Indian-English voice, which widens the choice
   // when the phone has no Hindi voice of the wanted gender.
@@ -240,10 +240,10 @@ export function pickVoice(lang: string, gender: VoiceGender, text = ""): { voice
   const want = gender === "male" ? MALE : FEMALE;
   const avoid = gender === "male" ? FEMALE : MALE;
   const exact = pool.find((v) => want.test(v.name) && !avoid.test(v.name));
-  if (exact) return { voice: exact, pitch: 1 };
+  if (exact) return { voice: exact, pitch: 1, exact: true };
   if (latinOnly) {
     const indianEnglish = all.find((v) => v.lang.replace("_", "-").toLowerCase() === "en-in" && want.test(v.name) && !avoid.test(v.name));
-    if (indianEnglish) return { voice: indianEnglish, pitch: 1 };
+    if (indianEnglish) return { voice: indianEnglish, pitch: 1, exact: true };
   }
   const neutral = pool.find((v) => !avoid.test(v.name)) ?? pool[0] ?? null;
   // No voice of that gender for this language: shift the pitch so the choice is still audible.
@@ -266,7 +266,9 @@ export async function speak(text: string, lang = "hi-IN"): Promise<void> {
   const prefs = readPrefs();
   // "auto": the phone's own voice when it has one for this language (instant, offline-safe);
   // the server's AI voice when it doesn't, or always when "cloud" is chosen.
-  const phoneHasVoice = typeof window !== "undefined" && !!window.speechSynthesis && !!pickVoice(lang, prefs.voiceGender, text).voice;
+  // Same gender for the whole session: use the phone voice only if it truly matches the chosen
+  // gender; otherwise the server's voice (Gemini female "Kore" / male "Charon").
+  const phoneHasVoice = typeof window !== "undefined" && !!window.speechSynthesis && !!pickVoice(lang, prefs.voiceGender, text).exact;
   const useCloud = prefs.voiceProvider === "cloud" || (prefs.voiceProvider === "auto" && !phoneHasVoice);
   if (useCloud && cloudUsable()) {
     const st = await voiceStatus();
