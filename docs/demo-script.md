@@ -4,8 +4,8 @@
 **Language for the video:** हिन्दी (pick it on the login screen).
 
 ## Before you press record (5 minutes)
-1. **Phone (Meena, Job Provider):** log in with OTP → choose **Job Provider** → name "Meena".
-2. **Laptop (Ramesh, Job Seeker):** log in with another number → **Job Seeker** → name "Ramesh" → ☰ → खाता → trade **Plumber**, area **Rohini** → Save. Avatar Studio → pick trade Plumber → Save.
+1. **Phone (Meena, Job Provider):** **Sign up** → **Job Provider** → name "Meena", username `meena01`, a password → in.
+2. **Laptop (Ramesh, Job Seeker):** **Sign up** → **Job Seeker** → name "Ramesh", username `ramesh01` → ☰ → खाता → trade **Plumber**, area **Rohini** → Save. Avatar Studio → pick trade Plumber → Save.
 3. Allow the microphone in Chrome on the phone once. Turn the phone volume up. Quiet room.
 4. Backup for any voice step: type the same sentence in the box under the mic. Same result.
 
@@ -14,7 +14,7 @@
 | Time | Screen | Do exactly this | Say (voiceover) |
 |---|---|---|---|
 | 0:00–0:15 | Login page (phone) | Show the login page, logo and headline | "Ramesh is a plumber. Meena needs one. Neither wants to type forms. Hunar Bol does it by voice, in their own language." |
-| 0:15–0:30 | Login → OTP | Type number → **कोड भेजें** → type the 6-digit code shown → in | "Login is just a mobile number and a one-time code. One account can be a Job Seeker or a Job Provider." |
+| 0:15–0:30 | Login | Type username `meena01` + password → **Log in** | "Sign in with a simple username and password. One account can be a Job Seeker or a Job Provider, and switch any time." |
 | 0:30–1:00 | Meena: **मेरे काम** | Tap the big mic → say **"Kal Rohini mein plumber chahiye, paanch sau tak"** → fields fill → app asks "…डाल दूँ?" → say **"haan"** | "Meena just speaks. It understands the trade, area, day and budget, reads it back, and posts only when she says 'haan'. Matched plumbers are notified." |
 | 1:00–1:25 | Ramesh (laptop): bell 🔔 → job | Open the bell → the job shows "आपका हुनर · आपका इलाका" → tap mic → say **"haan, kar dunga"** | "Ramesh gets jobs matched to his trade and area, with his cute avatar, and accepts by voice." |
 | 1:25–1:50 | Meena: job page | Worker card with avatar → **काम दें** → type a chat "Kal 10 baje aa jaana" | "Meena sees who said yes, gives him the job, and they chat." |

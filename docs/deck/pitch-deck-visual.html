@@ -11,7 +11,7 @@ h2{font-size:46px;line-height:1.05;margin:10px 0 26px;letter-spacing:-.02em}
 .n{position:absolute;bottom:22px;right:64px;font:600 13px Menlo,monospace;color:var(--mut)}.d .n{color:#8d9bbb}
 .row{display:flex;gap:18px}.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px}
 .d .card{background:#14234a;border-color:#26386a}
-.emo{filter:grayscale(1) brightness(.35)}.big{font-size:54px;font-weight:800;letter-spacing:-.02em;line-height:1}.sm{font-size:18px;line-height:1.35;color:var(--mut)}.d .sm{color:#a9b6d3}
+.emo{filter:grayscale(1) brightness(.35)}.lead{font-size:19px;line-height:1.45;color:#33405e;margin:-14px 0 14px;max-width:1120px}.d .lead{color:#c3cde3}.big{font-size:54px;font-weight:800;letter-spacing:-.02em;line-height:1}.sm{font-size:18px;line-height:1.35;color:var(--mut)}.d .sm{color:#a9b6d3}
 .pill{display:inline-block;background:var(--lime);color:var(--ink);border-radius:999px;padding:7px 16px;font-weight:700;font-size:17px}
 svg text{font-family:"Helvetica Neue",Arial,"Noto Sans Devanagari",sans-serif}
 .bubble{background:var(--lime);color:var(--ink);border-radius:26px 26px 26px 6px;padding:18px 24px;font-size:28px;font-weight:700;display:inline-block}
@@ -51,6 +51,7 @@ svg text{font-family:"Helvetica Neue",Arial,"Noto Sans Devanagari",sans-serif}
 <!-- 3 SOLUTION FLOW -->
 <section class="s">
   <div class="k">02 · Solution</div><h2>Every main task is one spoken sentence</h2>
+  <p class="lead">How it works: the person speaks naturally. The app pulls out the trade, place, day and budget, asks only for what is missing, reads everything back in their language, and saves nothing until they say “haan”.</p>
   <svg width="1152" height="300" viewBox="0 0 1152 300">
     <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0b1630"/></marker></defs>
     <g font-size="21" text-anchor="middle">
@@ -68,7 +69,7 @@ svg text{font-family:"Helvetica Neue",Arial,"Noto Sans Devanagari",sans-serif}
   <div class="row" style="margin-top:6px">
     <div class="card" style="flex:1"><b style="font-size:20px">Job Provider</b><div class="sm">Posts a job by voice, sees matched workers, chats, rates, pays</div></div>
     <div class="card" style="flex:1"><b style="font-size:20px">Job Seeker</b><div class="sm">Gets matched jobs, accepts with “haan”, keeps a wage record</div></div>
-    <div class="card" style="flex:1"><b style="font-size:20px">Both, one account</b><div class="sm">Switch roles any time · mobile + one-time code login · a cute 2D avatar for every worker</div></div>
+    <div class="card" style="flex:1"><b style="font-size:20px">Both, one account</b><div class="sm">Switch roles any time · username + password login · a cute 2D avatar for every worker</div></div>
   </div>
   <div class="n">3</div>
 </section>
@@ -76,13 +77,14 @@ svg text{font-family:"Helvetica Neue",Arial,"Noto Sans Devanagari",sans-serif}
 <!-- 4 USER JOURNEY -->
 <section class="s">
   <div class="k">03 · User journey</div><h2>From a spoken request to a wage record</h2>
+  <p class="lead">The full loop between two people: Meena (who hires) posts a job by voice; Ramesh (the worker) is matched and accepts by voice; once the work is done and paid, the job becomes a dated entry in his wage record, his proof of work.</p>
   <svg width="1152" height="470" viewBox="0 0 1152 470">
     <defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0b1630"/></marker></defs>
     <rect x="0" y="20" width="1152" height="190" rx="18" fill="#fff" stroke="#d6deee"/><rect x="0" y="250" width="1152" height="190" rx="18" fill="#0b1630"/>
     <text x="24" y="52" font-size="16" font-weight="700" fill="#2563eb" letter-spacing="2">JOB PROVIDER · MEENA</text>
     <text x="24" y="282" font-size="16" font-weight="700" fill="#93c5fd" letter-spacing="2">JOB SEEKER · RAMESH (PLUMBER)</text>
     <g font-size="17" text-anchor="middle">
-      <rect x="24" y="80" width="190" height="100" rx="14" fill="#93c5fd"/><text x="119" y="118" font-weight="700">1 · Login by OTP</text><text x="119" y="146" font-size="14">mobile + 6-digit code</text>
+      <rect x="24" y="80" width="190" height="100" rx="14" fill="#93c5fd"/><text x="119" y="118" font-weight="700">1 · Sign up / log in</text><text x="119" y="146" font-size="14">username + password</text>
       <rect x="250" y="80" width="210" height="100" rx="14" fill="#93c5fd"/><text x="355" y="118" font-weight="700">2 · Speaks the job</text><text x="355" y="146" font-size="14">“plumber, Rohini, ₹500”</text>
       <rect x="640" y="80" width="200" height="100" rx="14" fill="#93c5fd"/><text x="740" y="118" font-weight="700">5 · Gives the job</text><text x="740" y="146" font-size="14">chat · assign</text>
       <rect x="890" y="80" width="230" height="100" rx="14" fill="#93c5fd"/><text x="1005" y="118" font-weight="700">7 · Rates + pays ₹500</text><text x="1005" y="146" font-size="14">5★ · payment recorded</text>
@@ -101,6 +103,7 @@ svg text{font-family:"Helvetica Neue",Arial,"Noto Sans Devanagari",sans-serif}
 <!-- 5 VOICE AI -->
 <section class="s d">
   <div class="k">04 · Voice + AI</div><h2>Google Gemini, with a fallback at every step</h2>
+  <p class="lead">Each step has a free backup, so a demo or a real user is never stuck: speech uses the phone first, the AI answers common phrases instantly from built-in rules, and every network call has a time limit.</p>
   <svg width="1152" height="440" viewBox="0 0 1152 440">
     <defs><marker id="c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#93c5fd"/></marker></defs>
     <g font-size="19" text-anchor="middle">
@@ -122,6 +125,7 @@ svg text{font-family:"Helvetica Neue",Arial,"Noto Sans Devanagari",sans-serif}
 <!-- 6 ARCHITECTURE -->
 <section class="s">
   <div class="k">05 · Architecture</div><h2>Simple, portable, separate Dev and Prod</h2>
+  <p class="lead">The phone talks only to our web app; the web app forwards to our API; the API alone holds the keys and talks to the database and the AI. Dev and Prod are separate copies with their own data.</p>
   <svg width="1152" height="470" viewBox="0 0 1152 470">
     <defs><marker id="e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0b1630"/></marker></defs>
     <g font-size="18" text-anchor="middle">
@@ -146,9 +150,44 @@ svg text{font-family:"Helvetica Neue",Arial,"Noto Sans Devanagari",sans-serif}
   <div class="n">6</div>
 </section>
 
+
+<!-- DEVOPS -->
+<section class="s d">
+  <div class="k">06b · Build, test, deploy, monitor</div><h2>Every change is tested before it reaches users</h2>
+  <p class="lead">A developer pushes code to GitHub. Automatic checks run on every pull request. The dev branch deploys to Dev for testing; only after Dev passes and the owner approves does main go to Production. Keys live only in the hosting vault, never in code.</p>
+  <svg width="1152" height="440" viewBox="0 0 1152 440">
+    <defs><marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#93c5fd"/></marker></defs>
+    <g font-size="15" text-anchor="middle" fill="#f5f8ff">
+      <text x="50" y="200" font-size="34">🧑‍💻</text><text x="50" y="230">Developer</text>
+      <text x="170" y="200" font-size="34">🐙</text><text x="170" y="230">GitHub</text><text x="170" y="248" font-size="12" fill="#a9b6d3">Advaita1409/hunar-bol</text>
+      <rect x="250" y="160" width="130" height="90" rx="14" fill="#14234a" stroke="#26386a"/><text x="315" y="196" font-size="26">🧪</text><text x="315" y="224">PR checks</text><text x="315" y="241" font-size="12" fill="#a9b6d3">tests · build · docker</text>
+      <rect x="410" y="160" width="130" height="90" rx="14" fill="#14234a" stroke="#26386a"/><text x="475" y="196" font-size="26">🌿</text><text x="475" y="224">dev branch</text><text x="475" y="241" font-size="12" fill="#a9b6d3">auto-deploy to Dev</text>
+      <rect x="570" y="160" width="130" height="90" rx="14" fill="#14234a" stroke="#26386a"/><text x="635" y="196" font-size="26">✅</text><text x="635" y="224">Approval</text><text x="635" y="241" font-size="12" fill="#a9b6d3">Dev passes + owner OK</text>
+      <text x="270" y="72" font-size="28">🔐</text><text x="270" y="98">Key vault</text><text x="270" y="114" font-size="12" fill="#a9b6d3">Vercel sensitive env</text>
+      <text x="470" y="72" font-size="28">🗄️</text><text x="470" y="98">Migrations</text><text x="470" y="114" font-size="12" fill="#a9b6d3">same SQL on Dev + Prod</text>
+    </g>
+    <g stroke="#93c5fd" stroke-width="2.5" fill="none" marker-end="url(#p)">
+      <path d="M78 205H140"/><path d="M200 205H246"/><path d="M382 205H406"/><path d="M542 205H566"/>
+      <path d="M270 122V156"/><path d="M470 122V156"/>
+      <path d="M702 190Q740 190 760 120"/><path d="M702 220Q740 220 760 300"/>
+    </g>
+    <g font-size="14" text-anchor="middle" fill="#f5f8ff">
+      <rect x="765" y="20" width="230" height="190" rx="16" fill="none" stroke="#2563eb" stroke-width="2"/><text x="790" y="44" text-anchor="start" font-size="12" font-weight="700" fill="#93c5fd" letter-spacing="1">PRODUCTION (main)</text>
+      <text x="820" y="100" font-size="28">🌐</text><text x="820" y="126">Web app</text><text x="940" y="100" font-size="28">⚙️</text><text x="940" y="126">API</text><text x="880" y="170" font-size="28">🐘</text><text x="880" y="196">Postgres · prod</text>
+      <rect x="765" y="230" width="230" height="190" rx="16" fill="none" stroke="#93c5fd" stroke-width="2" stroke-dasharray="6 5"/><text x="790" y="254" text-anchor="start" font-size="12" font-weight="700" fill="#93c5fd" letter-spacing="1">DEV (dev branch)</text>
+      <text x="820" y="310" font-size="28">🌐</text><text x="820" y="336">Web app</text><text x="940" y="310" font-size="28">⚙️</text><text x="940" y="336">API</text><text x="880" y="380" font-size="28">🐘</text><text x="880" y="406">Postgres · dev</text>
+      <rect x="1015" y="120" width="137" height="200" rx="16" fill="#14234a" stroke="#26386a"/><text x="1083" y="144" font-size="12" font-weight="700" fill="#93c5fd" letter-spacing="1">INSIGHT</text>
+      <text x="1083" y="186" font-size="24">📈</text><text x="1083" y="208">/metrics</text><text x="1083" y="246" font-size="24">❤️</text><text x="1083" y="268">/ready</text><text x="1083" y="300" font-size="12" fill="#a9b6d3">request-id logs</text>
+      <path d="M50 250V400H760" stroke="#55607a" stroke-dasharray="5 5" fill="none"/><text x="400" y="392" font-size="12" fill="#a9b6d3">smoke test results back to the developer</text>
+    </g>
+  </svg>
+  <div class="n">7</div>
+</section>
+
 <!-- 7 JOB LIFECYCLE -->
 <section class="s">
   <div class="k">06 · Job lifecycle</div><h2>Every job ends in a verified wage record</h2>
+  <p class="lead">A job moves through clear states. Each change is checked (only the hirer can assign, only the assigned worker can finish) and written to an audit log.</p>
   <svg width="1152" height="330" viewBox="0 0 1152 330">
     <defs><marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0b1630"/></marker></defs>
     <g font-size="20" text-anchor="middle" font-weight="700">
@@ -162,13 +201,14 @@ svg text{font-family:"Helvetica Neue",Arial,"Noto Sans Devanagari",sans-serif}
     <g stroke="#0b1630" stroke-width="2.5" fill="none" marker-end="url(#f)"><path d="M152 120H226"/><path d="M372 120H446"/><path d="M592 120H666"/><path d="M812 120H876"/><path d="M110 185Q160 270 254 275"/><path d="M300 192V229"/></g>
   </svg>
   <div class="row"><div class="card" style="flex:1"><b>Matching</b><div class="sm">trade + area + rating + experience, with the reason shown</div></div><div class="card" style="flex:1"><b>Safety</b><div class="sm">report &amp; block · audit log · delete account</div></div><div class="card" style="flex:1"><b>Disputes</b><div class="sm">unpaid days → complaint letter for the Labour Office</div></div></div>
-  <div class="n">7</div>
+  <div class="n">8</div>
 </section>
 
 
 <!-- LANGUAGES -->
 <section class="s">
   <div class="k">07 · One language, everywhere</div><h2>Pick a language once. The whole product follows.</h2>
+  <p class="lead">The language is saved to the account. Screens, voice input, error messages, the AI’s questions and its spoken replies all follow it, with no switching mid-conversation.</p>
   <svg width="1152" height="250" viewBox="0 0 1152 250">
     <defs><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0b1630"/></marker></defs>
     <g font-size="19" text-anchor="middle">
@@ -185,7 +225,7 @@ svg text{font-family:"Helvetica Neue",Arial,"Noto Sans Devanagari",sans-serif}
     <span class="pill">हिन्दी</span><span class="pill">Hinglish</span><span class="pill">English</span><span class="pill">বাংলা</span><span class="pill">मराठी</span><span class="pill">తెలుగు</span><span class="pill">தமிழ்</span><span class="pill">ગુજરાતી</span><span class="pill">ಕನ್ನಡ</span><span class="pill">മലയാളം</span>
   </div>
   <p class="sm" style="margin-top:18px;font-size:19px">Example: in Tamil, “நாளைக்கு ரோகிணியில் பிளம்பர் வேணும்” → plumber · Rohini · tomorrow, and the app asks back in Tamil.</p>
-  <div class="n">8</div>
+  <div class="n">9</div>
 </section>
 
 <!-- 8 WHO -->
@@ -202,36 +242,37 @@ svg text{font-family:"Helvetica Neue",Arial,"Noto Sans Devanagari",sans-serif}
     <div class="card" style="flex:1;text-align:center"><div class="big" style="color:var(--lime)">10</div><div class="sm">Indian languages in the app</div></div>
     <div class="card" style="flex:1;text-align:center"><div class="big" style="color:var(--lime)">500</div><div class="sm">workers in the first pilot city</div></div>
   </div>
-  <div class="n">9</div>
+  <div class="n">10</div>
 </section>
 
 <!-- 9 DEPENDENCIES -->
 <section class="s">
   <div class="k">09 · What it depends on</div><h2>If a service gets costly or stops, the app keeps working</h2>
+  <p class="lead">Every outside service has a built-in replacement, so costs can be controlled and an outage never stops a worker from recording a day’s work.</p>
   <svg width="1152" height="440" viewBox="0 0 1152 440">
     <g font-size="17">
       <g><rect x="0" y="0" width="1152" height="78" rx="16" fill="#fff" stroke="#d6deee"/><rect x="0" y="0" width="300" height="78" rx="16" fill="#3b82f6"/><text x="24" y="34" font-weight="800" font-size="20">Google Gemini</text><text x="24" y="58" font-size="15">voice + understanding</text><text x="330" y="45">→ phone speech engine + rules parser take over automatically · several models tried in turn · usage cap per user</text></g>
       <g transform="translate(0,90)"><rect width="1152" height="78" rx="16" fill="#fff" stroke="#d6deee"/><rect width="300" height="78" rx="16" fill="#93c5fd"/><text x="24" y="34" font-weight="800" font-size="20">Browser speech</text><text x="24" y="58" font-size="15">free default</text><text x="330" y="45">→ typing is always on screen · Gemini covers iPhone and weaker languages</text></g>
       <g transform="translate(0,180)"><rect width="1152" height="78" rx="16" fill="#fff" stroke="#d6deee"/><rect width="300" height="78" rx="16" fill="#2563eb"/><text x="24" y="34" font-weight="800" font-size="20" fill="#fff">Supabase</text><text x="24" y="58" font-size="15" fill="#dbe7ff">database</text><text x="330" y="45">→ standard Postgres, movable to any host · wage record saved on the phone first, syncs later</text></g>
       <g transform="translate(0,270)"><rect width="1152" height="78" rx="16" fill="#fff" stroke="#d6deee"/><rect width="300" height="78" rx="16" fill="#0b1630"/><text x="24" y="34" font-weight="800" font-size="20" fill="#93c5fd">Vercel</text><text x="24" y="58" font-size="15" fill="#c3cde3">hosting</text><text x="330" y="45">→ the same app runs anywhere with one command: docker compose up</text></g>
-      <g transform="translate(0,360)"><rect width="1152" height="78" rx="16" fill="#fff" stroke="#d6deee"/><rect width="300" height="78" rx="16" fill="#eaf1ff" stroke="#d6deee"/><text x="24" y="34" font-weight="800" font-size="20">SMS (OTP)</text><text x="24" y="58" font-size="15">login codes</text><text x="330" y="45">→ demo mode today · Firebase or Twilio in production · PIN login as backup</text></g>
+      <g transform="translate(0,360)"><rect width="1152" height="78" rx="16" fill="#fff" stroke="#d6deee"/><rect width="300" height="78" rx="16" fill="#eaf1ff" stroke="#d6deee"/><text x="24" y="34" font-weight="800" font-size="20">SMS (OTP)</text><text x="24" y="58" font-size="15">login codes</text><text x="330" y="45">→ optional mobile-code login · username + password needs no SMS at all</text></g>
     </g>
   </svg>
-  <div class="n">10</div>
+  <div class="n">11</div>
 </section>
 
 <!-- 10 TRUST -->
 <section class="s">
   <div class="k">10 · Trust &amp; safety</div><h2>A record people can rely on</h2>
   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:10px">
-    <div class="card"><div class="emo" style="font-size:38px">🔐︎</div><b style="font-size:21px">OTP + PIN, hashed</b><div class="sm">lockout after wrong tries · rate limits</div></div>
+    <div class="card"><div class="emo" style="font-size:38px">🔐︎</div><b style="font-size:21px">Passwords hashed</b><div class="sm">lockout after 5 wrong tries · rate limits</div></div>
     <div class="card"><div class="emo" style="font-size:38px">✅︎</div><b style="font-size:21px">Confirm before save</b><div class="sm">read-back + “haan” for every job and amount</div></div>
     <div class="card"><div class="emo" style="font-size:38px">🧾︎</div><b style="font-size:21px">Audit log</b><div class="sm">every action recorded</div></div>
     <div class="card"><div class="emo" style="font-size:38px">🚫︎</div><b style="font-size:21px">Report &amp; block</b><div class="sm">no-show, fraud, abuse, unpaid</div></div>
     <div class="card"><div class="emo" style="font-size:38px">🗑︎</div><b style="font-size:21px">Delete my data</b><div class="sm">one tap, DPDP Act ready</div></div>
     <div class="card"><div class="emo" style="font-size:38px">🧱︎</div><b style="font-size:21px">Locked database</b><div class="sm">row-level security · Dev and Prod kept apart</div></div>
   </div>
-  <div class="n">11</div>
+  <div class="n">12</div>
 </section>
 
 <!-- 11 LAUNCH -->
@@ -251,7 +292,7 @@ svg text{font-family:"Helvetica Neue",Arial,"Noto Sans Devanagari",sans-serif}
     </g>
   </svg>
   <div class="row"><div class="card" style="flex:1"><b style="color:var(--lime)">Business model</b><div class="sm" style="font-size:19px">Free for workers · small fee per booked job, paid by the hirer · dashboards for unions and welfare boards</div></div><div class="card" style="flex:1"><b style="color:var(--lime)">For the finale</b><div class="sm" style="font-size:19px">Real SMS OTP · live chat · UPI records · full translations · city pilot</div></div></div>
-  <div class="n">12</div>
+  <div class="n">13</div>
 </section>
 
 <!-- 12 CLOSE -->
